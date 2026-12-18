@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>市役所</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            warmpink: {
+              light: '#fff3f6',
+              base: '#f8c8d2',
+              dark: '#ec9fb4'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .nav-dropdown {
+        @apply absolute top-full left-0 bg-white shadow-lg rounded-md w-44 invisible opacity-0 transition-all duration-200 z-50;
+      }
+      .nav-item:hover > .nav-dropdown {
+        @apply visible opacity-100;
+      }
+      .carousel-item {
+        @apply absolute inset-0 w-full h-full object-cover transition-opacity duration-700;
+      }
+      .img-zoom {
+        @apply overflow-hidden rounded-xl;
+      }
+      .img-zoom img {
+        @apply transition-transform duration-500 ease-in-out;
+      }
+      .img-zoom:hover img {
+        @apply scale-110;
+      }
+      .back-btn {
+        @apply fixed z-40 w-11 h-11 rounded-full bg-white shadow-lg flex items-center justify-center text-warmpink-dark hover:bg-warmpink-light transition-all border border-warmpink-base;
+      }
+      .tooltip {
+        @apply absolute whitespace-nowrap bg-gray-700 text-white text-xs px-2 py-1 rounded opacity-0 pointer-events-none transition-opacity;
+      }
+      .back-btn:hover .tooltip {
+        @apply opacity-100;
+      }
+      .btn-index {
+        @apply left-4 bottom-4;
+      }
+      .btn-top {
+        @apply right-4 bottom-4;
+      }
+      .section-wrap {
+        @apply max-w-3xl mx-auto;
+      }
+      .center-img-box {
+        @apply mx-auto img-zoom w-full max-w-xl aspect-[4/3];
+      }
+      .text-align-bound {
+        @apply max-w-xl mx-auto mt-4 text-left text-gray-600 leading-relaxed;
+      }
+    }
+    body {
+      background-color: #fff3f6;
+    }
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+    .timeline-year {
+      font-weight: 700;
+      color: #ec9fb4;
+      grid-column: 2;
+      text-align: left;
+      white-space: nowrap;
+      margin-bottom: 4px;
+    }
+    .timeline-text {
+      background-color: #fff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 14px rgba(236, 159, 180, 0.12);
+      line-height: 1.7;
+      grid-column: 2;
+    }
+    .timeline-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background-color: #ec9fb4;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 2px #ec9fb4;
+      margin: 8px 0 0;
+      grid-column: 1;
+    }
+    .timeline-left .timeline-year,
+    .timeline-left .timeline-text,
+    .timeline-right .timeline-year,
+    .timeline-right .timeline-text {
+      grid-column: unset;
+      text-align: left;
+    }
+    @media (max-width: 768px) {
+      .timeline-row {
+        grid-template-columns: 32px 1fr;
+      }
+      .timeline-dot {
+        display: block;
+      }
+    }
+    table.rain-scale {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    table.rain-scale th,
+    table.rain-scale td {
+      border: 1px solid #f8c8d2;
+      padding: 0.6rem 0.8rem;
+    }
+    table.rain-scale th {
+      background-color: #fff3f6;
+    }
+    .para-space p {
+      margin-bottom: 1rem;
+    }
+    /* 粉圈列表样式 */
+    .list-dot {
+      list-style: none;
+      padding-left: 0;
+      margin-bottom: 1rem;
+    }
+    .list-dot li {
+      position: relative;
+      padding-left: 22px;
+      margin-bottom: 0.5rem;
+      line-height: 1.7;
+    }
+    .list-dot li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.55em;
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: #ec9fb4;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 2px #ec9fb4;
+    }
+  </style>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+  </style>
+</head>
+<body class="font-sans text-gray-700">
+  <script>
+    const langData = {
+      ja: {
+        logo: "京都地域まちづくり",
+        nav: ["トップ", "地域防災情報", "公共施設", "留学生生活ガイド", "イベント・ボランティア募集", "支援"],
+        sub: {
+          1: ["地震", "台風・豪雨", "避難所情報"],
+          2: ["公園", "図書館", "市役所"],
+          3: ["在留資格", "住まい", "医療保険"],
+          4: ["イベント", "ボランティア", "祭り・行事"]
+        },
+        tipIndex: "トップページへ",
+        tipTop: "ページ上部へ",
+        heroImgAlt: "京都市役所イメージ",
+        heroText: `<p>京都市役所は、京都の行政の中心であり、平時の住民手続きだけでなく、災害時の防災拠点として重要な役割を担っています。市内の防災計画の立案、避難所の設営管理、災害情報の発信、被災者への支援などを一括して行います。</p>
+        <p>緊急時には市役所から発表される情報が最も信頼できる情報源となります。普段から公式サイトや防災ポータルを確認し、災害時の情報入手先を把握しておきましょう。</p>
+        <p><a href="https://www.city.kyoto.lg.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市役所 公式サイト</a>｜<a href="https://www.bousai.city.kyoto.lg.jp/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市防災ポータルサイト</a></p>`,
+        secTitle0: "防災情報発信",
+        secImg0Alt: "防災情報発信",
+        secText0: `<p>市役所は、地震・台風・豪雨などの災害が迫った際、最優先で正確な情報を市民に届ける役割を持ちます。気象庁からの警報・注意報を受け取り、避難準備情報、高齢者等避難、避難指示、緊急安全確保といった避難情報を作成し、多ルートで配信します。</p>
+        <ul class="list-dot">
+          <li>防災メール、SNS、公式ウェブサイト、緊急告知FMラジオ、広報車などを活用し、市内全域に情報を伝達します。</li>
+          <li>外国語による情報も用意され、留学生や在住外国人が災害情報を理解できるよう配慮されています。</li>
+          <li>河川の水位、土砂災害警戒区域の状況、道路通行止め、公共交通機関の運休情報などを随時更新します。</li>
+          <li>誤ったデマ情報を抑止し、市民が混乱しないように、公式情報の発信を継続します。</li>
+        </ul>`,
+        secTitle1: "避難管理",
+        secImg1Alt: "避難所管理運営",
+        secText1: `<p>市役所は市内すべての指定避難所の指定、開設手続き、収容定員の管理を担当します。災害の規模に応じてどの避難所を開けるかを判断し、職員や自治会、ボランティアと連携して避難所を運営します。</p>
+        <ul class="list-dot">
+          <li>避難所ごとの受け入れ可能人数、バリアフリー設備、ペット受け入れ可否などを事前に整理し公開しています。</li>
+          <li>避難者の名簿作成、スペースの割り当て、トイレ・飲料水・毛布など物資の配分を調整します。</li>
+          <li>避難生活が長引く場合、入浴、洗濯、食料供給などの生活支援を段階的に整えます。</li>
+          <li>二次避難が必要になった場合、安全な施設への移動手配と案内を実施します。</li>
+        </ul>`,
+        secTitle2: "災害対応",
+        secImg2Alt: "災害時対応",
+        secText2: `<p>災害発生直後、市役所は災害対策本部を立ち上げ、警察、消防、自衛隊、医療機関と連携して救助活動を調整します。被害状況を迅速に把握し、優先順位をつけて対応を進めます。</p>
+        <ul class="list-dot">
+          <li>建物倒壊、浸水、土砂崩れなどの被害情報を集約し、救助が必要な箇所へ支援を派遣します。</li>
+          <li>ライフライン（水道・電気・ガス）の復旧事業者と連絡を取り、復旧計画を市民に伝えます。</li>
+          <li>けが人の搬送、臨時救護所の設置、感染症予防、衛生管理を行います。</li>
+          <li>余震や二次災害のリスクを監視し、追加の避難指示や立ち入り制限を発令します。</li>
+        </ul>`,
+        secTitle3: "住民支援",
+        secImg3Alt: "被災住民支援",
+        secText3: `<p>災害が落ち着いた後も、市役所は被災した住民に長期的な支援を提供します。住まいの損壊、家財の喪失、収入の減少など、被災後の生活再建に必要な手続きの窓口となります。</p>
+        <ul class="list-dot">
+          <li>り災証明書の発行を行い、保険請求や各種給付金申請の基礎資料を提供します。</li>
+          <li>応急仮設住宅の手配、家賃補助、生活保護、一時的な給付金の案内を実施します。</li>
+          <li>高齢者、障がい者、子ども、外国人など、支援を必要とする方に個別の支援を届けます。</li>
+          <li>復興計画を作成し、地域の再建、公共施設の修繕、防災力向上の取り組みを進めます。</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 無断複写・転載を禁じます。"
+      },
+      zh: {
+        logo: "京都地域营造",
+        nav: ["首页", "地域防灾信息", "公共设施", "留学生生活指南", "活动·志愿者招募", "支援"],
+        sub: {
+          1: ["地震", "台风·暴雨", "避难所信息"],
+          2: ["公园", "图书馆", "市政厅"],
+          3: ["在留资格", "住房", "医疗保险"],
+          4: ["活动", "志愿者", "祭典·活动"]
+        },
+        tipIndex: "返回首页",
+        tipTop: "回到顶部",
+        heroImgAlt: "京都市市政厅示意图",
+        heroText: `<p>京都市役所是京都行政中心，既是办理各类居民手续的场所，也是灾害发生时最重要的防灾指挥据点。负责制定城市防灾预案、管理避难所、发布灾害预警、统筹物资以及面向受灾居民提供重建支援。</p>
+        <p>灾害期间，市政厅发布的官方消息可信度最高。建议平时收藏官网与防灾门户，熟悉获取紧急通知的渠道。</p>
+        <p><a href="https://www.city.kyoto.lg.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市役所 官网</a>｜<a href="https://www.bousai.city.kyoto.lg.jp/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市防灾门户网站</a></p>`,
+        secTitle0: "防灾信息发布",
+        secImg0Alt: "防灾信息发布示意",
+        secText0: `<p>当台风、暴雨、地震等灾害临近，市政厅负责接收气象警报，生成分级避难情报，通过多条渠道向全市推送，引导市民及时避险。</p>
+        <ul class="list-dot">
+          <li>利用防灾邮件、社交平台、官网、防灾广播、宣传车同步推送预警与避难指示。</li>
+          <li>提供多语言版本通知，保障留学生与外籍居民能够读懂灾害信息。</li>
+          <li>持续更新河川水位、土石灾害警戒、道路封锁、公交停运等实时情报。</li>
+          <li>持续发布权威信息，抑制网络谣言，避免市民出现恐慌。</li>
+        </ul>`,
+        secTitle1: "避难管理",
+        secImg1Alt: "避难所运营管理",
+        secText1: `<p>市政厅统筹全市指定避难场所，决定避难所是否开放、核定收容上限，并联动职员、自治会与志愿者开展现场运营。</p>
+        <ul class="list-dot">
+          <li>提前登记各个避难所容纳人数、无障碍设施、可否接收宠物并对外公示。</li>
+          <li>登记避难人员、划分休息区域、分配饮用水、毛毯、应急食品等物资。</li>
+          <li>如果避难长期化，逐步安排洗浴、洗衣、伙食等基础生活保障。</li>
+          <li>当需要二次转移时，安排引导与移送，把避难者转移至更安全的设施。</li>
+        </ul>`,
+        secTitle2: "灾害应对",
+        secImg2Alt: "灾害应急处置",
+        secText2: `<p>灾害发生后，市政厅立刻设立灾害对策本部，联动消防、警察、自卫队与医疗机构，统一协调救援。</p>
+        <ul class="list-dot">
+          <li>汇总房屋倒塌、浸水、滑坡等灾情，优先派遣队伍前往危险区域救援。</li>
+          <li>对接水电燃气抢修单位，跟进生命线修复进度并对外公示。</li>
+          <li>开设临时救护点，处理伤员，做好卫生防疫。</li>
+          <li>持续监测余震、次生灾害风险，适时追加避难或进入管制命令。</li>
+        </ul>`,
+        secTitle3: "居民支援",
+        secImg3Alt: "受灾居民支援",
+        secText3: `<p>灾情稳定之后，市政厅作为窗口，为受灾居民提供长期生活重建支援，办理各类灾后手续。</p>
+        <ul class="list-dot">
+          <li>出具受灾证明，用于保险理赔以及各类补助申请。</li>
+          <li>提供临时住宅安置、房租补助、生活扶助以及灾害慰问金指引。</li>
+          <li>面向老人、残障人士、儿童、外国人等弱势群体提供一对一帮扶。</li>
+          <li>编制复兴计划，推进公共设施修缮，提升街区整体防灾能力。</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 保留所有权利。"
+      },
+      en: {
+        logo: "Kyoto Regional Community Development",
+        nav: ["Home", "Disaster Info", "Public Facilities", "Guide for Int'l Students", "Events & Volunteers", "Support"],
+        sub: {
+          1: ["Earthquake", "Typhoon & Heavy Rain", "Shelters"],
+          2: ["Parks", "Libraries", "City Hall"],
+          3: ["Visa Status", "Housing", "Health Insurance"],
+          4: ["Events", "Volunteers", "Festivals"]
+        },
+        tipIndex: "Go to index",
+        tipTop: "Back to top",
+        heroImgAlt: "Kyoto City Hall",
+        heroText: `<p>Kyoto City Hall is the core of municipal administration. It handles resident services in ordinary times and acts as the main disaster management hub during emergencies. It drafts disaster plans, manages shelters, issues warnings and supports residents to rebuild after disasters.</p>
+        <p>Official announcements from city hall are the most reliable source in crises. Save the official website and disaster portal for emergency use.</p>
+        <p><a href="https://www.city.kyoto.lg.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Kyoto City Hall Official Site</a>｜<a href="https://www.bousai.city.kyoto.lg.jp/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Kyoto Disaster Portal</a></p>`,
+        secTitle0: "Disaster Information Release",
+        secImg0Alt: "Disaster information delivery",
+        secText0: `<p>When typhoons, heavy rain or earthquakes approach, city hall receives weather alerts and publishes tiered evacuation notices through multiple channels.</p>
+        <ul class="list-dot">
+          <li>Alerts are sent by disaster mail, social media, official website, radio and patrol vehicles.</li>
+          <li>Multilingual notices are provided for international residents and students.</li>
+          <li>Live updates cover river levels, landslide risk areas, road closures and suspended public transport.</li>
+          <li>Official announcements help stop rumors and reduce public panic.</li>
+        </ul>`,
+        secTitle1: "Evacuation Management",
+        secImg1Alt: "Shelter management",
+        secText1: `<p>City hall manages all designated shelters, decides opening status, capacity and coordinates staff, community associations and volunteers.</p>
+        <ul class="list-dot">
+          <li>Each shelter’s capacity, barrier‑free facilities and pet policy are listed publicly.</li>
+          <li>Evacuee registration, space allocation and distribution of water, blankets and emergency food are arranged.</li>
+          <li>Long‑term shelter operation includes bathing, laundry and meal services when needed.</li>
+          <li>If secondary evacuation is required, city hall organises transfer to safer locations.</li>
+        </ul>`,
+        secTitle2: "Emergency Response",
+        secImg2Alt: "On-site disaster response",
+        secText2: `<p>Immediately after a disaster, the city sets up an emergency headquarters and coordinates fire, police, medical teams and self‑defense forces.</p>
+        <ul class="list-dot">
+          <li>Damage reports on collapsed buildings, floods and landslides are collected to prioritise rescue.</li>
+          <li>It coordinates utility restoration for water, power and gas and informs residents of progress.</li>
+          <li>Temporary first‑aid stations are set up for injured people and public hygiene is maintained.</li>
+          <li>Secondary hazards such as aftershocks are monitored, and extra evacuation orders are issued if necessary.</li>
+        </ul>`,
+        secTitle3: "Resident Support",
+        secImg3Alt: "Post-disaster resident support",
+        secText3: `<p>After the immediate danger passes, city hall serves as the main counter for long‑term recovery support.</p>
+        <ul class="list-dot">
+          <li>Issues disaster damage certificates for insurance claims and subsidy applications.</li>
+          <li>Arranges temporary housing, rent assistance and one‑time disaster benefits.</li>
+          <li>Provides tailored help for seniors, people with disabilities, children and foreign residents.</li>
+          <li>Draws reconstruction plans, repairs public infrastructure and improves community disaster resilience.</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 All rights reserved."
+      },
+      ko: {
+        logo: "교토 지역 커뮤니티 조성",
+        nav: ["홈", "지역 재해 정보", "공공 시설", "유학생 생활 가이드", "행사·자원봉사 모집", "지원"],
+        sub: {
+          1: ["지진", "태풍·폭우", "대피소 정보"],
+          2: ["공원", "도서관", "시청"],
+          3: ["체류 자격", "주거", "의료 보험"],
+          4: ["행사", "자원봉사", "축제·행사"]
+        },
+        tipIndex: "인덱스로 가기",
+        tipTop: "상단으로 가기",
+        heroImgAlt: "교토시 시청 이미지",
+        heroText: `<p>교토시 시청은 교토 행정의 중심지입니다. 평소에는 주민 민원 업무를 처리하며, 재해 시에는 핵심 방재 거점으로서 재해 계획 수립, 대피소 운영, 경보 발령, 피해 주민 지원을 총괄합니다.</p>
+        <p>재해 상황에서는 시청의 공식 발표가 가장 신뢰할 수 있는 정보입니다. 공식 사이트와 방재 포털을 미리 즐겨찾기에 저장해 두세요.</p>
+        <p><a href="https://www.city.kyoto.lg.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">교토시 시청 공식 사이트</a>｜<a href="https://www.bousai.city.kyoto.lg.jp/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">교토시 방재 포털</a></p>`,
+        secTitle0: "방재 정보 발신",
+        secImg0Alt: "방재 정보 발신",
+        secText0: `<p>태풍, 폭우, 지진 등 재해가 임박하면 시청은 기상 경보를 접수하고 단계별 대피 정보를 제작하여 여러 경로로 시민에게 전달합니다.</p>
+        <ul class="list-dot">
+          <li>방재 메일, SNS, 공식 홈페이지, 방재 라디오, 홍보차량을 이용해 경보와 대피 지시를 전달합니다.</li>
+          <li>다국어 안내를 제공하여 유학생과 외국인 주민이 재해 정보를 이해할 수 있도록 합니다.</li>
+          <li>하천 수위, 토사 재해 위험 구역, 도로 통제, 대중교통 운행 중단 정보를 계속 갱신합니다.</li>
+          <li>공식 정보를 꾸준히 발표하여 가짜 뉴스를 막고 시민의 혼란을 줄입니다.</li>
+        </ul>`,
+        secTitle1: "대피 관리",
+        secImg1Alt: "대피소 운영 관리",
+        secText1: `<p>시청은 지정 대피소 전체를 관리하며, 개방 여부와 수용 인원을 결정하고 직원, 자치회, 자원봉사자와 함께 운영합니다.</p>
+        <ul class="list-dot">
+          <li>각 대피소의 수용 인원, 장애인 편의 시설, 반려동물 수용 가능 여부를 사전에 공개합니다.</li>
+          <li>대피자 명부 작성, 공간 배정, 식수·이불·비상식량 배분을 조율합니다.</li>
+          <li>장기 대피가 필요할 경우 목욕, 세탁, 식사 등 생활 지원을 마련합니다.</li>
+          <li>2차 대피가 필요하면 더 안전한 시설로 이동하는 안내와 이송을 준비합니다.</li>
+        </ul>`,
+        secTitle2: "재해 대응",
+        secImg2Alt: "재해 현장 대응",
+        secText2: `<p>재해 발생 직후 시청은 재해 대책 본부를 설치하고 소방, 경찰, 자위대, 의료기관과 협력하여 구조 활동을 조정합니다.</p>
+        <ul class="list-dot">
+          <li>건물 붕괴, 침수, 산사태 피해를 집계하고 위험 지역부터 우선적으로 구조를 진행합니다.</li>
+          <li>수도, 전기, 가스 복구 업체와 연락하여 복구 상황을 시민에게 알립니다.</li>
+          <li>임시 구호소를 운영하고 부상자 치료와 위생 관리를 실시합니다.</li>
+          <li>여진과 2차 재해 위험을 감시하며 추가 대피 명령을 내립니다.</li>
+        </ul>`,
+        secTitle3: "주민 지원",
+        secImg3Alt: "피해 주민 지원",
+        secText3: `<p>위험이 지나간 뒤 시청은 피해 주민의 생활 재건을 위한 창구가 되어 각종 신청 업무를 처리합니다.</p>
+        <ul class="list-dot">
+          <li>피해 증명서를 발급하여 보험 청구와 보조금 신청에 활용할 수 있도록 합니다.</li>
+          <li>임시 주택, 월세 보조, 생계 지원 및 재해 위로금 안내를 제공합니다.</li>
+          <li>고령자, 장애인, 어린이, 외국인 등 취약 계층에 개별 지원을 제공합니다.</li>
+          <li>복구 계획을 수립하고 공공 시설 수리와 지역 방재 능력 강화 사업을 추진합니다.</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 무단 전재 및 재배포 금지."
+      }
+    };
+    let currentLang = "ja";
+  </script>
+
+  <header class="sticky top-0 z-50 bg-white shadow-sm">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="font-bold text-lg text-warmpink-dark" id="logo-text">京都地域まちづくり</div>
+      <nav class="hidden md:flex items-center gap-6">
+        <div class="nav-item relative py-2">
+          <a href="top.html" class="hover:text-warmpink-dark transition-colors nav0">トップ</a>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav1">地域防災情報<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="jishin.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-0">地震</a>
+            <a href="taifuu.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-1">台風・豪雨</a>
+            <a href="hinanjyo.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-2">避難所情報</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav2">公共施設<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="kouen.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-0">公園</a>
+            <a href="tosyokan.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-1">図書館</a>
+            <a href="shiyakusyo.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-2">市役所</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav3">留学生生活ガイド<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="zairyu.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-0">在留資格</a>
+            <a href="sumai.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-1">住まい</a>
+            <a href="healthy.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-2">医療保険</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav4">イベント・ボランティア募集<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="ibento.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-0">イベント</a>
+            <a href="volunteer.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-1">ボランティア</a>
+            <a href="matsuri.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-2">祭り・行事</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="help.html" class="hover:text-warmpink-dark transition-colors nav5">支援</a>
+        </div>
+      </nav>
+      <div class="relative">
+        <button id="langBtn" class="px-3 py-1 border border-warmpink-base rounded hover:bg-warmpink-light transition-colors">
+          <i class="fa fa-globe mr-1"></i>日本語
+        </button>
+        <div id="langMenu" class="absolute right-0 mt-1 bg-white shadow rounded w-36 hidden">
+          <button onclick="setLang('ja')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">日本語</button>
+          <button onclick="setLang('zh')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">中文</button>
+          <button onclick="setLang('en')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">English</button>
+          <button onclick="setLang('ko')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">한국어</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container mx-auto px-4 pb-24 space-y-20">
+    <!-- Hero -->
+    <section class="pt-16">
+      <div class="w-full img-zoom aspect-[16/6]">
+        <img src="img/shiyakusyo_hero.jpg" class="w-full h-full object-cover" id="heroImg" alt="">
+      </div>
+      <div id="heroText" class="mt-6 text-center text-lg text-gray-600 max-w-3xl mx-auto leading-relaxed para-space"></div>
+    </section>
+
+    <div class="section-wrap space-y-20">
+      <!-- 0 -->
+      <section>
+        <h3 id="secTitle0" class="text-xl font-bold mb-4">防災情報発信</h3>
+        <div class="center-img-box">
+          <img src="img/shiyakusyo0.jpg" class="w-full h-full object-cover" id="secImg0" alt="">
+        </div>
+        <div id="secText0" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 1 -->
+      <section>
+        <h3 id="secTitle1" class="text-xl font-bold mb-4">避難管理</h3>
+        <div class="center-img-box">
+          <img src="img/shiyakusyo1.jpg" class="w-full h-full object-cover" id="secImg1" alt="">
+        </div>
+        <div id="secText1" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 2 -->
+      <section>
+        <h3 id="secTitle2" class="text-xl font-bold mb-4">災害対応</h3>
+        <div class="center-img-box">
+          <img src="img/shiyakusyo2.jpg" class="w-full h-full object-cover" id="secImg2" alt="">
+        </div>
+        <div id="secText2" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 3 -->
+      <section>
+        <h3 id="secTitle3" class="text-xl font-bold mb-4">住民支援</h3>
+        <div class="center-img-box">
+          <img src="img/shiyakusyo3.jpg" class="w-full h-full object-cover" id="secImg3" alt="">
+        </div>
+        <div id="secText3" class="text-align-bound para-space"></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="back-btn btn-index">
+    <i class="fa fa-home"></i>
+    <span class="tooltip -top-8 left-1/2 -translate-x-1/2" id="tipIndex">トップページへ</span>
+    <a href="index.html" class="absolute inset-0"></a>
+  </div>
+  <div class="back-btn btn-top">
+    <i class="fa fa-arrow-up"></i>
+    <span class="tooltip -top-8 left-1/2 -translate-x-1/2" id="tipTop">ページ上部へ</span>
+  </div>
+
+  <footer class="py-6 text-center text-sm bg-white">
+    <p id="footerText">© 2026 KCGI group 53 無断複写・転載を禁じます。</p>
+  </footer>
+
+  <script>
+    function renderTable(tableData) {
+      // 不再渲染雨量表格，保留函数防止报错
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      const t = langData[lang];
+      document.getElementById("logo-text").innerText = t.logo;
+      document.querySelector(".nav0").innerText = t.nav[0];
+      document.querySelector(".nav1").innerHTML = t.nav[1] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav2").innerHTML = t.nav[2] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav3").innerHTML = t.nav[3] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav4").innerHTML = t.nav[4] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav5").innerText = t.nav[5];
+      document.querySelector(".sub1-0").innerText = t.sub[1][0];
+      document.querySelector(".sub1-1").innerText = t.sub[1][1];
+      document.querySelector(".sub1-2").innerText = t.sub[1][2];
+      document.querySelector(".sub2-0").innerText = t.sub[2][0];
+      document.querySelector(".sub2-1").innerText = t.sub[2][1];
+      document.querySelector(".sub2-2").innerText = t.sub[2][2];
+      document.querySelector(".sub3-0").innerText = t.sub[3][0];
+      document.querySelector(".sub3-1").innerText = t.sub[3][1];
+      document.querySelector(".sub3-2").innerText = t.sub[3][2];
+      document.querySelector(".sub4-0").innerText = t.sub[4][0];
+      document.querySelector(".sub4-1").innerText = t.sub[4][1];
+      document.querySelector(".sub4-2").innerText = t.sub[4][2];
+      document.getElementById("heroImg").alt = t.heroImgAlt;
+      document.getElementById("heroText").innerHTML = t.heroText;
+      document.getElementById("secTitle0").innerText = t.secTitle0;
+      document.getElementById("secImg0").alt = t.secImg0Alt;
+      document.getElementById("secText0").innerHTML = t.secText0;
+      document.getElementById("secTitle1").innerText = t.secTitle1;
+      document.getElementById("secImg1").alt = t.secImg1Alt;
+      document.getElementById("secText1").innerHTML = t.secText1;
+      document.getElementById("secTitle2").innerText = t.secTitle2;
+      document.getElementById("secImg2").alt = t.secImg2Alt;
+      document.getElementById("secText2").innerHTML = t.secText2;
+      document.getElementById("secTitle3").innerText = t.secTitle3;
+      document.getElementById("secImg3").alt = t.secImg3Alt;
+      document.getElementById("secText3").innerHTML = t.secText3;
+      document.getElementById("footerText").innerText = t.footer;
+      const langName = { ja: "日本語", zh: "中文", en: "English", ko: "한국어" };
+      document.getElementById("langBtn").innerHTML = `<i class="fa fa-globe mr-1"></i>${langName[lang]}`;
+      document.getElementById("langMenu").classList.add("hidden");
+      document.getElementById("tipIndex").innerText = t.tipIndex;
+      document.getElementById("tipTop").innerText = t.tipTop;
+    }
+
+    const langBtn = document.getElementById("langBtn");
+    const langMenu = document.getElementById("langMenu");
+    langBtn.onclick = () => langMenu.classList.toggle("hidden");
+    document.addEventListener("click", (e) => {
+      if (!langBtn.contains(e.target) && !langMenu.contains(e.target)) {
+        langMenu.classList.add("hidden");
+      }
+    });
+
+    setLang("ja");
+
+    const btnTop = document.querySelector(".btn-top");
+    const btnIndex = document.querySelector(".btn-index");
+    function toggleBackButtons() {
+      if (window.scrollY > 120) {
+        btnTop.classList.remove("opacity-0", "invisible");
+        btnIndex.classList.remove("opacity-0", "invisible");
+      } else {
+        btnTop.classList.add("opacity-0", "invisible");
+        btnIndex.classList.add("opacity-0", "invisible");
+      }
+    }
+    window.addEventListener("scroll", toggleBackButtons);
+    toggleBackButtons();
+    btnTop.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  </script>
+  
+</body>
+</html>

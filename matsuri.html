@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>祭り・行事</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            warmpink: {
+              light: '#fff3f6',
+              base: '#f8c8d2',
+              dark: '#ec9fb4'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .nav-dropdown {
+        @apply absolute top-full left-0 bg-white shadow-lg rounded-md w-44 invisible opacity-0 transition-all duration-200 z-50;
+      }
+      .nav-item:hover > .nav-dropdown {
+        @apply visible opacity-100;
+      }
+      .carousel-item {
+        @apply absolute inset-0 w-full h-full object-cover transition-opacity duration-700;
+      }
+      .img-zoom {
+        @apply overflow-hidden rounded-xl;
+      }
+      .img-zoom img {
+        @apply transition-transform duration-500 ease-in-out;
+      }
+      .img-zoom:hover img {
+        @apply scale-110;
+      }
+      .back-btn {
+        @apply fixed z-40 w-11 h-11 rounded-full bg-white shadow-lg flex items-center justify-center text-warmpink-dark hover:bg-warmpink-light transition-all border border-warmpink-base;
+      }
+      .tooltip {
+        @apply absolute whitespace-nowrap bg-gray-700 text-white text-xs px-2 py-1 rounded opacity-0 pointer-events-none transition-opacity;
+      }
+      .back-btn:hover .tooltip {
+        @apply opacity-100;
+      }
+      .btn-index {
+        @apply left-4 bottom-4;
+      }
+      .btn-top {
+        @apply right-4 bottom-4;
+      }
+      .section-wrap {
+        @apply max-w-3xl mx-auto;
+      }
+      .center-img-box {
+        @apply mx-auto img-zoom w-full max-w-xl aspect-[4/3];
+      }
+      .text-align-bound {
+        @apply max-w-xl mx-auto mt-4 text-left text-gray-600 leading-relaxed;
+      }
+    }
+    body {
+      background-color: #fff3f6;
+    }
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+    .timeline-year {
+      font-weight: 700;
+      color: #ec9fb4;
+      grid-column: 2;
+      text-align: left;
+      white-space: nowrap;
+      margin-bottom: 4px;
+    }
+    .timeline-text {
+      background-color: #fff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 14px rgba(236, 159, 180, 0.12);
+      line-height: 1.7;
+      grid-column: 2;
+    }
+    .timeline-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background-color: #ec9fb4;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 2px #ec9fb4;
+      margin: 8px 0 0;
+      grid-column: 1;
+    }
+    .timeline-left .timeline-year,
+    .timeline-right .timeline-year,
+    .timeline-left .timeline-text,
+    .timeline-right .timeline-text {
+      grid-column: unset;
+      text-align: left;
+    }
+    @media (max-width: 768px) {
+      .timeline-row {
+        grid-template-columns: 32px 1fr;
+      }
+      .timeline-dot {
+        display: block;
+      }
+    }
+    table.rain-scale {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    table.rain-scale th,
+    table.rain-scale td {
+      border: 1px solid #f8c8d2;
+      padding: 0.6rem 0.8rem;
+    }
+    table.rain-scale th {
+      background-color: #fff3f6;
+    }
+    .para-space p {
+      margin-bottom: 1rem;
+    }
+    /* 粉圈列表样式 */
+    .list-dot {
+      list-style: none;
+      padding-left: 0;
+      margin-bottom: 1rem;
+    }
+    .list-dot li {
+      position: relative;
+      padding-left: 22px;
+      margin-bottom: 0.5rem;
+      line-height: 1.7;
+    }
+    .list-dot li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.55em;
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: #ec9fb4;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 2px #ec9fb4;
+    }
+  </style>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+  </style>
+</head>
+<body class="font-sans text-gray-700">
+  <script>
+    const langData = {
+      ja: {
+        logo: "京都地域まちづくり",
+        nav: ["トップ", "地域防災情報", "公共施設", "留学生生活ガイド", "イベント・ボランティア募集", "支援"],
+        sub: {
+          1: ["地震", "台風・豪雨", "避難所情報"],
+          2: ["公園", "図書館", "市役所"],
+          3: ["在留資格", "住まい", "医療保険"],
+          4: ["イベント", "ボランティア", "祭り・行事"]
+        },
+        tipIndex: "トップページへ",
+        tipTop: "ページ上部へ",
+        heroImgAlt: "京都 伝統祭り・行事",
+        heroText: `<p>京都には1200年以上の歴史を育んできた伝統的な祭りや、四季折々の行事が数多く存在します。三大祭をはじめとする大規模な祭りから、地域ごとに行われる身近な行事まで、一年を通してさまざまな催しが開催され、留学生も気軽に参加して日本文化を肌で感じることができます。</p>
+        <p><a href="https://www.city.kyoto.lg.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市公式サイト</a></p>
+        <p><a href="https://ja.kyoto.travel/event/major/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都四大行事</a>｜<a href="https://ja.kyoto.travel/event/season/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">季節のイベント</a>｜<a href="https://kyo-tsunagu.city.kyoto.lg.jp/gyoji/handbook/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">伝統年中行事</a></p>`,
+        secTitle0: "祭り・行事とは",
+        secImg0Alt: "祭り・行事の概要説明",
+        secText0: `<p>祭り（まつり）と行事は、日本の伝統文化を代表する地域社会の催しです。神仏への感謝や祈りを原点とし、時代とともに地域の風習や娯楽、交流の場として発展してきました。京都は古都ならではの格式高い大祭から、町内ごとの親しみやすい行事まで、年間を通じて多彩な催しが開催されます。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>種類</th><th>特徴</th><th>主な開催時期</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>三大祭（祇園祭・葵祭・時代祭）</td><td>京都を代表する大規模伝統祭り、歴史的価値が非常に高い</td><td>5月・7月・10月</td></tr>
+            <tr><td>四季の行事</td><td>桜・紅葉・雪など四季の移ろいに合わせたイベント</td><td>通年</td></tr>
+            <tr><td>地域町内祭</td><td>各町内で行われる小規模な祭り、盆踊り、氏神様の例祭など</td><td>通年（夏に集中）</td></tr>
+            <tr><td>伝統芸能行事</td><td>能・狂言・雅楽・茶道など、文化芸能に関する公開行事</td><td>通年</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>大規模な祭りの多くは、数百年から千年以上の歴史を持ち、国の重要無形民俗文化財に指定されているものも少なくありません。</li>
+          <li>地域の行事は住民同士の交流を深める場であり、留学生も参加することで地域社会とのつながりを作ることができます。</li>
+          <li>行事によっては事前申し込みが必要なもの、有料のもの、当日自由に見学できるものなど、参加方法は多様です。</li>
+          <li><a href="https://kyo-tsunagu.city.kyoto.lg.jp/gyoji/handbook/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都の伝統年中行事一覧</a>では、月ごとの開催予定を確認できます。</li>
+        </ul>`,
+        secTitle1: "京都の祇園祭",
+        secImg1Alt: "祇園祭 山鉾巡行",
+        secText1: `<p>祇園祭は京都三大祭の筆頭に数えられ、日本でも最も有名な祭りのひとつです。平安時代から続く歴史を持ち、毎年7月に約1ヶ月間にわたって開催されます。豪華絢爛な山鉾（やまほこ）が街を巡行する「山鉾巡行」が最大の見どころで、「動く美術館」とも称されます。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>項目</th><th>内容</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>開催時期</td><td>毎年7月1日～7月31日（前祭：7月前半、後祭：7月後半）</td></tr>
+            <tr><td>主な見どころ</td><td>山鉾巡行（前祭：7月17日、後祭：7月24日）、宵山、神輿渡御</td></tr>
+            <tr><td>開催エリア</td><td>京都市内中心部（四条烏丸・河原町周辺、祇園エリア）</td></tr>
+            <tr><td>文化的価値</td><td>国の重要無形民俗文化財、ユネスコ無形文化遺産登録</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li><strong>宵山（よいやま）</strong>：山鉾巡行の前夜に開催される夜の祭りで、各町に山鉾が飾られ、街全体がお祭りムードに包まれます。屋台も多く出店し、多くの人でにぎわいます。</li>
+          <li>山鉾は各町内ごとに伝統的に受け継がれており、それぞれ異なる意匠や歴史を持っています。一部の山鉾では内部を見学できるものもあります。</li>
+          <li>祇園祭期間中は市内の交通規制が行われるため、見学に行く際は公共交通機関を利用することをおすすめします。</li>
+          <li>毎年多くの観光客が訪れるため、人混みには十分注意してください。</li>
+        </ul>`,
+        secTitle2: "京都の葵祭",
+        secImg2Alt: "葵祭 斎王代行列",
+        secText2: `<p>葵祭は正式名称を「賀茂祭」といい、京都三大祭の中で最も古い歴史を持つ祭りです。毎年5月15日に賀茂別雷神社（上賀茂神社）と賀茂御祖神社（下鴨神社）で行われ、平安時代の宮廷風の行列が市内を巡行する様子は「京都の初夏の風物詩」として親しまれています。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>項目</th><th>内容</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>開催日</td><td>毎年5月15日（雨天の場合は翌日順延）</td></tr>
+            <tr><td>主な見どころ</td><td>斎王代行列（さいおうだいぎょうれつ）、路頭の儀、社頭の儀</td></tr>
+            <tr><td>巡行ルート</td><td>京都御所 → 下鴨神社 → 上賀茂神社</td></tr>
+            <tr><td>特徴</td><td>行列全員が平安貴族の衣装をまとい、葵の葉の飾りを身につける</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>行列の中心となる「斎王代」は、一般から選ばれた女性が平安時代の斎王（天皇の代理で神社に仕える女性）の姿を再現したもので、十二単を身にまとい優雅な佇まいが人気です。</li>
+          <li>巡行は午前中に京都御所を出発し、下鴨神社、上賀茂神社へと進みます。沿道から無料で見学することができます。</li>
+          <li>有料の観覧席も設けられており、事前に申し込むことでゆったりと行列を鑑賞することができます。</li>
+          <li>新緑の美しい季節に開催されるため、緑と調和した王朝風の景色は写真撮影にも最適です。</li>
+        </ul>`,
+        secTitle3: "京都の時代祭",
+        secImg3Alt: "時代祭 時代行列",
+        secText3: `<p>時代祭は明治時代に創設された京都三大祭のひとつで、毎年10月22日に平安神宮で開催されます。京都の歴史を時代ごとに再現した「時代行列」が最大の見どころで、明治・江戸・安土桃山・室町・鎌倉・平安・延暦の各時代の衣装や道具を身にまとった約2000人の行列が市内を練り歩きます。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>項目</th><th>内容</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>開催日</td><td>毎年10月22日（雨天の場合は順延）</td></tr>
+            <tr><td>主な見どころ</td><td>時代行列、神事、各時代の文化展示</td></tr>
+            <tr><td>巡行ルート</td><td>京都御所 → 堀川通 → 四条通 → 平安神宮</td></tr>
+            <tr><td>行列の長さ</td><td>全長約2km、約2時間かけて巡行</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>行列は古い時代から順に登場し、それぞれの時代の武士・貴族・町人などの姿が忠実に再現されています。まるで歴史絵巻が目の前を通り過ぎるような迫力が魅力です。</li>
+          <li>紅葉のシーズンと重なる10月下旬に開催されるため、秋の京都の風情とともに楽しむことができます。</li>
+          <li>沿道は無料で見学できるほか、有料観覧席も用意されています。人気のため、観覧席は早めに予約することをおすすめします。</li>
+          <li><a href="https://ja.kyoto.travel/event/major/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都四大行事</a>の一つとして、毎年多くの観光客が訪れます。</li>
+        </ul>`,
+        secTitle4: "地域イベントと住民交流",
+        secImg4Alt: "地域イベントと住民交流",
+        secText4: `<p>三大祭のような大規模な祭りだけでなく、京都には各地域で行われる身近な行事やイベントも数多く存在します。町内ごとの祭りや盆踊り、花火大会、季節のイベントなどは、地域住民と交流しながら日本の日常文化を体験できる貴重な機会です。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>行事の種類</th><th>内容</th><th>開催時期</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>町内祭・氏神祭</td><td>各地域の神社を中心とした例祭。屋台が出て、子どもから大人まで楽しめる</td><td>春～秋（主に夏）</td></tr>
+            <tr><td>盆踊り</td><td>お盆の時期に各地域で開催。誰でも自由に輪に入って踊れる</td><td>8月中旬～下旬</td></tr>
+            <tr><td>花火大会</td><td>鴨川や淀川などで開催。夏の風物詩として人気</td><td>7月～8月</td></tr>
+            <tr><td>季節イベント</td><td>桜のライトアップ、紅葉イベント、初詣、雪景色イベントなど</td><td>通年</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>地域の行事は住民同士の結びつきを深める場であり、留学生も参加することで地域の人々と自然に交流することができます。</li>
+          <li>盆踊りは初心者でも簡単に参加できるものが多く、踊り方がわからなくても周りの人に合わせて楽しむことができます。</li>
+          <li>地域の掲示板や区役所の広報、SNSなどで開催情報が告知されることが多いので、興味のあるものを見つけたら早めに確認しましょう。</li>
+          <li><a href="https://ja.kyoto.travel/event/season/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都の季節イベント情報</a>では、月ごとのおすすめ行事を紹介しています。</li>
+        </ul>`,
+        secTitle5: "留学生も参加しよう",
+        secImg5Alt: "留学生の参加案内",
+        secText5: `<p>京都の祭りや行事は、見学だけでなくボランティアスタッフとして参加したり、一般参加枠で行列に加わったりすることもできます。日本文化を深く体験できるだけでなく、日本語の練習や友人づくりにも最適です。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>参加方法</th><th>内容</th><th>注意点</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>一般見学</td><td>沿道や会場から自由に観覧。ほとんどの祭りで無料</td><td>人混みに注意、公共交通機関を利用</td></tr>
+            <tr><td>有料観覧席</td><td>指定された席でゆったり鑑賞。事前申込制が多い</td><td>人気の祭りは早めに予約</td></tr>
+            <tr><td>ボランティアスタッフ</td><td>運営補助、案内、準備などを支援。地域住民と交流できる</td><td>在留資格の範囲内で参加</td></tr>
+            <tr><td>体験参加型イベント</td><td>盆踊り、伝統工芸体験、食べ物作りなど、体験できる行事</td><td>事前申込が必要な場合あり</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>ボランティアとして参加する場合は、活動内容が<strong>資格外活動許可</strong>の範囲内であることを必ず事前に確認してください。</li>
+          <li>初めて参加する場合は、規模の小さい地域の行事から始めると、気軽に交流を楽しむことができます。</li>
+          <li>祭りの当日は暑さや混雑に備え、水分補給や歩きやすい靴、日焼け対策などをしっかり行いましょう。</li>
+          <li><a href="https://www.kcif.or.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市国際交流会館</a>では、留学生向けの祭り体験イベントや国際交流行事の情報も随時発信されています。</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 無断複写・転載を禁じます。"
+      },
+      zh: {
+        logo: "京都地域营造",
+        nav: ["首页", "地域防灾信息", "公共设施", "留学生生活指南", "活动·志愿者招募", "支援"],
+        sub: {
+          1: ["地震", "台风·暴雨", "避难所信息"],
+          2: ["公园", "图书馆", "市政厅"],
+          3: ["在留资格", "住房", "医疗保险"],
+          4: ["活动", "志愿者", "祭典·活动"]
+        },
+        tipIndex: "返回首页",
+        tipTop: "回到顶部",
+        heroImgAlt: "京都传统祭典与民俗活动",
+        heroText: `<p>京都拥有传承一千两百年以上的传统祭典与四季应时的民俗活动。从以三大祭为首的大型庆典，到各社区举办的亲民活动，全年各类活动接连不断，留学生也可以轻松参与，亲身体验日本文化。</p>
+        <p><a href="https://www.city.kyoto.lg.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市官网</a></p>
+        <p><a href="https://ja.kyoto.travel/event/major/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都四大典礼</a>｜<a href="https://ja.kyoto.travel/event/season/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">季节性活动</a>｜<a href="https://kyo-tsunagu.city.kyoto.lg.jp/gyoji/handbook/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">传统年中活动</a></p>`,
+        secTitle0: "什么是祭典与民俗活动",
+        secImg0Alt: "祭典与民俗活动介绍",
+        secText0: `<p>祭典（まつり）与民俗活动是日本传统文化的代表，是社区共同参与的庆典活动。起源于对神佛的感谢与祈愿，随着时代发展，逐渐成为承载地方风俗、兼具娱乐与交流功能的社区活动。京都作为古都，既有规格极高的大型祭祀，也有邻里间亲切的小型活动，全年活动丰富多彩。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>类型</th><th>特点</th><th>主要举办时间</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>三大祭（祇园祭·葵祭·时代祭）</td><td>京都代表性大型传统祭典，历史文化价值极高</td><td>5月、7月、10月</td></tr>
+            <tr><td>四季主题活动</td><td>配合樱花、红叶、雪景等四季变迁举办的活动</td><td>全年</td></tr>
+            <tr><td>社区邻里祭</td><td>各街区举办的小型祭典、盂兰盆舞、地方神社例祭等</td><td>全年（夏季居多）</td></tr>
+            <tr><td>传统艺能活动</td><td>能乐、狂言、雅乐、茶道等文化艺术公开活动</td><td>全年</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>大型祭典大多拥有数百年甚至上千年历史，其中不少被指定为国家重要无形民俗文化财。</li>
+          <li>社区活动是加深居民交流的重要场合，留学生参与可以建立与当地社会的联结。</li>
+          <li>不同活动参与方式不同，部分需要提前预约，部分为收费活动，也有很多可以当天自由参观。</li>
+          <li>在<a href="https://kyo-tsunagu.city.kyoto.lg.jp/gyoji/handbook/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都传统年中活动一览</a>中可以查看每月活动日程。</li>
+        </ul>`,
+        secTitle1: "京都祇园祭",
+        secImg1Alt: "祇园祭 山鉾巡行",
+        secText1: `<p>祇园祭位列京都三大祭之首，也是日本最负盛名的祭典之一。起源于平安时代，每年7月持续约一个月。豪华绚烂的山鉾花车在街道巡行的“山鉾巡行”是最大看点，被誉为“移动的美术馆”。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>项目</th><th>详情</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>举办时间</td><td>每年7月1日～7月31日（前祭：7月上旬，后祭：7月下旬）</td></tr>
+            <tr><td>核心看点</td><td>山鉾巡行（前祭：7月17日，后祭：7月24日）、宵山、神轿渡御</td></tr>
+            <tr><td>举办区域</td><td>京都市中心（四条乌丸·河原町周边、祇园地区）</td></tr>
+            <tr><td>文化价值</td><td>日本重要无形民俗文化财，入选联合国教科文组织非物质文化遗产</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li><strong>宵山</strong>：山鉾巡行前夜举办的夜间庆典，各街区装饰山鉾，整条街道沉浸在祭典氛围中。路边有大量小吃摊，人山人海热闹非凡。</li>
+          <li>每座山鉾都由对应街区传承维护，拥有各自独特的设计与历史，部分山鉾可以入内参观。</li>
+          <li>祭典期间市中心实施交通管制，建议乘坐公共交通前往参观。</li>
+          <li>每年吸引大量游客，现场人流密集，请注意保管好随身物品。</li>
+        </ul>`,
+        secTitle2: "京都葵祭",
+        secImg2Alt: "葵祭 斋王代行列",
+        secText2: `<p>葵祭正式名称为“贺茂祭”，是京都三大祭中历史最悠久的祭典。每年5月15日在上贺茂神社与下鸭神社举办，平安宫廷风格的队伍穿行于市内，被誉为京都初夏的风物诗。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>项目</th><th>详情</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>举办日期</td><td>每年5月15日（雨天顺延至次日）</td></tr>
+            <tr><td>核心看点</td><td>斋王代行列、路头之仪、社头之仪</td></tr>
+            <tr><td>巡行路线</td><td>京都御所 → 下鸭神社 → 上贺茂神社</td></tr>
+            <tr><td>特色</td><td>全体参与者身着平安贵族服饰，头戴葵叶装饰</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>行列核心“斋王代”由普通女性参选，重现平安时代代替天皇侍奉神社的斋王形象，身着十二单衣，姿态优雅极具人气。</li>
+          <li>队伍上午从京都御所出发，依次前往下鸭神社、上贺茂神社，可在路边免费观看。</li>
+          <li>也设有收费观览席，提前申请可以在舒适的座位上从容观赏。</li>
+          <li>举办时节正值新绿盎然，绿意与王朝服饰交相辉映，非常适合拍照。</li>
+        </ul>`,
+        secTitle3: "京都时代祭",
+        secImg3Alt: "时代祭 时代行列",
+        secText3: `<p>时代祭创设于明治时期，是京都三大祭之一，每年10月22日在平安神宫举办。最大看点是再现京都各段历史的“时代行列”，约2000人身着明治、江户、安土桃山、室町、镰仓、平安、延历各时代的服饰与道具，沿街行进。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>项目</th><th>详情</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>举办日期</td><td>每年10月22日（雨天顺延）</td></tr>
+            <tr><td>核心看点</td><td>时代行列、神事、各时代文化展示</td></tr>
+            <tr><td>巡行路线</td><td>京都御所 → 堀川通 → 四条通 → 平安神宫</td></tr>
+            <tr><td>行列规模</td><td>全长约2公里，全程行进约2小时</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>队伍按时代由古至今依次登场，武士、贵族、町人等形象还原度极高，宛如一幅行走的历史画卷，极具震撼力。</li>
+          <li>举办时间正值红叶季下旬，可以同时感受秋日京都的风情。</li>
+          <li>路边可免费参观，也设有收费观览席。因人气很高，建议尽早预约观览席位。</li>
+          <li>作为<a href="https://ja.kyoto.travel/event/major/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都四大典礼</a>之一，每年都吸引大量游客到访。</li>
+        </ul>`,
+        secTitle4: "地区活动与居民交流",
+        secImg4Alt: "地区活动与居民交流",
+        secText4: `<p>除了三大祭这样的大型庆典，京都还有很多扎根于社区的亲民活动。街区祭典、盂兰盆舞、花火大会、季节主题活动等，都是与当地居民交流、体验日本日常生活文化的宝贵机会。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>活动类型</th><th>内容</th><th>举办时间</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>街区祭·神社例祭</td><td>以当地神社为中心的例行祭典，有小吃摊，老少皆宜</td><td>春～秋（夏季为主）</td></tr>
+            <tr><td>盂兰盆舞</td><td>盂兰盆节期间各社区举办，任何人都可以加入圆圈共舞</td><td>8月中下旬</td></tr>
+            <tr><td>花火大会</td><td>鸭川、淀川等地举办，是经典夏日风物诗</td><td>7月～8月</td></tr>
+            <tr><td>季节主题活动</td><td>樱花点灯、红叶特别开放、新年参拜、雪景活动等</td><td>全年</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>社区活动是增进邻里羁绊的重要场合，留学生参与可以自然地与当地人建立交流。</li>
+          <li>盂兰盆舞大多门槛很低，即使不会跳也可以跟着周围人的节奏一起享受氛围。</li>
+          <li>活动信息一般会发布在社区公告栏、区政府宣传册与社交平台上，感兴趣可以提前留意。</li>
+          <li><a href="https://ja.kyoto.travel/event/season/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都季节活动信息</a>页面每月都会推荐当月特色活动。</li>
+        </ul>`,
+        secTitle5: "留学生也来参加吧",
+        secImg5Alt: "留学生参与指南",
+        secText5: `<p>京都的祭典与活动不仅可以参观，也可以作为志愿者工作人员参与，部分活动还设有普通民众参与名额。不仅能深度体验日本文化，也是练习日语、结交朋友的绝佳机会。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>参与方式</th><th>说明</th><th>注意事项</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>普通参观</td><td>在路边或会场自由观看，绝大多数祭典免费</td><td>注意人流拥挤，建议乘坐公共交通</td></tr>
+            <tr><td>收费观览席</td><td>在指定座位舒适观赏，多为提前预约制</td><td>人气祭典建议尽早预约</td></tr>
+            <tr><td>志愿者工作人员</td><td>协助运营、引导、筹备等工作，可深度交流</td><td>需在在留资格许可范围内参与</td></tr>
+            <tr><td>体验型活动</td><td>盂兰盆舞、传统工艺体验、美食制作等互动活动</td><td>部分活动需要提前报名</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>以志愿者身份参与时，请务必提前确认活动内容符合<strong>资格外活动许可</strong>的范围要求。</li>
+          <li>初次参与建议从小规模的社区活动起步，可以更轻松地融入交流氛围。</li>
+          <li>参加祭典当天建议做好防暑、防晒准备，穿方便行走的鞋子，及时补充水分。</li>
+          <li><a href="https://www.kcif.or.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市国际交流会馆</a>会定期发布面向留学生的祭典体验与国际交流活动信息。</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 保留所有权利。"
+      },
+      en: {
+        logo: "Kyoto Regional Community Development",
+        nav: ["Home", "Disaster Info", "Public Facilities", "Guide for Int'l Students", "Events & Volunteers", "Support"],
+        sub: {
+          1: ["Earthquake", "Typhoon & Heavy Rain", "Shelters"],
+          2: ["Parks", "Libraries", "City Hall"],
+          3: ["Visa Status", "Housing", "Health Insurance"],
+          4: ["Events", "Volunteers", "Festivals"]
+        },
+        tipIndex: "Go to index",
+        tipTop: "Back to top",
+        heroImgAlt: "Traditional festivals and events in Kyoto",
+        heroText: `<p>Kyoto is home to countless traditional festivals and seasonal events with over 1,200 years of history. From grand celebrations like the Three Great Festivals to intimate local neighborhood events, a wide variety of events take place throughout the year. International students are welcome to join and experience Japanese culture firsthand.</p>
+        <p><a href="https://www.city.kyoto.lg.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Kyoto City Official</a></p>
+        <p><a href="https://ja.kyoto.travel/event/major/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Kyoto's 4 Major Ceremonies</a>｜<a href="https://ja.kyoto.travel/event/season/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Seasonal Events</a>｜<a href="https://kyo-tsunagu.city.kyoto.lg.jp/gyoji/handbook/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Traditional Annual Events</a></p>`,
+        secTitle0: "What are festivals and traditional events",
+        secImg0Alt: "About festivals and traditional events",
+        secText0: `<p>Matsuri (festivals) and traditional events are iconic community celebrations in Japanese culture. Originating from rituals of gratitude and prayer to deities, they have evolved over time into local customs, entertainment, and opportunities for community exchange. Kyoto hosts a rich variety of events year-round, from prestigious ancient ceremonies to friendly neighborhood gatherings.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>Type</th><th>Features</th><th>Main season</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Three Great Festivals (Gion, Aoi, Jidai)</td><td>Iconic large-scale traditional festivals with outstanding historical value</td><td>May, July, October</td></tr>
+            <tr><td>Seasonal events</td><td>Events celebrating cherry blossoms, autumn leaves, snow and other seasonal highlights</td><td>Year-round</td></tr>
+            <tr><td>Neighborhood & local shrine festivals</td><td>Small-scale local festivals, Bon Odori dances, and annual shrine rituals</td><td>Year-round (mostly summer)</td></tr>
+            <tr><td>Traditional performing arts events</td><td>Public performances of Noh, Kyogen, Gagaku, tea ceremony and other cultural arts</td><td>Year-round</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>Many major festivals have histories spanning hundreds or even over a thousand years, and several are designated as Important Intangible Folk Cultural Properties of Japan.</li>
+          <li>Local events are great places to build connections within the community. International students can meet local residents and form lasting bonds.</li>
+          <li>Participation rules vary by event: some require advance registration, some charge admission, and many are open for free viewing on the day.</li>
+          <li>You can find a full monthly schedule on the <a href="https://kyo-tsunagu.city.kyoto.lg.jp/gyoji/handbook/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Kyoto Traditional Annual Events page</a>.</li>
+        </ul>`,
+        secTitle1: "Gion Festival (Gion Matsuri)",
+        secImg1Alt: "Gion Festival Yamahoko Parade",
+        secText1: `<p>The Gion Festival is the most famous of Kyoto's Three Great Festivals and one of the best-known festivals in all of Japan. Dating back to the Heian period, it takes place over the entire month of July each year. The grand Yamahoko float parade is the main highlight, often called a "moving museum" for its artistic splendor.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>Item</th><th>Details</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Dates</td><td>July 1 – July 31 every year (Saki-matsuri: early July; Ato-matsuri: late July)</td></tr>
+            <tr><td>Main highlights</td><td>Yamahoko float parades (July 17 & July 24), Yoiyama evening festivals, Mikoshi portable shrine processions</td></tr>
+            <tr><td>Location</td><td>Central Kyoto (Shijo-Karasuma, Kawaramachi, Gion area)</td></tr>
+            <tr><td>Cultural status</td><td>Important Intangible Folk Cultural Property, inscribed on the UNESCO Intangible Cultural Heritage List</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li><strong>Yoiyama</strong>: The evening festivals held on the nights before the parades. Ornate floats are displayed in each neighborhood, and the whole city comes alive with food stalls and festive crowds.</li>
+          <li>Each float is preserved and maintained by its local neighborhood, with unique designs and distinct histories. Some floats are open for interior viewing.</li>
+          <li>Traffic restrictions are in place across central Kyoto during the festival. Public transportation is strongly recommended for visitors.</li>
+          <li>The festival draws huge crowds every year. Please keep an eye on your belongings and stay safe in dense areas.</li>
+        </ul>`,
+        secTitle2: "Aoi Festival (Aoi Matsuri)",
+        secImg2Alt: "Aoi Festival Saiodai Procession",
+        secText2: `<p>Officially named Kamo-sai, the Aoi Festival is the oldest of Kyoto's Three Great Festivals. Held every May 15 at Kamigamo Shrine and Shimogamo Shrine, it features an elegant Heian-style imperial procession through the city, beloved as a classic early-summer tradition of Kyoto.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>Item</th><th>Details</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Date</td><td>May 15 every year (postponed one day if raining)</td></tr>
+            <tr><td>Main highlights</td><td>Saiodai imperial procession, Roto no Gi ceremony, Shato no Gi ceremony</td></tr>
+            <tr><td>Route</td><td>Kyoto Imperial Palace → Shimogamo Shrine → Kamigamo Shrine</td></tr>
+            <tr><td>Distinctive feature</td><td>All participants wear Heian-era aristocratic costumes decorated with hollyhock (aoi) leaves</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>The central figure of the procession, the Saiodai, is a woman chosen from the public who portrays the ancient imperial priestess. Dressed in the formal twelve-layered kimono (junihitoe), her elegant figure is the most popular attraction.</li>
+          <li>The procession departs Kyoto Imperial Palace in the morning and travels to both shrines. Viewing from the roadside is free for everyone.</li>
+          <li>Paid spectator seats are also available. Reservations are recommended for a comfortable viewing experience.</li>
+          <li>Held during the fresh green season, the combination of vibrant foliage and classic courtly attire makes it perfect for photography.</li>
+        </ul>`,
+        secTitle3: "Jidai Festival (Jidai Matsuri)",
+        secImg3Alt: "Jidai Festival Historical Procession",
+        secText3: `<p>Founded in the Meiji era, the Jidai Festival is one of Kyoto's Three Great Festivals, held every October 22 at Heian Jingu Shrine. Its centerpiece is the Jidai Gyoretsu (historical procession), in which around 2,000 participants in authentic costumes and equipment march through the city, representing eras from Meiji back to the founding of Kyoto.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>Item</th><th>Details</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Date</td><td>October 22 every year (postponed if raining)</td></tr>
+            <tr><td>Main highlights</td><td>Historical era procession, Shinto rituals, cultural exhibits of each period</td></tr>
+            <tr><td>Route</td><td>Kyoto Imperial Palace → Horikawa-dori → Shijo-dori → Heian Jingu Shrine</td></tr>
+            <tr><td>Scale</td><td>Approximately 2 km long, taking about 2 hours to pass a single point</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>The procession appears in chronological order, from oldest to most recent, with meticulously recreated samurai, aristocrat and townspeople figures. It feels like a living picture scroll unfolding before your eyes.</li>
+          <li>Held in late October during autumn leaf season, it is a wonderful way to experience the atmosphere of autumn in Kyoto.</li>
+          <li>Roadside viewing is free, and paid spectator seats are also available. Seats fill up quickly, so early booking is recommended.</li>
+          <li>It is counted as one of the <a href="https://ja.kyoto.travel/event/major/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Four Great Kyoto Ceremonies</a> and attracts large numbers of visitors every year.</li>
+        </ul>`,
+        secTitle4: "Local events and community exchange",
+        secImg4Alt: "Local events and community exchange",
+        secText4: `<p>Beyond the famous large-scale festivals, Kyoto has countless small, approachable local events held in each neighborhood. Community festivals, Bon Odori dances, fireworks displays and seasonal gatherings offer valuable chances to interact with local residents and experience everyday Japanese culture.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>Event type</th><th>Description</th><th>Season</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Neighborhood & shrine festivals</td><td>Local shrine festivals with food stalls, fun for all ages</td><td>Spring to autumn (peak in summer)</td></tr>
+            <tr><td>Bon Odori dance</td><td>Community dances held during the Obon season. Everyone is welcome to join in.</td><td>Mid to late August</td></tr>
+            <tr><td>Fireworks festivals</td><td>Held along the Kamo River and Yodo River, a classic summer tradition</td><td>July – August</td></tr>
+            <tr><td>Seasonal events</td><td>Cherry blossom light-ups, autumn foliage events, New Year visits, snow scenery events and more</td><td>Year-round</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>Local events strengthen community bonds, and international students can naturally connect with local residents by taking part.</li>
+          <li>Most Bon Odori dances are beginner-friendly. Even if you do not know the steps, you can join in and follow along.</li>
+          <li>Event information is often posted on community notice boards, ward office newsletters and social media. Check early if you are interested.</li>
+          <li>The <a href="https://ja.kyoto.travel/event/season/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Kyoto seasonal events page</a> introduces recommended events for each month.</li>
+        </ul>`,
+        secTitle5: "Join in as an international student",
+        secImg5Alt: "Guide for international student participation",
+        secText5: `<p>Kyoto's festivals and events are not only for watching: you can also take part as a volunteer staff member, or join open-participation sections of parades and activities. It is a wonderful way to deepen your understanding of Japanese culture, practice Japanese and make new friends.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>Participation style</th><th>Description</th><th>Points to note</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Spectator viewing</td><td>Watch freely from the roadside or venue. Most events are free.</td><td>Beware of crowds; use public transport</td></tr>
+            <tr><td>Paid spectator seats</td><td>Reserved seating for comfortable viewing. Most require advance booking.</td><td>Book early for popular festivals</td></tr>
+            <tr><td>Volunteer staff</td><td>Help with operations, guidance and preparation. Great for community interaction.</td><td>Must be permitted under your residence status</td></tr>
+            <tr><td>Hands-on experience events</td><td>Bon Odori, traditional craft workshops, food making and other interactive activities</td><td>Some require advance registration</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>If you plan to volunteer, always confirm in advance that the activity is permitted under your <strong>permission for activities outside your visa status</strong>.</li>
+          <li>Starting with small local events is recommended for a relaxed, low-pressure introduction to community participation.</li>
+          <li>On festival days, stay hydrated, wear comfortable walking shoes, and take measures against heat and sun.</li>
+          <li>The <a href="https://www.kcif.or.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Kyoto City International Foundation</a> regularly shares information on festival experience programs and international exchange events for students.</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 All rights reserved."
+      },
+      ko: {
+        logo: "교토 지역 커뮤니티 조성",
+        nav: ["홈", "지역 재해 정보", "공공 시설", "유학생 생활 가이드", "행사·자원봉사 모집", "지원"],
+        sub: {
+          1: ["지진", "태풍·폭우", "대피소 정보"],
+          2: ["공원", "도서관", "시청"],
+          3: ["체류 자격", "주거", "의료 보험"],
+          4: ["행사", "자원봉사", "축제·행사"]
+        },
+        tipIndex: "인덱스로 가기",
+        tipTop: "상단으로 가기",
+        heroImgAlt: "교토 전통 축제와 연중 행사",
+        heroText: `<p>교토에는 1200년 이상의 역사를 간직한 전통 축제와 사계절 행사가 풍부하게 열립니다. 3대제를 비롯한 대규모 축제부터 동네에서 열리는 소소한 행사까지 일년 내내 다채로운 행사가 이어지며, 유학생도 자유롭게 참여해 일본 문화를 직접 체험할 수 있습니다.</p>
+        <p><a href="https://www.city.kyoto.lg.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">교토시 공식 사이트</a></p>
+        <p><a href="https://ja.kyoto.travel/event/major/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">교토 4대 의식</a>｜<a href="https://ja.kyoto.travel/event/season/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">계절별 행사</a>｜<a href="https://kyo-tsunagu.city.kyoto.lg.jp/gyoji/handbook/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">전통 연중 행사</a></p>`,
+        secTitle0: "축제와 전통 행사란",
+        secImg0Alt: "축제와 전통 행사 소개",
+        secText0: `<p>마쓰리(축제)와 전통 행사는 일본 문화를 대표하는 지역 사회의 축제입니다. 신과 부처님께 감사와 기도를 올리는 것에서 유래해 시대를 거치며 지역 풍습과 놀이, 교류의 장으로 발전해 왔습니다. 교토는 고도답게 격식 높은 대제부터 동네 친근한 행사까지 연중 다채로운 행사가 개최됩니다.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>종류</th><th>특징</th><th>주요 개최 시기</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>3대제 (기온제·아오이제·지다이제)</td><td>교토를 대표하는 대형 전통 축제, 역사적 가치가 매우 높음</td><td>5월·7월·10월</td></tr>
+            <tr><td>사계절 행사</td><td>벚꽃·단풍·눈 등 계절 변화에 맞춘 이벤트</td><td>연중</td></tr>
+            <tr><td>동네 축제</td><td>각 마을에서 열리는 소규모 축제, 분오도리, 씨신사 제사 등</td><td>연중 (여름에 집중)</td></tr>
+            <tr><td>전통 예능 행사</td><td>노·교겐·가가쿠·다도 등 문화 예능 공개 행사</td><td>연중</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>대형 축제 대부분은 수백 년에서 천 년 이상의 역사를 가지며, 국가 중요무형민속문화재로 지정된 것도 적지 않습니다.</li>
+          <li>지역 행사는 주민 간 교류를 깊게 하는 장으로, 유학생도 참여해 지역 사회와의 인연을 만들 수 있습니다.</li>
+          <li>행사에 따라 사전 신청이 필요한 것, 유료인 것, 당일 자유롭게 관람할 수 있는 것 등 참여 방식이 다양합니다.</li>
+          <li><a href="https://kyo-tsunagu.city.kyoto.lg.jp/gyoji/handbook/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">교토 전통 연중 행사 목록</a>에서 월별 개최 일정을 확인할 수 있습니다.</li>
+        </ul>`,
+        secTitle1: "교토 기온제",
+        secImg1Alt: "기온제 야마호코 행진",
+        secText1: `<p>기온제는 교토 3대제 가운데 가장 유명하며 일본 전역에서도 손꼽히는 축제입니다. 헤이안 시대부터 이어져 온 역사를 가지며 매년 7월 한 달간 개최됩니다. 화려한 야마호코 수레가 거리를 행진하는 '야마호코 행진'이 최대 볼거리로 '움직이는 미술관'이라고도 불립니다.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>항목</th><th>내용</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>개최 기간</td><td>매년 7월 1일～7월 31일 (전제: 7월 상순, 후제: 7월 하순)</td></tr>
+            <tr><td>주요 볼거리</td><td>야마호코 행진 (전제 7월 17일·후제 7월 24일), 요이야마, 신여 행진</td></tr>
+            <tr><td>개최 구역</td><td>교토 시내 중심부 (시조카라스마·가와라마치 주변, 기온 지구)</td></tr>
+            <tr><td>문화적 가치</td><td>국가 중요무형민속문화재, 유네스코 무형문화유산 등재</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li><strong>요이야마</strong>：야마호코 행진 전날 밤에 열리는 야간 축제로, 각 마을에 수레가 장식되어 거리 전체가 축제 분위기에 휩싸입니다. 포장마차도 많이 들어서고 많은 사람들로 북적입니다.</li>
+          <li>각 야마호코는 마을마다 대대로 전해 내려오며 저마다 다른 디자인과 역사를 가지고 있습니다. 일부 수레는 내부 관람도 가능합니다.</li>
+          <li>기온제 기간 중 시내 교통 규제가 시행되므로 관람 시 대중교통 이용을 권장합니다.</li>
+          <li>매년 많은 관광객이 몰리므로 인파에 충분히 주의해 주세요.</li>
+        </ul>`,
+        secTitle2: "교토 아오이제",
+        secImg2Alt: "아오이제 사이오다이 행진",
+        secText2: `<p>아오이제는 정식 명칭을 '가모제'라고 하며 교토 3대제 중 가장 역사가 오래된 축제입니다. 매년 5월 15일 카미가모 신사와 시모가모 신사에서 열리며, 헤이안 시대 궁정풍 행렬이 시내를 지나가는 모습은 교토 이른 여름의 풍경시로 사랑받고 있습니다.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>항목</th><th>내용</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>개최일</td><td>매년 5월 15일 (우천 시 다음날로 연기)</td></tr>
+            <tr><td>주요 볼거리</td><td>사이오다이 행진, 로토노기 의식, 샤토노기 의식</td></tr>
+            <tr><td>행진 루트</td><td>교토 고쇼 → 시모가모 신사 → 카미가모 신사</td></tr>
+            <tr><td>특징</td><td>행진 참가자 전원이 헤이안 귀족 의상을 입고 아오이(제비꽃) 잎 장식을 몸에 붙임</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>행진의 중심인 '사이오다이'는 일반 시민 중에서 선발된 여성이 헤이안 시대 제왕의 모습을 재현한 것으로, 주니히토에를 입은 우아한 모습이 인기입니다.</li>
+          <li>행진은 오전에 교토 고쇼를 출발해 두 신사로 향하며, 길가에서 무료로 관람할 수 있습니다.</li>
+          <li>유료 관람석도 마련되어 있으며, 사전 신청하면 여유롭게 행진을 감상할 수 있습니다.</li>
+          <li>푸른 신록이 아름다운 계절에 열려 녹색과 어우러진 왕조풍 풍경은 사진 찍기에도 최적입니다.</li>
+        </ul>`,
+        secTitle3: "교토 지다이제",
+        secImg3Alt: "지다이제 시대 행진",
+        secText3: `<p>지다이제는 메이지 시대에 제정된 교토 3대제 중 하나로, 매년 10월 22일 헤이안 신궁에서 개최됩니다. 교토의 역사를 시대별로 재현한 '시대 행진'이 최대 볼거리로, 메이지·에도·안토모모야마·무로마치·가마쿠라·헤이안·엔랙 시대의 의상과 도구를 착용한 약 2000명의 행렬이 시내를 행진합니다.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>항목</th><th>내용</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>개최일</td><td>매년 10월 22일 (우천 시 연기)</td></tr>
+            <tr><td>주요 볼거리</td><td>시대 행진, 신사 의식, 각 시대 문화 전시</td></tr>
+            <tr><td>행진 루트</td><td>교토 고쇼 → 호리카와도리 → 시조도리 → 헤이안 신궁</td></tr>
+            <tr><td>행진 규모</td><td>전장 약 2km, 전체 약 2시간 소요</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>행진은 오래된 시대부터 순서대로 등장하며 각 시대의 무사·귀족·상인 등의 모습이 충실하게 재현되어 있습니다. 마치 역사 그림책이 눈앞을 지나가는 듯한 박력이 매력입니다.</li>
+          <li>단풍 시기와 겹치는 10월 하순에 개최되어 가을 교토의 정취와 함께 즐길 수 있습니다.</li>
+          <li>길가에서 무료로 볼 수 있으며 유료 관람석도 준비되어 있습니다. 인기가 많으므로 관람석은 일찍 예약하는 게 좋습니다.</li>
+          <li><a href="https://ja.kyoto.travel/event/major/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">교토 4대 의식</a>의 하나로 매년 많은 관광객이 방문합니다.</li>
+        </ul>`,
+        secTitle4: "지역 이벤트와 주민 교류",
+        secImg4Alt: "지역 이벤트와 주민 교류",
+        secText4: `<p>3대제 같은 대형 축제 외에도 교토에는 각 지역에서 열리는 친근한 행사와 이벤트가 많이 있습니다. 동네 축제와 분오도리, 불꽃놀이, 계절 이벤트 등은 지역 주민과 교류하며 일본의 일상 문화를 체험할 수 있는 소중한 기회입니다.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>행사 종류</th><th>내용</th><th>개최 시기</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>동네 축제·씨신사 제사</td><td>지역 신사를 중심으로 한 정기 제사. 포장마차가 들어서고 남녀노소 즐길 수 있음</td><td>봄～가을 (주로 여름)</td></tr>
+            <tr><td>분오도리</td><td>오봉 시기에 각 지역에서 개최. 누구나 자유롭게 춤추며 참여 가능</td><td>8월 중하순</td></tr>
+            <tr><td>불꽃놀이 대회</td><td>카모강·요도강 등에서 개최. 여름 대표 풍경</td><td>7월～8월</td></tr>
+            <tr><td>계절 이벤트</td><td>벚꽃 라이트업, 단풍 이벤트, 참배, 설경 이벤트 등</td><td>연중</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>지역 행사는 주민 간 유대를 깊게 하는 장으로, 유학생도 참여하면 현지 사람들과 자연스럽게 교류할 수 있습니다.</li>
+          <li>분오도리는 초보자도 쉽게 참여할 수 있는 게 많아, 춤을 몰라도 주변 사람들에 맞춰 즐길 수 있습니다.</li>
+          <li>지역 게시판이나 구청 홍보, SNS 등에서 개최 정보가 공지되는 경우가 많으니 관심 있으면 미리 확인하세요.</li>
+          <li><a href="https://ja.kyoto.travel/event/season/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">교토 계절별 이벤트 정보</a>에서 매월 추천 행사를 소개하고 있습니다.</li>
+        </ul>`,
+        secTitle5: "유학생도 함께 참여해요",
+        secImg5Alt: "유학생 참여 안내",
+        secText5: `<p>교토 축제와 행사는 구경만 하는 게 아니라 자원봉사 스태프로 참여하거나 일반 참가 프레임으로 행진에 합류할 수도 있습니다. 일본 문화를 깊이 체험할 수 있을 뿐 아니라 일본어 연습과 친구 만들기에도 최적입니다.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>참여 방식</th><th>내용</th><th>주의점</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>일반 관람</td><td>길가나 행사장에서 자유롭게 관람. 대부분 무료</td><td>인파 주의, 대중교통 이용</td></tr>
+            <tr><td>유료 관람석</td><td>지정된 좌석에서 여유롭게 감상. 사전 예약제가 많음</td><td>인기 축제는 일찍 예약</td></tr>
+            <tr><td>자원봉사 스태프</td><td>운영 보조, 안내, 준비 등 지원. 지역 주민과 교류 가능</td><td>체류자격 범위 내에서 참여</td></tr>
+            <tr><td>체험형 이벤트</td><td>분오도리, 전통공예 체험, 음식 만들기 등 참여형 행사</td><td>사전 신청이 필요한 경우 있음</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>자원봉사로 참여할 경우 활동 내용이 <strong>자격외활동 허가</strong> 범위 내인지 반드시 사전에 확인하세요.</li>
+          <li>처음 참여할 때는 규모가 작은 지역 행사부터 시작하면 부담 없이 교류를 즐길 수 있습니다.</li>
+          <li>축제 당일은 더위와 혼잡에 대비해 수분 보충과 걷기 편한 신발, 자외선 대비를 철저히 해주세요.</li>
+          <li><a href="https://www.kcif.or.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">교토시 국제교류회관</a>에서는 유학생 대상 축제 체험 이벤트와 국제교류 행사 정보를 수시로 발신하고 있습니다.</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 무단 전재 및 재배포 금지."
+      }
+    };
+    let currentLang = "ja";
+  </script>
+
+  <header class="sticky top-0 z-50 bg-white shadow-sm">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="font-bold text-lg text-warmpink-dark" id="logo-text">京都地域まちづくり</div>
+      <nav class="hidden md:flex items-center gap-6">
+        <div class="nav-item relative py-2">
+          <a href="top.html" class="hover:text-warmpink-dark transition-colors nav0">トップ</a>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav1">地域防災情報<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="jishin.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-0">地震</a>
+            <a href="taifuu.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-1">台風・豪雨</a>
+            <a href="hinanjyo.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-2">避難所情報</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav2">公共施設<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="kouen.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-0">公園</a>
+            <a href="tosyokan.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-1">図書館</a>
+            <a href="shiyakusyo.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-2">市役所</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav3">留学生生活ガイド<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="zairyu.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-0">在留資格</a>
+            <a href="sumai.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-1">住まい</a>
+            <a href="healthy.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-2">医療保険</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav4">イベント・ボランティア募集<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="ibento.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-0">イベント</a>
+            <a href="volunteer.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-1">ボランティア</a>
+            <a href="matsuri.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-2">祭り・行事</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="help.html" class="hover:text-warmpink-dark transition-colors nav5">支援</a>
+        </div>
+      </nav>
+      <div class="relative">
+        <button id="langBtn" class="px-3 py-1 border border-warmpink-base rounded hover:bg-warmpink-light transition-colors">
+          <i class="fa fa-globe mr-1"></i>日本語
+        </button>
+        <div id="langMenu" class="absolute right-0 mt-1 bg-white shadow rounded w-36 hidden">
+          <button onclick="setLang('ja')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">日本語</button>
+          <button onclick="setLang('zh')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">中文</button>
+          <button onclick="setLang('en')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">English</button>
+          <button onclick="setLang('ko')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">한국어</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container mx-auto px-4 pb-24 space-y-20">
+    <!-- Hero -->
+    <section class="pt-16">
+      <div class="w-full img-zoom aspect-[16/6]">
+        <img src="img/matsuri_hero.jpg" class="w-full h-full object-cover" id="heroImg" alt="">
+      </div>
+      <div id="heroText" class="mt-6 text-center text-lg text-gray-600 max-w-3xl mx-auto leading-relaxed para-space"></div>
+    </section>
+
+    <div class="section-wrap space-y-20">
+      <!-- 0 祭り・行事とは -->
+      <section>
+        <h3 id="secTitle0" class="text-xl font-bold mb-4">祭り・行事とは</h3>
+        <div class="center-img-box">
+          <img src="img/matsuri0.jpg" class="w-full h-full object-cover" id="secImg0" alt="">
+        </div>
+        <div id="secText0" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 1 祇園祭 -->
+      <section>
+        <h3 id="secTitle1" class="text-xl font-bold mb-4">京都の祇園祭</h3>
+        <div class="center-img-box">
+          <img src="img/matsuri1.jpg" class="w-full h-full object-cover" id="secImg1" alt="">
+        </div>
+        <div id="secText1" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 2 葵祭 -->
+      <section>
+        <h3 id="secTitle2" class="text-xl font-bold mb-4">京都の葵祭</h3>
+        <div class="center-img-box">
+          <img src="img/matsuri2.jpg" class="w-full h-full object-cover" id="secImg2" alt="">
+        </div>
+        <div id="secText2" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 3 時代祭 -->
+      <section>
+        <h3 id="secTitle3" class="text-xl font-bold mb-4">京都の時代祭</h3>
+        <div class="center-img-box">
+          <img src="img/matsuri3.jpg" class="w-full h-full object-cover" id="secImg3" alt="">
+        </div>
+        <div id="secText3" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 4 地域イベントと住民交流 -->
+      <section>
+        <h3 id="secTitle4" class="text-xl font-bold mb-4">地域イベントと住民交流</h3>
+        <div class="center-img-box">
+          <img src="img/matsuri4.jpg" class="w-full h-full object-cover" id="secImg4" alt="">
+        </div>
+        <div id="secText4" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 5 留学生も参加しよう -->
+      <section>
+        <h3 id="secTitle5" class="text-xl font-bold mb-4">留学生も参加しよう</h3>
+        <div class="center-img-box">
+          <img src="img/matsuri5.jpg" class="w-full h-full object-cover" id="secImg5" alt="">
+        </div>
+        <div id="secText5" class="text-align-bound para-space"></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="back-btn btn-index">
+    <i class="fa fa-home"></i>
+    <span class="tooltip -top-8 left-1/2 -translate-x-1/2" id="tipIndex">トップページへ</span>
+    <a href="index.html" class="absolute inset-0"></a>
+  </div>
+  <div class="back-btn btn-top">
+    <i class="fa fa-arrow-up"></i>
+    <span class="tooltip -top-8 left-1/2 -translate-x-1/2" id="tipTop">ページ上部へ</span>
+  </div>
+
+  <footer class="py-6 text-center text-sm bg-white">
+    <p id="footerText">© 2026 KCGI group 53 無断複写・転載を禁じます。</p>
+  </footer>
+
+  <script>
+    function renderTable(tableData) {
+      // 保留空函数防止报错
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      const t = langData[lang];
+      document.getElementById("logo-text").innerText = t.logo;
+      document.querySelector(".nav0").innerText = t.nav[0];
+      document.querySelector(".nav1").innerHTML = t.nav[1] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav2").innerHTML = t.nav[2] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav3").innerHTML = t.nav[3] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav4").innerHTML = t.nav[4] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav5").innerText = t.nav[5];
+      document.querySelector(".sub1-0").innerText = t.sub[1][0];
+      document.querySelector(".sub1-1").innerText = t.sub[1][1];
+      document.querySelector(".sub1-2").innerText = t.sub[1][2];
+      document.querySelector(".sub2-0").innerText = t.sub[2][0];
+      document.querySelector(".sub2-1").innerText = t.sub[2][1];
+      document.querySelector(".sub2-2").innerText = t.sub[2][2];
+      document.querySelector(".sub3-0").innerText = t.sub[3][0];
+      document.querySelector(".sub3-1").innerText = t.sub[3][1];
+      document.querySelector(".sub3-2").innerText = t.sub[3][2];
+      document.querySelector(".sub4-0").innerText = t.sub[4][0];
+      document.querySelector(".sub4-1").innerText = t.sub[4][1];
+      document.querySelector(".sub4-2").innerText = t.sub[4][2];
+      document.getElementById("heroImg").alt = t.heroImgAlt;
+      document.getElementById("heroText").innerHTML = t.heroText;
+      document.getElementById("secTitle0").innerText = t.secTitle0;
+      document.getElementById("secImg0").alt = t.secImg0Alt;
+      document.getElementById("secText0").innerHTML = t.secText0;
+      document.getElementById("secTitle1").innerText = t.secTitle1;
+      document.getElementById("secImg1").alt = t.secImg1Alt;
+      document.getElementById("secText1").innerHTML = t.secText1;
+      document.getElementById("secTitle2").innerText = t.secTitle2;
+      document.getElementById("secImg2").alt = t.secImg2Alt;
+      document.getElementById("secText2").innerHTML = t.secText2;
+      document.getElementById("secTitle3").innerText = t.secTitle3;
+      document.getElementById("secImg3").alt = t.secImg3Alt;
+      document.getElementById("secText3").innerHTML = t.secText3;
+      document.getElementById("secTitle4").innerText = t.secTitle4;
+      document.getElementById("secImg4").alt = t.secImg4Alt;
+      document.getElementById("secText4").innerHTML = t.secText4;
+      document.getElementById("secTitle5").innerText = t.secTitle5;
+      document.getElementById("secImg5").alt = t.secImg5Alt;
+      document.getElementById("secText5").innerHTML = t.secText5;
+      document.getElementById("footerText").innerText = t.footer;
+      const langName = { ja: "日本語", zh: "中文", en: "English", ko: "한국어" };
+      document.getElementById("langBtn").innerHTML = `<i class="fa fa-globe mr-1"></i>${langName[lang]}`;
+      document.getElementById("langMenu").classList.add("hidden");
+      document.getElementById("tipIndex").innerText = t.tipIndex;
+      document.getElementById("tipTop").innerText = t.tipTop;
+    }
+
+    const langBtn = document.getElementById("langBtn");
+    const langMenu = document.getElementById("langMenu");
+    langBtn.onclick = () => langMenu.classList.toggle("hidden");
+    document.addEventListener("click", (e) => {
+      if (!langBtn.contains(e.target) && !langMenu.contains(e.target)) {
+        langMenu.classList.add("hidden");
+      }
+    });
+
+    const btnTop = document.querySelector(".btn-top");
+    const btnIndex = document.querySelector(".btn-index");
+    function toggleBackButtons() {
+      if (window.scrollY > 120) {
+        btnTop.classList.remove("opacity-0", "invisible");
+        btnIndex.classList.remove("opacity-0", "invisible");
+      } else {
+        btnTop.classList.add("opacity-0", "invisible");
+        btnIndex.classList.add("opacity-0", "invisible");
+      }
+    }
+    window.addEventListener("scroll", toggleBackButtons);
+    toggleBackButtons();
+    btnTop.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    setLang(currentLang);
+  </script>
+</body>
+</html>

@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>医療保険</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            warmpink: {
+              light: '#fff3f6',
+              base: '#f8c8d2',
+              dark: '#ec9fb4'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .nav-dropdown {
+        @apply absolute top-full left-0 bg-white shadow-lg rounded-md w-44 invisible opacity-0 transition-all duration-200 z-50;
+      }
+      .nav-item:hover > .nav-dropdown {
+        @apply visible opacity-100;
+      }
+      .carousel-item {
+        @apply absolute inset-0 w-full h-full object-cover transition-opacity duration-700;
+      }
+      .img-zoom {
+        @apply overflow-hidden rounded-xl;
+      }
+      .img-zoom img {
+        @apply transition-transform duration-500 ease-in-out;
+      }
+      .img-zoom:hover img {
+        @apply scale-110;
+      }
+      .back-btn {
+        @apply fixed z-40 w-11 h-11 rounded-full bg-white shadow-lg flex items-center justify-center text-warmpink-dark hover:bg-warmpink-light transition-all border border-warmpink-base;
+      }
+      .tooltip {
+        @apply absolute whitespace-nowrap bg-gray-700 text-white text-xs px-2 py-1 rounded opacity-0 pointer-events-none transition-opacity;
+      }
+      .back-btn:hover .tooltip {
+        @apply opacity-100;
+      }
+      .btn-index {
+        @apply left-4 bottom-4;
+      }
+      .btn-top {
+        @apply right-4 bottom-4;
+      }
+      .section-wrap {
+        @apply max-w-3xl mx-auto;
+      }
+      .center-img-box {
+        @apply mx-auto img-zoom w-full max-w-xl aspect-[4/3];
+      }
+      .text-align-bound {
+        @apply max-w-xl mx-auto mt-4 text-left text-gray-600 leading-relaxed;
+      }
+    }
+    body {
+      background-color: #fff3f6;
+    }
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+    .timeline-year {
+      font-weight: 700;
+      color: #ec9fb4;
+      grid-column: 2;
+      text-align: left;
+      white-space: nowrap;
+      margin-bottom: 4px;
+    }
+    .timeline-text {
+      background-color: #fff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 14px rgba(236, 159, 180, 0.12);
+      line-height: 1.7;
+      grid-column: 2;
+    }
+    .timeline-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background-color: #ec9fb4;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 2px #ec9fb4;
+      margin: 8px 0 0;
+      grid-column: 1;
+    }
+    .timeline-left .timeline-year,
+    .timeline-left .timeline-text,
+    .timeline-right .timeline-year,
+    .timeline-right .timeline-text {
+      grid-column: unset;
+      text-align: left;
+    }
+    @media (max-width: 768px) {
+      .timeline-row {
+        grid-template-columns: 32px 1fr;
+      }
+      .timeline-dot {
+        display: block;
+      }
+    }
+    table.rain-scale {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    table.rain-scale th,
+    table.rain-scale td {
+      border: 1px solid #f8c8d2;
+      padding: 0.6rem 0.8rem;
+    }
+    table.rain-scale th {
+      background-color: #fff3f6;
+    }
+    .para-space p {
+      margin-bottom: 1rem;
+    }
+    /* 粉圈列表样式 */
+    .list-dot {
+      list-style: none;
+      padding-left: 0;
+      margin-bottom: 1rem;
+    }
+    .list-dot li {
+      position: relative;
+      padding-left: 22px;
+      margin-bottom: 0.5rem;
+      line-height: 1.7;
+    }
+    .list-dot li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.55em;
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: #ec9fb4;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 2px #ec9fb4;
+    }
+  </style>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+  </style>
+</head>
+<body class="font-sans text-gray-700">
+  <script>
+    const langData = {
+      ja: {
+        logo: "京都地域まちづくり",
+        nav: ["トップ", "地域防災情報", "公共施設", "留学生生活ガイド", "イベント・ボランティア募集", "支援"],
+        sub: {
+          1: ["地震", "台風・豪雨", "避難所情報"],
+          2: ["公園", "図書館", "市役所"],
+          3: ["在留資格", "住まい", "医療保険"],
+          4: ["イベント", "ボランティア", "祭り・行事"]
+        },
+        tipIndex: "トップページへ",
+        tipTop: "ページ上部へ",
+        heroImgAlt: "京都 国民健康保険",
+        heroText: `<p>日本に在住する外国人が加入する医療保険、国民健康保険。留学生にとってけがや病気の際の大きな支えとなります。</p>
+        <p>保険に加入すると、医療機関での自己負担が原則 3 割になります。手続き、保険料、病院での使い方を事前に理解しておきましょう。</p>
+        <p><a href="https://www.city.kyoto.lg.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市公式サイト</a></p>`,
+        secTitle0: "医療保険とは",
+        secImg0Alt: "医療保険の説明",
+        secText0: `<p>日本の医療保険制度は、病気やけがをしたときに医療費の一部を公的に負担する仕組みです。外国人留学生が主に加入するのは国民健康保険です。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>項目</th><th>内容</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>正式名称</td><td>国民健康保険（国保）</td></tr>
+            <tr><td>原則自己負担</td><td>3 割（70 歳未満）</td></tr>
+            <tr><td>対象</td><td>日本に住民票がある人</td></tr>
+            <tr><td>給付内容</td><td>外来、入院、薬代、一部の治療</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>保険証を持っていない場合、医療費は全額自己負担となり、非常に高額になります。</li>
+          <li>美容目的、健康診断、予防接種などは保険適用外となります。</li>
+          <li>高額な治療を受けた場合、高額療養費制度により払い戻しを受けられる場合があります。</li>
+        </ul>`,
+        secTitle1: "留学生は加入する必要がありますか",
+        secImg1Alt: "留学生の加入義務",
+        secText1: `<p>在留資格が「留学」で、在留期間が 3 か月を超え、京都市に住民票を登録している留学生は、原則として国民健康保険に加入しなければなりません。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>条件</th><th>加入要否</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>在留期間 3 ヶ月超、住民票あり</td><td>加入義務あり</td></tr>
+            <tr><td>在留期間 3 ヶ月以内</td><td>原則加入不要</td></tr>
+            <tr><td>企業の健康保険に加入済み</td><td>国保には加入しない</td></tr>
+            <tr><td>海外旅行保険のみ</td><td>公的医療保険ではない</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>入学時に学校が説明会を開くことが多いので、国際課の案内を確認してください。</li>
+          <li>加入しないまま病院を受診すると、後から遡って保険加入を求められることもあります。</li>
+          <li>保険料は所得によって決まり、留学生は減免を受けられる場合があります。</li>
+        </ul>`,
+        secTitle2: "加入手続き",
+        secImg2Alt: "国保加入手続き",
+        secText2: `<p>引っ越して住民票を届け出た後、区役所または京都市の国保窓口で加入手続きを行います。詳細は公式ページを確認してください。</p>
+        <p><a href="https://www.city.kyoto.lg.jp/hokenfukushi/page/0000188674.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">外国人の国民健康保険加入手続き</a>｜<a href="https://www.mhlw.go.jp/stf/newpage_50657.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">保険資格の確認方法</a></p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>必要書類</th><th>補足</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>在留カード</td><td>原本を持参</td></tr>
+            <tr><td>住民票</td><td>転入届後に発行</td></tr>
+            <tr><td>パスポート</td><td>場合により提示</td></tr>
+            <tr><td>銀行口座情報</td><td>保険料引落し用</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>手続きは住民票を取得した日から 14 日以内に行うのが推奨されています。</li>
+          <li>手続き完了後、後日自宅に保険証が郵送されます。</li>
+          <li>保険証を紛失した場合は、速やかに区役所で再交付申請をしてください。</li>
+        </ul>`,
+        secTitle3: "病院での使い方",
+        secImg3Alt: "病院で保険証を使う",
+        secText3: `<p>病院やクリニックを受診する際は、受付で必ず国民健康保険証を提示してください。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>流れ</th><th>説明</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>受付</td><td>保険証を提出、問診票を記入</td></tr>
+            <tr><td>診察</td><td>医師の診察、検査、処方</td></tr>
+            <tr><td>会計</td><td>費用の 3 割を支払う</td></tr>
+            <tr><td>薬局</td><td>処方箋を薬局に出し、薬を受け取る</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>保険証は常に携帯し、コピーを別に保管しておくと安心です。</li>
+          <li>もし保険証を忘れて全額払った場合、後で保険証を持って医療機関に払い戻しを申請できることがあります。</li>
+          <li>夜間・休日救急を利用する場合は追加料金がかかる場合があります。</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 無断複写・転載を禁じます。"
+      },
+      zh: {
+        logo: "京都地域营造",
+        nav: ["首页", "地域防灾信息", "公共设施", "留学生生活指南", "活动·志愿者招募", "支援"],
+        sub: {
+          1: ["地震", "台风·暴雨", "避难所信息"],
+          2: ["公园", "图书馆", "市政厅"],
+          3: ["在留资格", "住房", "医疗保险"],
+          4: ["活动", "志愿者", "祭典·活动"]
+        },
+        tipIndex: "返回首页",
+        tipTop: "回到顶部",
+        heroImgAlt: "京都国民健康保险",
+        heroText: `<p>国民健康保险是居住在日本的外国人可以加入的公共医疗保险，也是留学生生病、受伤时最重要的保障。</p>
+        <p>加入保险之后，在医疗机构就诊原则上只需要承担三成医疗费。请提前熟悉办理流程、保费规则以及医院使用方法。</p>
+        <p><a href="https://www.city.kyoto.lg.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市官网</a></p>`,
+        secTitle0: "什么是医疗保险",
+        secImg0Alt: "医疗保险介绍",
+        secText0: `<p>日本公共医疗保险，用来分担生病、受伤时的医疗开销；留学生主要加入的是国民健康保险。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>项目</th><th>说明</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>正式名称</td><td>国民健康保险（国保）</td></tr>
+            <tr><td>个人自付</td><td>七成由保险承担，个人付三成（未满70岁）</td></tr>
+            <tr><td>适用对象</td><td>持有住民票的居住者</td></tr>
+            <tr><td>保障范围</td><td>门诊、住院、处方药、部分治疗</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>没有保险证就医，需要全额自费，医疗费用会非常高昂。</li>
+          <li>美容项目、常规体检、疫苗接种一般不在保险范围内。</li>
+          <li>高额治疗可以申请高额疗养费制度，获得部分退款。</li>
+        </ul>`,
+        secTitle1: "留学生需要加入吗",
+        secImg1Alt: "留学生加入义务",
+        secText1: `<p>持“留学”在留资格、在留期间超过三个月并且在京都市登记住民票的留学生，原则上必须加入国民健康保险。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>条件</th><th>是否需要加入</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>在留超 3 个月、持有住民票</td><td>必须加入</td></tr>
+            <tr><td>在留不满 3 个月</td><td>原则不用加入</td></tr>
+            <tr><td>已经加入会社健保</td><td>不再加入国保</td></tr>
+            <tr><td>仅海外旅行保险</td><td>不属于日本公共医保</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>入学时学校国际课一般会举办说明会，请留意通知。</li>
+          <li>如果不加入就去看病，之后有可能被要求补办保险。</li>
+          <li>保费根据收入计算，留学生有机会申请减免。</li>
+        </ul>`,
+        secTitle2: "加入手续",
+        secImg2Alt: "国民健康保险办理",
+        secText2: `<p>登记住民票之后，前往区役所国保窗口办理加入。官方手续和资格确认页面如下。</p>
+        <p><a href="https://www.city.kyoto.lg.jp/hokenfukushi/page/0000188674.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">外国人国民健康保险加入手续</a>｜<a href="https://www.mhlw.go.jp/stf/newpage_50657.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">保险资格确认方法</a></p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>所需材料</th><th>备注</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>在留卡</td><td>携带原件</td></tr>
+            <tr><td>住民票</td><td>迁入登记之后取得</td></tr>
+            <tr><td>护照</td><td>视情况出示</td></tr>
+            <tr><td>银行账户</td><td>用于自动扣保险费</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>建议拿到住民票起 14 天之内完成申请。</li>
+          <li>手续办好之后，保险证会邮寄到你的住所。</li>
+          <li>保险证丢失，尽快去区役所申请补发。</li>
+        </ul>`,
+        secTitle3: "在医院如何使用",
+        secImg3Alt: "医院使用保险证",
+        secText3: `<p>去医院或者诊所就诊时，一定要在受付窗口出示国民健康保险证。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>流程</th><th>说明</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>挂号</td><td>提交保险证，填写问诊单</td></tr>
+            <tr><td>诊疗</td><td>医生问诊、检查、开具处方</td></tr>
+            <tr><td>结算</td><td>支付三成费用</td></tr>
+            <tr><td>药房</td><td>拿处方领取药品</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>平时随身携带保险证，另外保存复印件以备不时之需。</li>
+          <li>忘记带保险证而全额付款之后，可以事后拿着保险证去医疗机构申请退款。</li>
+          <li>夜间、节假日急诊可能会加收额外费用。</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 保留所有权利。"
+      },
+      en: {
+        logo: "Kyoto Regional Community Development",
+        nav: ["Home", "Disaster Info", "Public Facilities", "Guide for Int'l Students", "Events & Volunteers", "Support"],
+        sub: {
+          1: ["Earthquake", "Typhoon & Heavy Rain", "Shelters"],
+          2: ["Parks", "Libraries", "City Hall"],
+          3: ["Visa Status", "Housing", "Health Insurance"],
+          4: ["Events", "Volunteers", "Festivals"]
+        },
+        tipIndex: "Go to index",
+        tipTop: "Back to top",
+        heroImgAlt: "National Health Insurance in Kyoto",
+        heroText: `<p>National Health Insurance is the public medical insurance for foreign residents in Japan, and it is essential for international students.</p>
+        <p>With this insurance, you only pay 30% of the medical cost at hospitals. Please learn the enrollment process, premium rules and how to use your insurance card.</p>
+        <p><a href="https://www.city.kyoto.lg.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Kyoto City Official</a></p>`,
+        secTitle0: "What is Health Insurance",
+        secImg0Alt: "About public health insurance",
+        secText0: `<p>Japan’s public health insurance reduces your medical bills when you get sick or injured. Most international students join National Health Insurance.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>Item</th><th>Details</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Name</td><td>National Health Insurance</td></tr>
+            <tr><td>Co-pay</td><td>30% for people under 70</td></tr>
+            <tr><td>Eligibility</td><td>Residents with a resident record</td></tr>
+            <tr><td>Coverage</td><td>Outpatient, inpatient, prescribed medicine</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>Without an insurance card, you must pay the full medical cost.</li>
+          <li>Cosmetic treatment, routine checkups and vaccines are generally not covered.</li>
+          <li>For expensive treatment, you may apply for high-cost medical expense refunds.</li>
+        </ul>`,
+        secTitle1: "Must International Students Join",
+        secImg1Alt: "Enrollment requirement for students",
+        secText1: `<p>If you hold a student visa, stay longer than 3 months and register residence in Kyoto, you are required to join National Health Insurance.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>Condition</th><th>Enrollment</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Stay over 3 months with resident record</td><td>Mandatory</td></tr>
+            <tr><td>Stay less than 3 months</td><td>Not required</td></tr>
+            <tr><td>Covered by employee insurance</td><td>Do not join NHI</td></tr>
+            <tr><td>Only overseas travel insurance</td><td>Not Japanese public insurance</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>Your university’s international office usually holds orientation sessions.</li>
+          <li>If you visit hospitals without insurance, you may be forced to enroll later.</li>
+          <li>Premiums depend on income; students may apply for reductions.</li>
+        </ul>`,
+        secTitle2: "Enrollment Procedure",
+        secImg2Alt: "How to enroll",
+        secText2: `<p>After registering your residence, submit your application at the ward office. Official pages for foreigners are linked below.</p>
+        <p><a href="https://www.city.kyoto.lg.jp/hokenfukushi/page/0000188674.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Enrollment for Foreign Residents</a>｜<a href="https://www.mhlw.go.jp/stf/newpage_50657.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Check Insurance Eligibility</a></p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>Required documents</th><th>Note</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Residence card</td><td>Bring the original</td></tr>
+            <tr><td>Residence record</td><td>Issued after moving-in notification</td></tr>
+            <tr><td>Passport</td><td>May be requested</td></tr>
+            <tr><td>Bank account</td><td>For automatic premium withdrawal</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>Submit your application within 14 days after residence registration.</li>
+          <li>Your insurance card will be mailed to your home later.</li>
+          <li>If lost, apply for a replacement immediately at the ward office.</li>
+        </ul>`,
+        secTitle3: "Using Insurance at Hospitals",
+        secImg3Alt: "Using your insurance card",
+        secText3: `<p>Always present your insurance card at reception when visiting a hospital or clinic.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>Steps</th><th>Explanation</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Reception</td><td>Show insurance card, fill questionnaire</td></tr>
+            <tr><td>Consultation</td><td>Examination, tests and prescription</td></tr>
+            <tr><td>Payment</td><td>Pay 30% of the total cost</td></tr>
+            <tr><td>Pharmacy</td><td>Receive medicine with prescription</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>Carry your insurance card and keep a copy separately.</li>
+          <li>If you pay full price without the card, you may claim a refund later.</li>
+          <li>Emergency care at night or holidays may carry extra charges.</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 All rights reserved."
+      },
+      ko: {
+        logo: "교토 지역 커뮤니티 조성",
+        nav: ["홈", "지역 재해 정보", "공공 시설", "유학생 생활 가이드", "행사·자원봉사 모집", "지원"],
+        sub: {
+          1: ["지진", "태풍·폭우", "대피소 정보"],
+          2: ["공원", "도서관", "시청"],
+          3: ["체류 자격", "주거", "의료 보험"],
+          4: ["행사", "자원봉사", "축제·행사"]
+        },
+        tipIndex: "인덱스로 가기",
+        tipTop: "상단으로 가기",
+        heroImgAlt: "교토 국민건강보험",
+        heroText: `<p>국민건강보험은 일본에 거주하는 외국인이 가입할 수 있는 공적 의료보험으로, 유학생이 질병이나 부상을 당했을 때 가장 중요한 안전망입니다.</p>
+        <p>보험에 가입하면 병원 진료 시 원칙적으로 의료비의 3 할만 부담하면 됩니다. 가입 절차, 보험료, 병원 이용법을 미리 숙지하세요.</p>
+        <p><a href="https://www.city.kyoto.lg.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">교토시 공식 사이트</a></p>`,
+        secTitle0: "의료 보험이란",
+        secImg0Alt: "의료보험 소개",
+        secText0: `<p>일본의 공적 의료보험은 질병과 부상 시 의료비를 분담하는 제도이며, 유학생은 주로 국민건강보험에 가입합니다.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>항목</th><th>내용</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>정식 명칭</td><td>국민건강보험</td></tr>
+            <tr><td>본인 부담</td><td>70 세 미만은 3 할</td></tr>
+            <tr><td>대상</td><td>주민표가 있는 거주자</td></tr>
+            <tr><td>보장 범위</td><td>외래, 입원, 처방약, 일부 치료</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>보험증이 없으면 전액 자비 부담으로 의료비가 매우 커집니다.</li>
+          <li>미용 치료, 건강검진, 예방접종은 보험 적용 대상이 아닙니다.</li>
+          <li>고액 치료 시 고액 의료비 제도로 환급받을 수 있습니다.</li>
+        </ul>`,
+        secTitle1: "유학생은 가입해야 하나요",
+        secImg1Alt: "유학생 가입 의무",
+        secText1: `<p>「유학」체류 자격으로 체류 기간이 3 개월을 넘고 교토시에 주민표를 등록한 유학생은 원칙적으로 국민건강보험에 가입해야 합니다.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>조건</th><th>가입 여부</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>체류 3 개월 초과, 주민표 있음</td><td>가입 의무</td></tr>
+            <tr><td>체류 3 개월 이내</td><td>가입 불필요</td></tr>
+            <tr><td>직장 건강보험 가입자</td><td>국보에 가입하지 않음</td></tr>
+            <tr><td>해외 여행자 보험만 가입</td><td>일본 공적 보험이 아님</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>입학 시 학교 국제교류과에서 설명회를 개최하는 경우가 많습니다.</li>
+          <li>보험 없이 진료를 받으면 추후 가입을 요구받을 수 있습니다.</li>
+          <li>보험료는 소득에 따라 정해지며 유학생은 감면 신청이 가능합니다.</li>
+        </ul>`,
+        secTitle2: "가입 절차",
+        secImg2Alt: "가입 절차 안내",
+        secText2: `<p>주민표 신고 후 구청의 국민건강보험 창구에서 가입 신청을 합니다. 외국인 대상 공식 페이지 링크는 아래와 같습니다.</p>
+        <p><a href="https://www.city.kyoto.lg.jp/hokenfukushi/page/0000188674.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">외국인 국민건강보험 가입 절차</a>｜<a href="https://www.mhlw.go.jp/stf/newpage_50657.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">보험 자격 확인 방법</a></p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>필요 서류</th><th>비고</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>재류 카드</td><td>원본 지참</td></tr>
+            <tr><td>주민표</td><td>전입 신고 후 발급</td></tr>
+            <tr><td>여권</td><td>요청 시 제시</td></tr>
+            <tr><td>은행 계좌</td><td>보험료 자동 이체용</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>주민표를 받은 날로부터 14 일 이내에 신청하는 것을 권장합니다.</li>
+          <li>신청 완료 후 보험증이 집으로 우송됩니다.</li>
+          <li>보험증을 분실했으면 구청에서 재발급 신청하세요.</li>
+        </ul>`,
+        secTitle3: "병원에서 이용하는 법",
+        secImg3Alt: "병원에서 보험 사용",
+        secText3: `<p>병원이나 클리닉에 갈 때 접수에서 반드시 보험증을 제시해야 합니다.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>순서</th><th>내용</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>접수</td><td>보험증 제시, 문진표 작성</td></tr>
+            <tr><td>진료</td><td>진찰, 검사, 처방</td></tr>
+            <tr><td>계산</td><td>총액의 3 할 지불</td></tr>
+            <tr><td>약국</td><td>처방전으로 약 수령</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>평소 보험증을 휴대하고 사본을 따로 보관하는 것이 좋습니다.</li>
+          <li>보험증을 깜빡이고 전액 지불한 경우 나중에 환급 신청할 수 있습니다.</li>
+          <li>야간·휴일 응급 진료는 추가 요금이 부과될 수 있습니다.</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 무단 전재 및 재배포 금지."
+      }
+    };
+    let currentLang = "ja";
+  </script>
+
+  <header class="sticky top-0 z-50 bg-white shadow-sm">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="font-bold text-lg text-warmpink-dark" id="logo-text">京都地域まちづくり</div>
+      <nav class="hidden md:flex items-center gap-6">
+        <div class="nav-item relative py-2">
+          <a href="top.html" class="hover:text-warmpink-dark transition-colors nav0">トップ</a>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav1">地域防災情報<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="jishin.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-0">地震</a>
+            <a href="taifuu.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-1">台風・豪雨</a>
+            <a href="hinanjyo.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-2">避難所情報</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav2">公共施設<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="kouen.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-0">公園</a>
+            <a href="tosyokan.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-1">図書館</a>
+            <a href="shiyakusyo.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-2">市役所</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav3">留学生生活ガイド<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="zairyu.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-0">在留資格</a>
+            <a href="sumai.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-1">住まい</a>
+            <a href="healthy.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-2">医療保険</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav4">イベント・ボランティア募集<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="ibento.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-0">イベント</a>
+            <a href="volunteer.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-1">ボランティア</a>
+            <a href="matsuri.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-2">祭り・行事</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="help.html" class="hover:text-warmpink-dark transition-colors nav5">支援</a>
+        </div>
+      </nav>
+      <div class="relative">
+        <button id="langBtn" class="px-3 py-1 border border-warmpink-base rounded hover:bg-warmpink-light transition-colors">
+          <i class="fa fa-globe mr-1"></i>日本語
+        </button>
+        <div id="langMenu" class="absolute right-0 mt-1 bg-white shadow rounded w-36 hidden">
+          <button onclick="setLang('ja')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">日本語</button>
+          <button onclick="setLang('zh')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">中文</button>
+          <button onclick="setLang('en')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">English</button>
+          <button onclick="setLang('ko')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">한국어</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container mx-auto px-4 pb-24 space-y-20">
+    <!-- Hero -->
+    <section class="pt-16">
+      <div class="w-full img-zoom aspect-[16/6]">
+        <img src="img/healthy_hero.jpg" class="w-full h-full object-cover" id="heroImg" alt="">
+      </div>
+      <div id="heroText" class="mt-6 text-center text-lg text-gray-600 max-w-3xl mx-auto leading-relaxed para-space"></div>
+    </section>
+
+    <div class="section-wrap space-y-20">
+      <!-- 0 -->
+      <section>
+        <h3 id="secTitle0" class="text-xl font-bold mb-4">医療保険とは</h3>
+        <div class="center-img-box">
+          <img src="img/healthy0.jpg" class="w-full h-full object-cover" id="secImg0" alt="">
+        </div>
+        <div id="secText0" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 1 -->
+      <section>
+        <h3 id="secTitle1" class="text-xl font-bold mb-4">留学生は加入する必要がありますか</h3>
+        <div class="center-img-box">
+          <img src="img/healthy1.jpg" class="w-full h-full object-cover" id="secImg1" alt="">
+        </div>
+        <div id="secText1" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 2 -->
+      <section>
+        <h3 id="secTitle2" class="text-xl font-bold mb-4">加入手続き</h3>
+        <div class="center-img-box">
+          <img src="img/healthy2.jpg" class="w-full h-full object-cover" id="secImg2" alt="">
+        </div>
+        <div id="secText2" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 3 -->
+      <section>
+        <h3 id="secTitle3" class="text-xl font-bold mb-4">病院での使い方</h3>
+        <div class="center-img-box">
+          <img src="img/healthy3.jpg" class="w-full h-full object-cover" id="secImg3" alt="">
+        </div>
+        <div id="secText3" class="text-align-bound para-space"></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="back-btn btn-index">
+    <i class="fa fa-home"></i>
+    <span class="tooltip -top-8 left-1/2 -translate-x-1/2" id="tipIndex">トップページへ</span>
+    <a href="index.html" class="absolute inset-0"></a>
+  </div>
+  <div class="back-btn btn-top">
+    <i class="fa fa-arrow-up"></i>
+    <span class="tooltip -top-8 left-1/2 -translate-x-1/2" id="tipTop">ページ上部へ</span>
+  </div>
+
+  <footer class="py-6 text-center text-sm bg-white">
+    <p id="footerText">© 2026 KCGI group 53 無断複写・転載を禁じます。</p>
+  </footer>
+
+  <script>
+    function renderTable(tableData) {
+      // 保留空函数防止报错
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      const t = langData[lang];
+      document.getElementById("logo-text").innerText = t.logo;
+      document.querySelector(".nav0").innerText = t.nav[0];
+      document.querySelector(".nav1").innerHTML = t.nav[1] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav2").innerHTML = t.nav[2] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav3").innerHTML = t.nav[3] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav4").innerHTML = t.nav[4] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav5").innerText = t.nav[5];
+      document.querySelector(".sub1-0").innerText = t.sub[1][0];
+      document.querySelector(".sub1-1").innerText = t.sub[1][1];
+      document.querySelector(".sub1-2").innerText = t.sub[1][2];
+      document.querySelector(".sub2-0").innerText = t.sub[2][0];
+      document.querySelector(".sub2-1").innerText = t.sub[2][1];
+      document.querySelector(".sub2-2").innerText = t.sub[2][2];
+      document.querySelector(".sub3-0").innerText = t.sub[3][0];
+      document.querySelector(".sub3-1").innerText = t.sub[3][1];
+      document.querySelector(".sub3-2").innerText = t.sub[3][2];
+      document.querySelector(".sub4-0").innerText = t.sub[4][0];
+      document.querySelector(".sub4-1").innerText = t.sub[4][1];
+      document.querySelector(".sub4-2").innerText = t.sub[4][2];
+      document.getElementById("heroImg").alt = t.heroImgAlt;
+      document.getElementById("heroText").innerHTML = t.heroText;
+      document.getElementById("secTitle0").innerText = t.secTitle0;
+      document.getElementById("secImg0").alt = t.secImg0Alt;
+      document.getElementById("secText0").innerHTML = t.secText0;
+      document.getElementById("secTitle1").innerText = t.secTitle1;
+      document.getElementById("secImg1").alt = t.secImg1Alt;
+      document.getElementById("secText1").innerHTML = t.secText1;
+      document.getElementById("secTitle2").innerText = t.secTitle2;
+      document.getElementById("secImg2").alt = t.secImg2Alt;
+      document.getElementById("secText2").innerHTML = t.secText2;
+      document.getElementById("secTitle3").innerText = t.secTitle3;
+      document.getElementById("secImg3").alt = t.secImg3Alt;
+      document.getElementById("secText3").innerHTML = t.secText3;
+      document.getElementById("footerText").innerText = t.footer;
+      const langName = { ja: "日本語", zh: "中文", en: "English", ko: "한국어" };
+      document.getElementById("langBtn").innerHTML = `<i class="fa fa-globe mr-1"></i>${langName[lang]}`;
+      document.getElementById("langMenu").classList.add("hidden");
+      document.getElementById("tipIndex").innerText = t.tipIndex;
+      document.getElementById("tipTop").innerText = t.tipTop;
+    }
+
+    const langBtn = document.getElementById("langBtn");
+    const langMenu = document.getElementById("langMenu");
+    langBtn.onclick = () => langMenu.classList.toggle("hidden");
+    document.addEventListener("click", (e) => {
+      if (!langBtn.contains(e.target) && !langMenu.contains(e.target)) {
+        langMenu.classList.add("hidden");
+      }
+    });
+
+    setLang(currentLang);
+
+    const btnTop = document.querySelector(".btn-top");
+    const btnIndex = document.querySelector(".btn-index");
+    function toggleBackButtons() {
+      if (window.scrollY > 120) {
+        btnTop.classList.remove("opacity-0", "invisible");
+        btnIndex.classList.remove("opacity-0", "invisible");
+      } else {
+        btnTop.classList.add("opacity-0", "invisible");
+        btnIndex.classList.add("opacity-0", "invisible");
+      }
+    }
+    window.addEventListener("scroll", toggleBackButtons);
+    toggleBackButtons();
+    btnTop.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  </script>
+</body>
+</html>

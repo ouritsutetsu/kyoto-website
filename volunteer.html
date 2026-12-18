@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ボランティア</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            warmpink: {
+              light: '#fff3f6',
+              base: '#f8c8d2',
+              dark: '#ec9fb4'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .nav-dropdown {
+        @apply absolute top-full left-0 bg-white shadow-lg rounded-md w-44 invisible opacity-0 transition-all duration-200 z-50;
+      }
+      .nav-item:hover > .nav-dropdown {
+        @apply visible opacity-100;
+      }
+      .carousel-item {
+        @apply absolute inset-0 w-full h-full object-cover transition-opacity duration-700;
+      }
+      .img-zoom {
+        @apply overflow-hidden rounded-xl;
+      }
+      .img-zoom img {
+        @apply transition-transform duration-500 ease-in-out;
+      }
+      .img-zoom:hover img {
+        @apply scale-110;
+      }
+      .back-btn {
+        @apply fixed z-40 w-11 h-11 rounded-full bg-white shadow-lg flex items-center justify-center text-warmpink-dark hover:bg-warmpink-light transition-all border border-warmpink-base;
+      }
+      .tooltip {
+        @apply absolute whitespace-nowrap bg-gray-700 text-white text-xs px-2 py-1 rounded opacity-0 pointer-events-none transition-opacity;
+      }
+      .back-btn:hover .tooltip {
+        @apply opacity-100;
+      }
+      .btn-index {
+        @apply left-4 bottom-4;
+      }
+      .btn-top {
+        @apply right-4 bottom-4;
+      }
+      .section-wrap {
+        @apply max-w-3xl mx-auto;
+      }
+      .center-img-box {
+        @apply mx-auto img-zoom w-full max-w-xl aspect-[4/3];
+      }
+      .text-align-bound {
+        @apply max-w-xl mx-auto mt-4 text-left text-gray-600 leading-relaxed;
+      }
+    }
+    body {
+      background-color: #fff3f6;
+    }
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+    .timeline-year {
+      font-weight: 700;
+      color: #ec9fb4;
+      grid-column: 2;
+      text-align: left;
+      white-space: nowrap;
+      margin-bottom: 4px;
+    }
+    .timeline-text {
+      background-color: #fff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 14px rgba(236, 159, 180, 0.12);
+      line-height: 1.7;
+      grid-column: 2;
+    }
+    .timeline-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background-color: #ec9fb4;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 2px #ec9fb4;
+      margin: 8px 0 0;
+      grid-column: 1;
+    }
+    .timeline-left .timeline-year,
+    .timeline-right .timeline-year,
+    .timeline-left .timeline-text,
+    .timeline-right .timeline-text {
+      grid-column: unset;
+      text-align: left;
+    }
+    @media (max-width: 768px) {
+      .timeline-row {
+        grid-template-columns: 32px 1fr;
+      }
+      .timeline-dot {
+        display: block;
+      }
+    }
+    table.rain-scale {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    table.rain-scale th,
+    table.rain-scale td {
+      border: 1px solid #f8c8d2;
+      padding: 0.6rem 0.8rem;
+    }
+    table.rain-scale th {
+      background-color: #fff3f6;
+    }
+    .para-space p {
+      margin-bottom: 1rem;
+    }
+    /* 粉圈列表样式 */
+    .list-dot {
+      list-style: none;
+      padding-left: 0;
+      margin-bottom: 1rem;
+    }
+    .list-dot li {
+      position: relative;
+      padding-left: 22px;
+      margin-bottom: 0.5rem;
+      line-height: 1.7;
+    }
+    .list-dot li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.55em;
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: #ec9fb4;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 2px #ec9fb4;
+    }
+
+    /* ボランティア種別手動切換圖集 */
+    .katsudou-slider {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      margin: 24px auto 0;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+    .katsudou-track {
+      display: flex;
+      transition: transform 0.5s ease-in-out;
+    }
+    .katsudou-slide {
+      width: 100%;
+      flex-shrink: 0;
+      padding: 0 4px;
+      box-sizing: border-box;
+    }
+    .katsudou-slide img {
+      width: 100%;
+      height: 256px;
+      object-fit: cover;
+      display: block;
+    }
+    .katsudou-prev,
+    .katsudou-next {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 9999px;
+      background-color: rgba(255, 255, 255, 0.85);
+      color: #ec9fb4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      z-index: 10;
+      border: none;
+      cursor: pointer;
+    }
+    .katsudou-prev:hover,
+    .katsudou-next:hover {
+      background-color: #ffffff;
+    }
+    .katsudou-prev {
+      left: 8px;
+    }
+    .katsudou-next {
+      right: 8px;
+    }
+    .katsudou-dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .katsudou-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: #f8c8d2;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    .katsudou-dot.active {
+      background-color: #ec9fb4;
+    }
+  </style>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+  </style>
+</head>
+<body class="font-sans text-gray-700">
+  <script>
+    const langData = {
+      ja: {
+        logo: "京都地域まちづくり",
+        nav: ["トップ", "地域防災情報", "公共施設", "留学生生活ガイド", "イベント・ボランティア募集", "支援"],
+        sub: {
+          1: ["地震", "台風・豪雨", "避難所情報"],
+          2: ["公園", "図書館", "市役所"],
+          3: ["在留資格", "住まい", "医療保険"],
+          4: ["イベント", "ボランティア", "祭り・行事"]
+        },
+        tipIndex: "トップページへ",
+        tipTop: "ページ上部へ",
+        heroImgAlt: "京都 ボランティア活動",
+        heroText: `<p>京都市では多種多様なボランティア活動が行われており、地域住民だけでなく留学生も気軽に参加できます。地域社会に貢献しながら、日本語力の向上や人脈づくりにもつながります。</p>
+        <p><a href="https://www.city.kyoto.lg.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市公式サイト</a></p>
+        <p><a href="https://www.kcif.or.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市国際交流会館</a>｜<a href="https://www.kac.or.jp/volunteer/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都芸術センター</a>｜<a href="https://tsukuru-kyoto.city.kyoto.lg.jp/counsel/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">みんなでつくる京都</a></p>`,
+        secTitle0: "ボランティアとは",
+        secImg0Alt: "ボランティア活動の説明",
+        secText0: `<p>ボランティアとは、自発的な意思に基づき、報酬を求めずに地域社会や困っている人々のために活動することです。京都では自治会、NPO、行政機関などがさまざまなボランティアを募集しており、留学生も在留資格の範囲内で参加できます。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>項目</th><th>内容</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>活動主体</td><td>自治会、NPO法人、公益団体、区役所、文化施設など</td></tr>
+            <tr><td>参加条件</td><td>基本的に無報酬。活動内容に応じた語学力・体力が必要な場合あり</td></tr>
+            <tr><td>活動期間</td><td>単発1日のものから、長期的に継続するものまで多様</td></tr>
+            <tr><td>費用負担</td><td>基本無料。交通費・保険代が支給される場合もある</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>留学生が参加する場合は、<strong>資格外活動許可</strong>の範囲内であることを必ず事前に確認してください。</li>
+          <li>初めての人向けの説明会や体験会も多く、初心者でも安心して参加できます。</li>
+          <li>活動によっては事前登録や簡単な面接が必要な場合があります。</li>
+        </ul>`,
+        secTitle1: "留学生が参加できるボランティアの種類",
+        secImg1Alt: "ボランティアの種類紹介",
+        secText1: `<p>京都で留学生が参加しやすいボランティアは大きく4種類あります。興味や語学力、空き時間に合わせて選ぶことができます。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>種類</th><th>活動内容</th><th>必要な語学力</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>環境保全活動</td><td>公園清掃、河川清掃、植樹、リサイクル支援など</td><td>初級程度でも参加可</td></tr>
+            <tr><td>祭り・行事支援</td><td>祇園祭・時代祭などの運営補助、会場案内、準備など</td><td>日常会話レベルが望ましい</td></tr>
+            <tr><td>高齢者支援</td><td>施設訪問、レクリエーション介助、話し相手など</td><td>日常会話レベル必須</td></tr>
+            <tr><td>国際交流活動</td><td>外国語講師、イベント通訳、留学生支援など</td><td>母国語＋日本語初級以上</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li><strong>環境保全活動</strong>：地域の公園や鴨川の清掃、植樹祭、リサイクルイベントなど、単発で参加しやすい活動が豊富です。体を動かしながら交流でき、日本語が苦手でも参加しやすいのが特徴です。</li>
+          <li><strong>祭り・行事支援</strong>：京都の伝統祭りや地域行事の運営を手伝うボランティアです。裏側から祭りに関われる貴重な体験ができ、<a href="https://www.kac.or.jp/volunteer/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都芸術センター</a>では文化展覧会・芸術イベントのボランティアも随時募集されています。
+            <div class="katsudou-slider">
+              <div class="katsudou-track">
+                <div class="katsudou-slide"><img src="img/volunteer_env.jpg" alt="環境保全活動"></div>
+                <div class="katsudou-slide"><img src="img/volunteer_festival.jpg" alt="祭り行事支援"></div>
+                <div class="katsudou-slide"><img src="img/volunteer_elderly.jpg" alt="高齢者支援"></div>
+                <div class="katsudou-slide"><img src="img/volunteer_international.jpg" alt="国際交流活動"></div>
+              </div>
+              <button class="katsudou-prev" type="button"><i class="fa fa-chevron-left"></i></button>
+              <button class="katsudou-next" type="button"><i class="fa fa-chevron-right"></i></button>
+              <div class="katsudou-dots">
+                <span class="katsudou-dot active"></span>
+                <span class="katsudou-dot"></span>
+                <span class="katsudou-dot"></span>
+                <span class="katsudou-dot"></span>
+              </div>
+            </div>
+          </li>
+          <li><strong>高齢者支援</strong>：介護施設や地域の高齢者向け施設で、話し相手やレクリエーションの補助、行事の手伝いなどを行います。日本語の会話力を集中的に伸ばしたい人に特におすすめです。</li>
+          <li><strong>国際交流活動</strong>：地域の国際交流イベントの通訳や、日本人向け外国語講師、新入留学生のサポートなどを行います。<a href="https://www.kcif.or.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市国際交流会館</a>では、通訳ボランティアや国際イベントスタッフを随時募集しています。母国語を活かせる活動が多く、初心者でも参加しやすいです。</li>
+        </ul>`,
+        secTitle2: "ボランティアに参加するメリット",
+        secImg2Alt: "参加するメリット紹介",
+        secText2: `<p>留学生がボランティアに参加することで、語学面・生活面・精神面で多くのメリットが得られます。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>メリット</th><th>詳細</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>日本語力の向上</td><td>教科書にはない自然な会話表現や専門用語を実践で学べる</td></tr>
+            <tr><td>地域社会とのつながり</td><td>日本人の友人や地域の知人が増え、生活の安心感が高まる</td></tr>
+            <tr><td>日本文化の理解</td><td>伝統行事や地域の習慣を身近で体験し、理解を深められる</td></tr>
+            <tr><td>就職活動でのアピール</td><td>活動経験が主体性・協調性の証明となり、就活で評価されやすい</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>活動を通じて自分の視野が広がり、異文化への理解も自然と深まります。</li>
+          <li>ボランティア団体によっては、正式な活動証明書を発行してもらえます。</li>
+          <li>困っている人の役に立つ実感が得られ、留学中の充実度が大きく高まります。</li>
+          <li>同じ目標を持つ留学生同士の出会いもあり、情報交換や友人づくりにも役立ちます。</li>
+        </ul>`,
+        secTitle3: "京都でボランティアに参加する方法・窓口",
+        secImg3Alt: "参加窓口と申込方法",
+        secText3: `<p>京都にはボランティア情報を提供している公的な窓口や施設が複数あります。自分に合った活動を探して申し込みましょう。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>窓口・施設名</th><th>主な内容</th><th>公式サイト</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>京都市国際交流会館</td><td>国際交流ボランティア、通訳ボランティア、留学生支援イベントの紹介</td><td><a href="https://www.kcif.or.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">公式サイト</a></td></tr>
+            <tr><td>京都芸術センター</td><td>文化イベント・展覧会の運営ボランティア、芸術普及活動</td><td><a href="https://www.kac.or.jp/volunteer/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">公式サイト</a></td></tr>
+            <tr><td>みんなでつくる京都</td><td>市民活動・地域づくりに関するボランティア情報の総合窓口</td><td><a href="https://tsukuru-kyoto.city.kyoto.lg.jp/counsel/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">公式サイト</a></td></tr>
+            <tr><td>各区役所 地域福祉課</td><td>地域の高齢者支援・環境保全・祭り支援などの地域密着型情報</td><td>各区役所窓口で直接確認</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>まずは各施設のウェブサイトで募集情報を確認し、説明会や体験会に参加することをおすすめします。</li>
+          <li>申し込みの際は、在留資格と活動内容が抵触しないか事前に必ず確認してください。</li>
+          <li>単発のイベントボランティアから始めると、負担が少なく自分に合うかどうか確かめられます。</li>
+          <li>ボランティア保険に加入できる団体を選ぶと、万が一のケガの際も安心です。</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 無断複写・転載を禁じます。"
+      },
+      zh: {
+        logo: "京都地域营造",
+        nav: ["首页", "地域防灾信息", "公共设施", "留学生生活指南", "活动·志愿者招募", "支援"],
+        sub: {
+          1: ["地震", "台风·暴雨", "避难所信息"],
+          2: ["公园", "图书馆", "市政厅"],
+          3: ["在留资格", "住房", "医疗保险"],
+          4: ["活动", "志愿者", "祭典·活动"]
+        },
+        tipIndex: "返回首页",
+        tipTop: "回到顶部",
+        heroImgAlt: "京都志愿者活动",
+        heroText: `<p>京都市常年开展各类志愿者活动，不仅本地居民可以参加，留学生也能在资格范围内自由参与，是奉献社会、提升日语、拓展人脉的绝佳途径。</p>
+        <p><a href="https://www.city.kyoto.lg.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市官网</a></p>
+        <p><a href="https://www.kcif.or.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市国际交流会馆</a>｜<a href="https://www.kac.or.jp/volunteer/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都艺术中心</a>｜<a href="https://tsukuru-kyoto.city.kyoto.lg.jp/counsel/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">联结京都市民共建</a></p>`,
+        secTitle0: "什么是志愿者活动",
+        secImg0Alt: "志愿者活动介绍",
+        secText0: `<p>志愿者活动是指出于自愿意愿，不计报酬，为社区、弱势群体或公共事务提供帮助的社会活动。京都的自治会、NPO、政府机构和文化设施常年招募志愿者，留学生可在在留资格许可范围内参加。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>项目</th><th>说明</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>主办单位</td><td>自治会、NPO法人、公益团体、区政府、文化设施等</td></tr>
+            <tr><td>参与条件</td><td>原则上无报酬，部分活动要求相应日语能力或体力</td></tr>
+            <tr><td>活动时长</td><td>从单日单次到长期固定参与，形式丰富多样</td></tr>
+            <tr><td>费用说明</td><td>参与免费，部分活动可报销交通费或提供志愿者保险</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>留学生参与前务必确认活动是否符合<strong>资格外活动许可</strong>的范围要求。</li>
+          <li>大多数团体都设有说明会和体验日，零基础也可以放心尝试。</li>
+          <li>部分长期活动需要提前注册登记，少数岗位会安排简单面试。</li>
+        </ul>`,
+        secTitle1: "留学生可参加的志愿者类型",
+        secImg1Alt: "志愿者活动分类介绍",
+        secText1: `<p>京都适合留学生参与的志愿者主要分为四大类，可以根据自己的兴趣、日语水平和空闲时间选择。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>类型</th><th>活动内容</th><th>日语要求</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>环境保护活动</td><td>公园清扫、鸭川保洁、植树、垃圾分类宣传等</td><td>初级水平即可参加</td></tr>
+            <tr><td>祭典活动支援</td><td>祇园祭、时代祭等传统活动的运营协助、引导、筹备</td><td>建议具备日常会话水平</td></tr>
+            <tr><td>老年人支援</td><td>养老院探访、文娱活动协助、陪伴聊天等</td><td>需具备日常会话能力</td></tr>
+            <tr><td>国际交流活动</td><td>外语讲师、活动翻译、留学生帮扶等</td><td>母语+日语初级以上即可</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li><strong>环境保护活动</strong>：社区公园清扫、鸭川河岸保洁、植树活动、回收宣传等单次活动居多，门槛低、易参与，日语不好也可以通过行动和大家交流。</li>
+          <li><strong>祭典活动支援</strong>：可以从幕后参与京都传统祭典的运营，是非常难得的文化体验。<a href="https://www.kac.or.jp/volunteer/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都艺术中心</a>常年招募展览与文艺活动志愿者。
+            <div class="katsudou-slider">
+              <div class="katsudou-track">
+                <div class="katsudou-slide"><img src="img/volunteer_env.jpg" alt="环境保护活动"></div>
+                <div class="katsudou-slide"><img src="img/volunteer_festival.jpg" alt="祭典活动支援"></div>
+                <div class="katsudou-slide"><img src="img/volunteer_elderly.jpg" alt="老年人支援"></div>
+                <div class="katsudou-slide"><img src="img/volunteer_international.jpg" alt="国际交流活动"></div>
+              </div>
+              <button class="katsudou-prev" type="button"><i class="fa fa-chevron-left"></i></button>
+              <button class="katsudou-next" type="button"><i class="fa fa-chevron-right"></i></button>
+              <div class="katsudou-dots">
+                <span class="katsudou-dot active"></span>
+                <span class="katsudou-dot"></span>
+                <span class="katsudou-dot"></span>
+                <span class="katsudou-dot"></span>
+              </div>
+            </div>
+          </li>
+          <li><strong>老年人支援</strong>：在养老设施和社区老年中心陪伴老人聊天、协助开展文娱活动，能快速提升日语口语水平，深入了解日本普通人的生活。</li>
+          <li><strong>国际交流活动</strong>：担任外语讲师、活动翻译、新生向导等，能充分发挥母语优势。<a href="https://www.kcif.or.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市国际交流会馆</a>常年招募翻译志愿者和国际活动工作人员，对留学生非常友好。</li>
+        </ul>`,
+        secTitle2: "参加志愿者活动的好处",
+        secImg2Alt: "参加活动的益处",
+        secText2: `<p>对于留学生来说，参加志愿者活动在语言、生活、个人成长方面都有非常多的收获。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>好处</th><th>详情</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>提升日语能力</td><td>接触真实场景的日语，学习课本上学不到的口语表达和专业词汇</td></tr>
+            <tr><td>建立本地人脉</td><td>认识日本朋友和社区居民，遇到困难时能获得帮助</td></tr>
+            <tr><td>深入理解文化</td><td>近距离体验传统习俗与社区文化，理解日本社会的运作方式</td></tr>
+            <tr><td>丰富求职履历</td><td>活动经历可作为主动性、协作能力的证明，对就职有加分作用</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>可以拓宽自己的视野，加深对不同文化的理解与包容力。</li>
+          <li>正规团体可以开具志愿者活动证明书，可用于学业或求职。</li>
+          <li>通过帮助他人获得成就感，能有效缓解留学期间的孤独感和压力。</li>
+          <li>认识志同道合的留学生朋友，互相交换生活和学习信息。</li>
+        </ul>`,
+        secTitle3: "京都参与志愿者的渠道与方法",
+        secImg3Alt: "报名渠道与申请方式",
+        secText3: `<p>京都市内有多个官方窗口和机构可以获取志愿者信息，大家可以根据兴趣选择适合自己的渠道。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>窗口/机构名称</th><th>主要服务内容</th><th>官方网站</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>京都市国际交流会馆</td><td>国际交流志愿者、翻译志愿者、留学生支援活动介绍</td><td><a href="https://www.kcif.or.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">官方网站</a></td></tr>
+            <tr><td>京都艺术中心</td><td>文化展览、艺术活动运营志愿者，文艺普及类活动</td><td><a href="https://www.kac.or.jp/volunteer/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">官方网站</a></td></tr>
+            <tr><td>市民共创京都平台</td><td>市民活动、社区建设类志愿者信息综合窗口</td><td><a href="https://tsukuru-kyoto.city.kyoto.lg.jp/counsel/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">官方网站</a></td></tr>
+            <tr><td>各区政府 福祉课</td><td>社区养老、环保、本地祭典等接地气的活动信息</td><td>各区役所窗口现场咨询</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>建议先浏览各机构官网查看招募信息，优先参加说明会和体验活动再决定。</li>
+          <li>报名前务必确认活动内容与自己的在留资格不冲突。</li>
+          <li>新手可以从单日活动志愿者起步，慢慢摸索自己喜欢的领域。</li>
+          <li>优先选择提供志愿者保险的正规团体，保障自身安全。</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 保留所有权利。"
+      },
+      en: {
+        logo: "Kyoto Regional Community Development",
+        nav: ["Home", "Disaster Info", "Public Facilities", "Guide for Int'l Students", "Events & Volunteers", "Support"],
+        sub: {
+          1: ["Earthquake", "Typhoon & Heavy Rain", "Shelters"],
+          2: ["Parks", "Libraries", "City Hall"],
+          3: ["Visa Status", "Housing", "Health Insurance"],
+          4: ["Events", "Volunteers", "Festivals"]
+        },
+        tipIndex: "Go to index",
+        tipTop: "Back to top",
+        heroImgAlt: "Volunteer activities in Kyoto",
+        heroText: `<p>A wide variety of volunteer activities are held in Kyoto. International students are welcome to join and contribute to the local community, while improving their Japanese and making new connections.</p>
+        <p><a href="https://www.city.kyoto.lg.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Kyoto City Official</a></p>
+        <p><a href="https://www.kcif.or.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Kyoto City International Foundation</a>｜<a href="https://www.kac.or.jp/volunteer/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Kyoto Art Center</a>｜<a href="https://tsukuru-kyoto.city.kyoto.lg.jp/counsel/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Citizen Community Building Kyoto</a></p>`,
+        secTitle0: "What is volunteer work",
+        secImg0Alt: "About volunteer activities",
+        secText0: `<p>Volunteer work means contributing to the community or people in need on a voluntary basis, without financial reward. In Kyoto, neighborhood associations, NPOs, public offices and cultural facilities regularly recruit volunteers. International students can participate within the limits of their residence status.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>Item</th><th>Details</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Organizers</td><td>Neighborhood associations, NPOs, public institutions, ward offices, cultural facilities</td></tr>
+            <tr><td>Requirements</td><td>Unpaid in principle. Some activities require basic Japanese or physical fitness.</td></tr>
+            <tr><td>Duration</td><td>From one-day events to long-term regular activities</td></tr>
+            <tr><td>Costs</td><td>Free to join. Some programs cover transportation or provide volunteer insurance.</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>Always confirm that the activity is permitted under your <strong>permission for activities outside your visa status</strong> before joining.</li>
+          <li>Orientation sessions and trial days are available for beginners, so you can join with confidence.</li>
+          <li>Some long-term programs require advance registration or a short interview.</li>
+        </ul>`,
+        secTitle1: "Types of volunteer work for international students",
+        secImg1Alt: "Types of volunteer activities",
+        secText1: `<p>There are four main types of volunteer work accessible to international students in Kyoto. Choose based on your interests, Japanese level and available time.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>Type</th><th>Description</th><th>Japanese level</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Environmental conservation</td><td>Park cleaning, river cleanup, tree planting, recycling support</td><td>Beginner friendly</td></tr>
+            <tr><td>Festival & event support</td><td>Operation support for Gion Matsuri, Jidai Matsuri, venue guidance, preparation</td><td>Daily conversational level recommended</td></tr>
+            <tr><td>Elderly support</td><td>Facility visits, recreation assistance, companionship</td><td>Daily conversational level required</td></tr>
+            <tr><td>International exchange</td><td>Language instructor, event interpreter, student support</td><td>Native language + basic Japanese</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li><strong>Environmental conservation</strong>: Park cleaning, Kamo River cleanup, tree planting and recycling events are mostly one-day activities. Easy to join even with limited Japanese.
+          </li>
+          <li><strong>Festival & event support</strong>: A unique chance to work behind the scenes of traditional Kyoto festivals. The <a href="https://www.kac.or.jp/volunteer/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Kyoto Art Center</a> also recruits volunteers for exhibitions and cultural programs.
+            <div class="katsudou-slider">
+              <div class="katsudou-track">
+                <div class="katsudou-slide"><img src="img/volunteer_env.jpg" alt="Environmental conservation"></div>
+                <div class="katsudou-slide"><img src="img/volunteer_festival.jpg" alt="Festival support"></div>
+                <div class="katsudou-slide"><img src="img/volunteer_elderly.jpg" alt="Elderly support"></div>
+                <div class="katsudou-slide"><img src="img/volunteer_international.jpg" alt="International exchange"></div>
+              </div>
+              <button class="katsudou-prev" type="button"><i class="fa fa-chevron-left"></i></button>
+              <button class="katsudou-next" type="button"><i class="fa fa-chevron-right"></i></button>
+              <div class="katsudou-dots">
+                <span class="katsudou-dot active"></span>
+                <span class="katsudou-dot"></span>
+                <span class="katsudou-dot"></span>
+                <span class="katsudou-dot"></span>
+              </div>
+            </div>
+          </li>
+          <li><strong>Elderly support</strong>: Visit nursing homes and community senior centers to chat and assist with activities. Great way to improve conversational Japanese and learn about local life.</li>
+          <li><strong>International exchange</strong>: Work as a language instructor, event interpreter or student mentor. The <a href="https://www.kcif.or.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Kyoto City International Foundation</a> regularly recruits interpreter volunteers and event staff, and is very welcoming to international students.</li>
+        </ul>`,
+        secTitle2: "Benefits of volunteering",
+        secImg2Alt: "Benefits of participation",
+        secText2: `<p>Volunteering brings many benefits to international students, in language skills, daily life and personal growth.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>Benefit</th><th>Details</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Improve Japanese</td><td>Learn natural conversational Japanese and practical vocabulary not found in textbooks</td></tr>
+            <tr><td>Build local connections</td><td>Make Japanese friends and get support when you need help</td></tr>
+            <tr><td>Deepen cultural understanding</td><td>Experience local customs and understand how Japanese communities work</td></tr>
+            <tr><td>Strengthen your resume</td><td>Demonstrates initiative and teamwork, a strong plus for job hunting</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>Broadens your perspective and helps you develop cross-cultural competence.</li>
+          <li>Official organizations can issue a volunteer certificate for your resume or school.</li>
+          <li>Helping others gives you a strong sense of fulfillment and reduces loneliness.</li>
+          <li>Meet other international students and share useful tips for life in Kyoto.</li>
+        </ul>`,
+        secTitle3: "Where to find volunteer opportunities in Kyoto",
+        secImg3Alt: "How to apply and contact points",
+        secText3: `<p>There are several official organizations and information centers in Kyoto where you can find volunteer opportunities.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>Organization</th><th>Main services</th><th>Website</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Kyoto City International Foundation</td><td>International exchange volunteers, interpreters, student support events</td><td><a href="https://www.kcif.or.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Official site</a></td></tr>
+            <tr><td>Kyoto Art Center</td><td>Exhibition and art event volunteers, cultural outreach programs</td><td><a href="https://www.kac.or.jp/volunteer/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Official site</a></td></tr>
+            <tr><td>Tsukuru Kyoto Citizen Platform</td><td>General portal for community and citizen volunteer activities</td><td><a href="https://tsukuru-kyoto.city.kyoto.lg.jp/counsel/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Official site</a></td></tr>
+            <tr><td>Ward Office Welfare Division</td><td>Local senior support, environmental events, festival assistance</td><td>Inquire at your local ward office</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>Check official websites first, and attend orientation sessions before committing.</li>
+          <li>Always confirm that the activity is allowed under your residence status.</li>
+          <li>Start with one-day events to find what you enjoy most.</li>
+          <li>Choose organizations that provide volunteer insurance for your safety.</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 All rights reserved."
+      },
+      ko: {
+        logo: "교토 지역 커뮤니티 조성",
+        nav: ["홈", "지역 재해 정보", "공공 시설", "유학생 생활 가이드", "행사·자원봉사 모집", "지원"],
+        sub: {
+          1: ["지진", "태풍·폭우", "대피소 정보"],
+          2: ["공원", "도서관", "시청"],
+          3: ["체류 자격", "주거", "의료 보험"],
+          4: ["행사", "자원봉사", "축제·행사"]
+        },
+        tipIndex: "인덱스로 가기",
+        tipTop: "상단으로 가기",
+        heroImgAlt: "교토 자원봉사 활동",
+        heroText: `<p>교토시에서는 다양한 자원봉사 활동이 열리고 있습니다. 지역 주민뿐만 아니라 유학생도 자격 범위 내에서 자유롭게 참여할 수 있으며, 일본어 실력 향상과 인맥 형성에 도움이 됩니다.</p>
+        <p><a href="https://www.city.kyoto.lg.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">교토시 공식 사이트</a></p>
+        <p><a href="https://www.kcif.or.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">교토시 국제교류회관</a>｜<a href="https://www.kac.or.jp/volunteer/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">교토 예술센터</a>｜<a href="https://tsukuru-kyoto.city.kyoto.lg.jp/counsel/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">시민과 함께 만드는 교토</a></p>`,
+        secTitle0: "자원봉사란",
+        secImg0Alt: "자원봉사 활동 소개",
+        secText0: `<p>자원봉사란 자발적인 의사로 보수를 받지 않고 지역 사회나 어려운 이웃을 위해 활동하는 것을 말합니다. 교토에는 자치회, NPO, 행정기관 등에서 다양한 봉사를 모집하고 있으며, 유학생도 체류자격 범위 내에서 참여할 수 있습니다.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>항목</th><th>내용</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>주최 기관</td><td>자치회, NPO법인, 공익단체, 구청, 문화시설 등</td></tr>
+            <tr><td>참여 조건</td><td>기본적으로 무보수. 활동에 따라 어학 능력이나 체력이 필요할 수 있음</td></tr>
+            <tr><td>활동 기간</td><td>1일 단발성부터 장기 상시 활동까지 다양</td></tr>
+            <tr><td>비용 부담</td><td>기본 무료. 교통비나 보험비를 지급하는 경우도 있음</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>유학생은 반드시 <strong>자격외활동 허가</strong> 범위 내 활동인지 사전에 확인하세요.</li>
+          <li>초보자를 위한 설명회와 체험회가 많아 처음 참여해도 안심입니다.</li>
+          <li>일부 활동은 사전 등록이나 간단한 면접이 필요할 수 있습니다.</li>
+        </ul>`,
+        secTitle1: "유학생이 참여할 수 있는 자원봉사 종류",
+        secImg1Alt: "자원봉사 종류 안내",
+        secText1: `<p>교토에서 유학생이 참여하기 쉬운 자원봉사는 크게 4가지로 나눌 수 있습니다. 흥미와 일본어 실력, 여유 시간에 맞춰 선택하세요.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>종류</th><th>활동 내용</th><th>필요 일본어 수준</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>환경보전 활동</td><td>공원 청소, 하천 정화, 식수, 재활용 지원 등</td><td>초급 수준으로도 참여 가능</td></tr>
+            <tr><td>축제·행사 지원</td><td>기온제·지대제 등 운영 보조, 안내, 준비 등</td><td>일상 회화 수준 권장</td></tr>
+            <tr><td>고령자 지원</td><td>시설 방문, 레크리에이션 보조, 말벗 등</td><td>일상 회화 수준 필수</td></tr>
+            <tr><td>국제교류 활동</td><td>외국어 강사, 행사 통역, 유학생 지원 등</td><td>모국어 + 일본어 초급 이상</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li><strong>환경보전 활동</strong>：지역 공원과 카모강 청소, 식수 행사, 재활용 캠페인 등 단발성 참여가 쉬운 활동이 많습니다. 몸을 움직이며 교류할 수 있고 일본어가 서툴러도 참여하기 좋습니다.</li>
+          <li><strong>축제·행사 지원</strong>：교토 전통 축제의 운영을 돕는 봉사로, 축제의 뒷모습을 경험할 수 있는 소중한 기회입니다. <a href="https://www.kac.or.jp/volunteer/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">교토 예술센터</a>에서는 전시·문화 행사 봉사도 상시 모집합니다.
+            <div class="katsudou-slider">
+              <div class="katsudou-track">
+                <div class="katsudou-slide"><img src="img/volunteer_env.jpg" alt="환경보전 활동"></div>
+                <div class="katsudou-slide"><img src="img/volunteer_festival.jpg" alt="축제 행사 지원"></div>
+                <div class="katsudou-slide"><img src="img/volunteer_elderly.jpg" alt="고령자 지원"></div>
+                <div class="katsudou-slide"><img src="img/volunteer_international.jpg" alt="국제교류 활동"></div>
+              </div>
+              <button class="katsudou-prev" type="button"><i class="fa fa-chevron-left"></i></button>
+              <button class="katsudou-next" type="button"><i class="fa fa-chevron-right"></i></button>
+              <div class="katsudou-dots">
+                <span class="katsudou-dot active"></span>
+                <span class="katsudou-dot"></span>
+                <span class="katsudou-dot"></span>
+                <span class="katsudou-dot"></span>
+              </div>
+            </div>
+          </li>
+          <li><strong>고령자 지원</strong>：요양 시설이나 지역 복지관에서 말벗이나 레크리에이션 보조를 합니다. 일본어 회화 실력을 빠르게 늘리고 싶은 분에게 추천합니다.</li>
+          <li><strong>국제교류 활동</strong>：외국어 강사, 행사 통역, 신입 유학생 지원 등을 합니다. <a href="https://www.kcif.or.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">교토시 국제교류회관</a>에서는 통역 봉사와 국제 행사 스태프를 상시 모집하며, 유학생에게 매우 우호적입니다.</li>
+        </ul>`,
+        secTitle2: "자원봉사에 참여하는 장점",
+        secImg2Alt: "참여 장점",
+        secText2: `<p>유학생이 자원봉사에 참여하면 어학, 생활, 정서적 측면에서 다양한 장점을 얻을 수 있습니다.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>장점</th><th>상세</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>일본어 실력 향상</td><td>교과서에 없는 자연스러운 회화 표현과 실용 어휘를 배울 수 있음</td></tr>
+            <tr><td>지역 인맥 형성</td><td>일본인 친구와 지역 지인이 늘어 생활의 안정감이 높아짐</td></tr>
+            <tr><td>문화 이해 심화</td><td>전통 행사와 지역 풍습을 가까이에서 체험하며 이해도를 높일 수 있음</td></tr>
+            <tr><td>취업 경력 어필</td><td>주도성과 협조성의 증명이 되어 취업 시 가점 요소가 됨</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>시야가 넓어지고 이문화에 대한 이해와 포용력이 자연스럽게 길러집니다.</li>
+          <li>공식 단체에서는 활동 증명서를 발급받아 학업이나 취업에 활용할 수 있습니다.</li>
+          <li>다른 사람을 돕는 성취감을 느끼며 유학 생활의 외로움을 덜 수 있습니다.</li>
+          <li>뜻이 맞는 유학생 친구를 만나 정보를 교환하고 교류할 수 있습니다.</li>
+        </ul>`,
+        secTitle3: "교토에서 자원봉사를 찾는 방법·창구",
+        secImg3Alt: "신청 방법과 문의처",
+        secText3: `<p>교토에는 자원봉사 정보를 제공하는 공식 창구와 기관이 여러 곳 있습니다. 자신에게 맞는 활동을 찾아 신청하세요.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>기관명</th><th>주요 서비스</th><th>공식 사이트</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>교토시 국제교류회관</td><td>국제교류 봉사, 통역 봉사, 유학생 지원 행사 안내</td><td><a href="https://www.kcif.or.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">공식 사이트</a></td></tr>
+            <tr><td>교토 예술센터</td><td>문화 전시·예술 행사 운영 봉사, 문화 보급 활동</td><td><a href="https://www.kac.or.jp/volunteer/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">공식 사이트</a></td></tr>
+            <tr><td>시민과 함께 만드는 교토</td><td>시민 활동·지역 만들기 관련 자원봉사 종합 포털</td><td><a href="https://tsukuru-kyoto.city.kyoto.lg.jp/counsel/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">공식 사이트</a></td></tr>
+            <tr><td>각 구청 복지과</td><td>지역 고령자 지원·환경·축제 등 밀착형 활동 정보</td><td>각 구청 창구에서 문의</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>먼저 각 기관 홈페이지에서 모집 정보를 확인하고, 설명회나 체험회에 참여하는 것을 추천합니다.</li>
+          <li>신청 전 활동 내용이 체류자격에 위반되지 않는지 반드시 확인하세요.</li>
+          <li>처음에는 1일 단기 봉사부터 시작해 자신에게 맞는 분야를 찾는 게 좋습니다.</li>
+          <li>자원봉사 보험이 적용되는 공식 단체를 선택해 안전하게 참여하세요.</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 무단 전재 및 재배포 금지."
+      }
+    };
+    let currentLang = "ja";
+  </script>
+
+  <header class="sticky top-0 z-50 bg-white shadow-sm">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="font-bold text-lg text-warmpink-dark" id="logo-text">京都地域まちづくり</div>
+      <nav class="hidden md:flex items-center gap-6">
+        <div class="nav-item relative py-2">
+          <a href="top.html" class="hover:text-warmpink-dark transition-colors nav0">トップ</a>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav1">地域防災情報<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="jishin.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-0">地震</a>
+            <a href="taifuu.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-1">台風・豪雨</a>
+            <a href="hinanjyo.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-2">避難所情報</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav2">公共施設<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="kouen.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-0">公園</a>
+            <a href="tosyokan.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-1">図書館</a>
+            <a href="shiyakusyo.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-2">市役所</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav3">留学生生活ガイド<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="zairyu.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-0">在留資格</a>
+            <a href="sumai.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-1">住まい</a>
+            <a href="healthy.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-2">医療保険</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav4">イベント・ボランティア募集<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="ibento.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-0">イベント</a>
+            <a href="volunteer.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-1">ボランティア</a>
+            <a href="matsuri.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-2">祭り・行事</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="help.html" class="hover:text-warmpink-dark transition-colors nav5">支援</a>
+        </div>
+      </nav>
+      <div class="relative">
+        <button id="langBtn" class="px-3 py-1 border border-warmpink-base rounded hover:bg-warmpink-light transition-colors">
+          <i class="fa fa-globe mr-1"></i>日本語
+        </button>
+        <div id="langMenu" class="absolute right-0 mt-1 bg-white shadow rounded w-36 hidden">
+          <button onclick="setLang('ja')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">日本語</button>
+          <button onclick="setLang('zh')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">中文</button>
+          <button onclick="setLang('en')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">English</button>
+          <button onclick="setLang('ko')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">한국어</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container mx-auto px-4 pb-24 space-y-20">
+    <!-- Hero -->
+    <section class="pt-16">
+      <div class="w-full img-zoom aspect-[16/6]">
+        <img src="img/volunteer_hero.jpg" class="w-full h-full object-cover" id="heroImg" alt="">
+      </div>
+      <div id="heroText" class="mt-6 text-center text-lg text-gray-600 max-w-3xl mx-auto leading-relaxed para-space"></div>
+    </section>
+
+    <div class="section-wrap space-y-20">
+      <!-- 0 ボランティアとは -->
+      <section>
+        <h3 id="secTitle0" class="text-xl font-bold mb-4">ボランティアとは</h3>
+        <div class="center-img-box">
+          <img src="img/volunteer0.jpg" class="w-full h-full object-cover" id="secImg0" alt="">
+        </div>
+        <div id="secText0" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 1 種類 -->
+      <section>
+        <h3 id="secTitle1" class="text-xl font-bold mb-4">留学生が参加できるボランティアの種類</h3>
+        <div class="center-img-box">
+          <img src="img/volunteer1.jpg" class="w-full h-full object-cover" id="secImg1" alt="">
+        </div>
+        <div id="secText1" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 2 メリット -->
+      <section>
+        <h3 id="secTitle2" class="text-xl font-bold mb-4">ボランティアに参加するメリット</h3>
+        <div class="center-img-box">
+          <img src="img/volunteer2.jpg" class="w-full h-full object-cover" id="secImg2" alt="">
+        </div>
+        <div id="secText2" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 3 参加方法・窓口 -->
+      <section>
+        <h3 id="secTitle3" class="text-xl font-bold mb-4">京都でボランティアに参加する方法・窓口</h3>
+        <div class="center-img-box">
+          <img src="img/volunteer3.jpg" class="w-full h-full object-cover" id="secImg3" alt="">
+        </div>
+        <div id="secText3" class="text-align-bound para-space"></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="back-btn btn-index">
+    <i class="fa fa-home"></i>
+    <span class="tooltip -top-8 left-1/2 -translate-x-1/2" id="tipIndex">トップページへ</span>
+    <a href="index.html" class="absolute inset-0"></a>
+  </div>
+  <div class="back-btn btn-top">
+    <i class="fa fa-arrow-up"></i>
+    <span class="tooltip -top-8 left-1/2 -translate-x-1/2" id="tipTop">ページ上部へ</span>
+  </div>
+
+  <footer class="py-6 text-center text-sm bg-white">
+    <p id="footerText">© 2026 KCGI group 53 無断複写・転載を禁じます。</p>
+  </footer>
+
+  <script>
+    function renderTable(tableData) {
+      // 保留空函数防止报错
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      const t = langData[lang];
+      document.getElementById("logo-text").innerText = t.logo;
+      document.querySelector(".nav0").innerText = t.nav[0];
+      document.querySelector(".nav1").innerHTML = t.nav[1] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav2").innerHTML = t.nav[2] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav3").innerHTML = t.nav[3] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav4").innerHTML = t.nav[4] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav5").innerText = t.nav[5];
+      document.querySelector(".sub1-0").innerText = t.sub[1][0];
+      document.querySelector(".sub1-1").innerText = t.sub[1][1];
+      document.querySelector(".sub1-2").innerText = t.sub[1][2];
+      document.querySelector(".sub2-0").innerText = t.sub[2][0];
+      document.querySelector(".sub2-1").innerText = t.sub[2][1];
+      document.querySelector(".sub2-2").innerText = t.sub[2][2];
+      document.querySelector(".sub3-0").innerText = t.sub[3][0];
+      document.querySelector(".sub3-1").innerText = t.sub[3][1];
+      document.querySelector(".sub3-2").innerText = t.sub[3][2];
+      document.querySelector(".sub4-0").innerText = t.sub[4][0];
+      document.querySelector(".sub4-1").innerText = t.sub[4][1];
+      document.querySelector(".sub4-2").innerText = t.sub[4][2];
+      document.getElementById("heroImg").alt = t.heroImgAlt;
+      document.getElementById("heroText").innerHTML = t.heroText;
+      document.getElementById("secTitle0").innerText = t.secTitle0;
+      document.getElementById("secImg0").alt = t.secImg0Alt;
+      document.getElementById("secText0").innerHTML = t.secText0;
+      document.getElementById("secTitle1").innerText = t.secTitle1;
+      document.getElementById("secImg1").alt = t.secImg1Alt;
+      document.getElementById("secText1").innerHTML = t.secText1;
+      document.getElementById("secTitle2").innerText = t.secTitle2;
+      document.getElementById("secImg2").alt = t.secImg2Alt;
+      document.getElementById("secText2").innerHTML = t.secText2;
+      document.getElementById("secTitle3").innerText = t.secTitle3;
+      document.getElementById("secImg3").alt = t.secImg3Alt;
+      document.getElementById("secText3").innerHTML = t.secText3;
+      document.getElementById("footerText").innerText = t.footer;
+      const langName = { ja: "日本語", zh: "中文", en: "English", ko: "한국어" };
+      document.getElementById("langBtn").innerHTML = `<i class="fa fa-globe mr-1"></i>${langName[lang]}`;
+      document.getElementById("langMenu").classList.add("hidden");
+      document.getElementById("tipIndex").innerText = t.tipIndex;
+      document.getElementById("tipTop").innerText = t.tipTop;
+      
+      // 语言切换后重新初始化轮播
+      initVolunteerSlider();
+    }
+
+    const langBtn = document.getElementById("langBtn");
+    const langMenu = document.getElementById("langMenu");
+    langBtn.onclick = () => langMenu.classList.toggle("hidden");
+    document.addEventListener("click", (e) => {
+      if (!langBtn.contains(e.target) && !langMenu.contains(e.target)) {
+        langMenu.classList.add("hidden");
+      }
+    });
+
+    // ボランティア種別手動切換圖集
+    let katsudouIndex = 0;
+    const katsudouTotal = 4;
+
+    function updateKatsudouSlider() {
+      const track = document.querySelector('.katsudou-track');
+      const dots = document.querySelectorAll('.katsudou-dot');
+      if (!track) return;
+
+      track.style.transform = `translateX(-${katsudouIndex * 100}%)`;
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === katsudouIndex);
+      });
+    }
+
+    function initVolunteerSlider() {
+      katsudouIndex = 0;
+      updateKatsudouSlider();
+    }
+
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('.katsudou-prev')) {
+        katsudouIndex = (katsudouIndex - 1 + katsudouTotal) % katsudouTotal;
+        updateKatsudouSlider();
+      }
+      if (e.target.closest('.katsudou-next')) {
+        katsudouIndex = (katsudouIndex + 1) % katsudouTotal;
+        updateKatsudouSlider();
+      }
+      if (e.target.classList.contains('katsudou-dot')) {
+        const dots = Array.from(document.querySelectorAll('.katsudou-dot'));
+        const idx = dots.indexOf(e.target);
+        if (idx !== -1) {
+          katsudouIndex = idx;
+          updateKatsudouSlider();
+        }
+      }
+    });
+
+    const btnTop = document.querySelector(".btn-top");
+    const btnIndex = document.querySelector(".btn-index");
+    function toggleBackButtons() {
+      if (window.scrollY > 120) {
+        btnTop.classList.remove("opacity-0", "invisible");
+        btnIndex.classList.remove("opacity-0", "invisible");
+      } else {
+        btnTop.classList.add("opacity-0", "invisible");
+        btnIndex.classList.add("opacity-0", "invisible");
+      }
+    }
+    window.addEventListener("scroll", toggleBackButtons);
+    toggleBackButtons();
+    btnTop.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    setLang(currentLang);
+  </script>
+</body>
+</html>

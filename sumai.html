@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>住まい</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            warmpink: {
+              light: '#fff3f6',
+              base: '#f8c8d2',
+              dark: '#ec9fb4'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .nav-dropdown {
+        @apply absolute top-full left-0 bg-white shadow-lg rounded-md w-44 invisible opacity-0 transition-all duration-200 z-50;
+      }
+      .nav-item:hover > .nav-dropdown {
+        @apply visible opacity-100;
+      }
+      .carousel-item {
+        @apply absolute inset-0 w-full h-full object-cover transition-opacity duration-700;
+      }
+      .img-zoom {
+        @apply overflow-hidden rounded-xl;
+      }
+      .img-zoom img {
+        @apply transition-transform duration-500 ease-in-out;
+      }
+      .img-zoom:hover img {
+        @apply scale-110;
+      }
+      .back-btn {
+        @apply fixed z-40 w-11 h-11 rounded-full bg-white shadow-lg flex items-center justify-center text-warmpink-dark hover:bg-warmpink-light transition-all border border-warmpink-base;
+      }
+      .tooltip {
+        @apply absolute whitespace-nowrap bg-gray-700 text-white text-xs px-2 py-1 rounded opacity-0 pointer-events-none transition-opacity;
+      }
+      .back-btn:hover .tooltip {
+        @apply opacity-100;
+      }
+      .btn-index {
+        @apply left-4 bottom-4;
+      }
+      .btn-top {
+        @apply right-4 bottom-4;
+      }
+      .section-wrap {
+        @apply max-w-3xl mx-auto;
+      }
+      .center-img-box {
+        @apply mx-auto img-zoom w-full max-w-xl aspect-[4/3];
+      }
+      .text-align-bound {
+        @apply max-w-xl mx-auto mt-4 text-left text-gray-600 leading-relaxed;
+      }
+    }
+    body {
+      background-color: #fff3f6;
+    }
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+    .timeline-year {
+      font-weight: 700;
+      color: #ec9fb4;
+      grid-column: 2;
+      text-align: left;
+      white-space: nowrap;
+      margin-bottom: 4px;
+    }
+    .timeline-text {
+      background-color: #fff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 14px rgba(236, 159, 180, 0.12);
+      line-height: 1.7;
+      grid-column: 2;
+    }
+    .timeline-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background-color: #ec9fb4;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 2px #ec9fb4;
+      margin: 8px 0 0;
+      grid-column: 1;
+    }
+    .timeline-left .timeline-year,
+    .timeline-left .timeline-text,
+    .timeline-right .timeline-year,
+    .timeline-right .timeline-text {
+      grid-column: unset;
+      text-align: left;
+    }
+    @media (max-width: 768px) {
+      .timeline-row {
+        grid-template-columns: 32px 1fr;
+      }
+      .timeline-dot {
+        display: block;
+      }
+    }
+    table.rain-scale {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    table.rain-scale th,
+    table.rain-scale td {
+      border: 1px solid #f8c8d2;
+      padding: 0.6rem 0.8rem;
+    }
+    table.rain-scale th {
+      background-color: #fff3f6;
+    }
+    .para-space p {
+      margin-bottom: 1rem;
+    }
+    /* 粉圈列表样式 */
+    .list-dot {
+      list-style: none;
+      padding-left: 0;
+      margin-bottom: 1rem;
+    }
+    .list-dot li {
+      position: relative;
+      padding-left: 22px;
+      margin-bottom: 0.5rem;
+      line-height: 1.7;
+    }
+    .list-dot li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.55em;
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: #ec9fb4;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 2px #ec9fb4;
+    }
+  </style>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+  </style>
+</head>
+<body class="font-sans text-gray-700">
+  <script>
+    const langData = {
+      ja: {
+        logo: "京都地域まちづくり",
+        nav: ["トップ", "地域防災情報", "公共施設", "留学生生活ガイド", "イベント・ボランティア募集", "支援"],
+        sub: {
+          1: ["地震", "台風・豪雨", "避難所情報"],
+          2: ["公園", "図書館", "市役所"],
+          3: ["在留資格", "住まい", "医療保険"],
+          4: ["イベント", "ボランティア", "祭り・行事"]
+        },
+        tipIndex: "トップページへ",
+        tipTop: "ページ上部へ",
+        heroImgAlt: "京都の住まいイメージ",
+        heroText: `<p>京都での住まいは留学生にとって一番大切な生活基盤です。物件探し、契約、日々のルールを理解し、安心して暮らしましょう。</p>
+        <p>京都市には古い町家、マンション、アパートなど多様な住居があり、家賃・敷金・礼金・管理費などの費用や、ゴミ出し、近所付き合い、防災ルールを守る必要があります。</p>
+        <p><a href="https://www.city.kyoto.lg.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市公式サイト</a>｜<a href="https://kogomi.city.kyoto.lg.jp/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市 ごみ分別</a></p>`,
+        secTitle0: "住居の種類",
+        secImg0Alt: "京都の住宅種別",
+        secText0: `<p>京都でよく見られる住まいの種類と特徴、費用目安をまとめました。留学生向け物件は制限がある場合が多いので事前に確認してください。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>種類</th><th>特徴</th><th>家賃目安（単身）</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>アパート</td><td>木造・軽量鉄骨、安価、音漏れしやすい</td><td>4 万〜 7 万円</td></tr>
+            <tr><td>マンション</td><td>鉄筋コンクリート、防音・設備が良い</td><td>7 万〜 12 万円</td></tr>
+            <tr><td>町家</td><td>伝統的な京の家、趣があるが寒いことが多い</td><td>8 万〜 15 万円</td></tr>
+            <tr><td>学生会館</td><td>学生専用、管理人あり、交流しやすい</td><td>5 万〜 9 万円</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>契約時には敷金、礼金、仲介手数料、火災保険などまとまった初期費用が必要です。</li>
+          <li>外国人不可、保証人必須の物件も多いため、不動産屋や学校の国際課に相談しましょう。</li>
+          <li>「ペット可」「楽器可」など特別な許可は契約書に明記されているものだけ有効です。</li>
+        </ul>`,
+        secTitle1: "住環境",
+        secImg1Alt: "京都の居住環境",
+        secText1: `<p>物件を選ぶときは、部屋だけでなく周辺環境も慎重に確認しましょう。交通、スーパー、病院、騒音、日当たりは毎日の生活に大きく影響します。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>項目</th><th>確認ポイント</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>交通</td><td>駅・バス停までの距離、夜間の便</td></tr>
+            <tr><td>生活施設</td><td>スーパー、薬局、コンビニ、郵便局</td></tr>
+            <tr><td>騒音</td><td>道路、線路、居酒屋、上階の音</td></tr>
+            <tr><td>設備</td><td>エアコン、ガス、給湯、洗濯機置き場、インターネット</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>京都は盆地のため夏は蒸し暑く、冬は冷え込みが厳しい物件が多いです。断熱を確認してください。</li>
+          <li>ゴミ置き場の場所と収集日が物件ごと・町内ごとに決まっています。</li>
+          <li>夜道の明るさ、緊急時の避難経路も内見時にチェックすると安心です。</li>
+        </ul>`,
+        secTitle2: "ごみ分別",
+        secImg2Alt: "京都市ごみ分別",
+        secText2: `<p>京都市のごみ分別ルールは厳格です。ルールを守らないと回収されず、近所トラブルの原因になります。最新情報は京都市の公式ページで確認してください。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>種別</th><th>出し方</th><th>備考</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>燃やすごみ</td><td>指定袋、週 2 回</td><td>生ごみ、紙くず、布類</td></tr>
+            <tr><td>プラスチック製容器包装</td><td>洗って分別</td><td>汚れたら燃やすごみ</td></tr>
+            <tr><td>缶・びん・ペットボトル</td><td>それぞれ分ける</td><td>キャップ、ラベルを外す</td></tr>
+            <tr><td>粗大ごみ</td><td>事前申込み、有料</td><td>家具、家電など</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>ごみは決められた日の朝、指定された集積所へ出します。前日の夜に出してはいけません。</li>
+          <li>家電リサイクル法対象品は粗大ごみとして出せず、専門業者に依頼する必要があります。</li>
+          <li>不明な場合は <a href="https://kogomi.city.kyoto.lg.jp/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市ごみ分別ページ</a> を参照してください。</li>
+        </ul>`,
+        secTitle3: "防災と安全",
+        secImg3Alt: "住まいの防災安全",
+        secText3: `<p>自宅は災害時の最初の避難拠点になります。地震、台風、大雨、火事に備え、住まいの安全対策を日常的に整えましょう。京都市は盆地であり、一部地域では浸水、土砂災害のリスクも存在します。</p>
+        <ul class="list-dot">
+          <li>家具を壁に固定し、地震で倒れないようにしてください。特に本棚、タンス、冷蔵庫は危険です。</li>
+          <li>非常持ち出し袋を用意し、水、食料、懐中電灯、ラジオ、予備電池、身分証のコピーを入れておきます。</li>
+          <li>住んでいる地域の指定避難所、緊急連絡先、ハザードマップを事前に確認してください。</li>
+          <li>火災報知器が正常に動作するか定期的に確認し、室内での炭火や危険な暖房器具の使用を避けます。</li>
+          <li>大雨警報や特別警報が発表された場合は、無理な移動をせず安全な部屋で待機しましょう。</li>
+        </ul>`,
+        secTitle4: "地域とのつながり",
+        secImg4Alt: "地域コミュニティ",
+        secText4: `<p>京都の町内は古くからの地域コミュニティが残っています。近所の人と適度な距離を保ちながら挨拶を交わすことは、トラブル予防だけでなく、災害時の助け合いにもつながります。</p>
+        <ul class="list-dot">
+          <li>引っ越しの際には簡単な挨拶をすると印象が良く、困ったときに相談しやすくなります。</li>
+          <li>町内会の掲示板には、ゴミ収集、防災訓練、お祭り、道路工事など重要なお知らせが貼られます。</li>
+          <li>大きな音、夜間の騒ぎ、ゴミのトラブルは近所との摩擦になりやすいので配慮しましょう。</li>
+          <li>地域の防災訓練や小さなイベントに参加すると、日本の暮らしを理解し、友達を作る機会になります。</li>
+          <li>もし近隣トラブルが起きたら、まず不動産管理会社や学校、区役所に相談し、直接衝突しないようにします。</li>
+        </ul>`,
+        secTitle5: "まちづくりと都市整備",
+        secImg5Alt: "京都の都市整備",
+        secText5: `<p>京都市は歴史的景観を守りながら、住みやすい都市づくりを進めています。留学生もこのまちの一員として、ルールを守り、景観と環境を大切にすることが求められます。</p>
+        <ul class="list-dot">
+          <li>京都には景観条例があり、外壁、看板、窓の外の物置きなどに制限がある地域が多いです。</li>
+          <li>歩道や河川、公園をきれいに保つことは住民全員の役割です。落書きや不法投棄は禁止されています。</li>
+          <li>市ではバリアフリー、公共交通の改善、緑化推進など、誰もが暮らしやすい環境整備を続けています。</li>
+          <li>留学生向けのまちづくりイベントや多文化交流事業も開催されています。</li>
+          <li>自分の住む町の将来を考え、環境に優しい暮らし、省エネ、節水を心がけましょう。</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 無断複写・転載を禁じます。"
+      },
+      zh: {
+        logo: "京都地域营造",
+        nav: ["首页", "地域防灾信息", "公共设施", "留学生生活指南", "活动·志愿者招募", "支援"],
+        sub: {
+          1: ["地震", "台风·暴雨", "避难所信息"],
+          2: ["公园", "图书馆", "市政厅"],
+          3: ["在留资格", "住房", "医疗保险"],
+          4: ["活动", "志愿者", "祭典·活动"]
+        },
+        tipIndex: "返回首页",
+        tipTop: "回到顶部",
+        heroImgAlt: "京都住房示意图",
+        heroText: `<p>在京都，住房是留学生最重要的生活基础。学会找房、签约、遵守日常居住规则，才能安心生活。</p>
+        <p>京都市拥有传统町屋、公寓、低层住宅等多样房源；需要留意房租、押金、礼金、管理费，同时遵守垃圾分类、邻里交往、防灾等当地规则。</p>
+        <p><a href="https://www.city.kyoto.lg.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市官网</a>｜<a href="https://kogomi.city.kyoto.lg.jp/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都垃圾分类</a></p>`,
+        secTitle0: "住房类型",
+        secImg0Alt: "京都住房类型",
+        secText0: `<p>下面列出京都常见住房类型、特点以及单人入住租金参考；很多房源不接收外国人，看房前务必确认。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>类型</th><th>特点</th><th>单人租金参考</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>低层公寓（アパート）</td><td>木造/轻钢架，便宜，隔音较差</td><td>4 万〜 7 万日元</td></tr>
+            <tr><td>高层公寓（マンション）</td><td>钢筋混凝土，隔音、配套较好</td><td>7 万〜 12 万日元</td></tr>
+            <tr><td>町家</td><td>传统京式老屋，氛围浓厚，冬季偏冷</td><td>8 万〜 15 万日元</td></tr>
+            <tr><td>学生会馆</td><td>仅限学生，有管理员，方便交流</td><td>5 万〜 9 万日元</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>签约时需要一次性准备押金、礼金、中介费、火灾保险等大额初期费用。</li>
+          <li>不少房源要求保证人、不租外国人，可以咨询不动产中介或者学校国际课。</li>
+          <li>允许养宠物、演奏乐器等特殊许可，只以租房合同写明内容为准。</li>
+        </ul>`,
+        secTitle1: "居住环境",
+        secImg1Alt: "居住周边环境",
+        secText1: `<p>看房的时候，不能只看房间内部，周边环境直接决定日常舒适度，交通、商超、噪音、采光都要仔细确认。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>项目</th><th>检查要点</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>交通</td><td>到车站、公交站距离，末班车情况</td></tr>
+            <tr><td>生活配套</td><td>超市、药店、便利店、邮局</td></tr>
+            <tr><td>噪音</td><td>道路、铁轨、居酒屋、楼上噪音</td></tr>
+            <tr><td>屋内设备</td><td>空调、燃气、热水器、洗衣机位、网络</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>京都属于盆地，夏天闷热、冬天湿冷，看房时留意房屋隔热。</li>
+          <li>垃圾堆放点、收集日期按街区固定，入住前记好。</li>
+          <li>顺路观察夜间路灯亮度与避难路线，灾害来临时更加安全。</li>
+        </ul>`,
+        secTitle2: "垃圾分类",
+        secImg2Alt: "京都垃圾分类",
+        secText2: `<p>京都市垃圾分类规则严格，分类错误会不收垃圾，极易引发邻里矛盾，请以官方页面为准。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>类别</th><th>投放方式</th><th>备注</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>可燃垃圾</td><td>专用垃圾袋，每周两次</td><td>厨余、纸屑、旧布料</td></tr>
+            <tr><td>塑料容器包装</td><td>清洗干净单独投放</td><td>沾油脏污则归可燃</td></tr>
+            <tr><td>罐、瓶、塑料瓶</td><td>分开投放</td><td>取下瓶盖与标签</td></tr>
+            <tr><td>大型垃圾</td><td>提前预约，收费回收</td><td>家具、大型家电</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>垃圾只能在收集日早上放到指定集放点，不可以前一晚提前堆放。</li>
+          <li>家电回收法对象不能当作粗大垃圾丢弃，需要委托专门回收商。</li>
+          <li>拿不准的时候请查阅 <a href="https://kogomi.city.kyoto.lg.jp/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市垃圾分类官网</a>。</li>
+        </ul>`,
+        secTitle3: "防灾与安全",
+        secImg3Alt: "住宅防灾安全",
+        secText3: `<p>家是灾害发生时最先的避险场所，平时就要做好地震、台风、暴雨、火灾准备。京都部分区域存在浸水、土石流风险，不可忽视。</p>
+        <ul class="list-dot">
+          <li>把高大家具固定在墙面，书架、衣柜、冰箱是地震高危物品。</li>
+          <li>准备应急包：饮用水、干粮、手电、收音机、备用电池、证件复印件。</li>
+          <li>提前查清自家片区指定避难所、防灾地图与紧急联络渠道。</li>
+          <li>定期确认烟雾报警器是否正常，不要在室内使用炭火等危险取暖设备。</li>
+          <li>暴雨警报、特别警报发布之后，不要强行外出，留在安全房间等待。</li>
+        </ul>`,
+        secTitle4: "社区关系",
+        secImg4Alt: "地域社区",
+        secText4: `<p>京都保留着传统町内共同体，和邻居保持礼貌距离、日常问好，既能减少摩擦，灾害时也更容易互相支援。</p>
+        <ul class="list-dot">
+          <li>搬家时简单拜访打招呼，可以留下好印象，日后遇到困难更容易求助。</li>
+          <li>町内公告栏会张贴垃圾日程、防灾训练、祭典、道路施工等重要通知，请留意。</li>
+          <li>深夜噪音、垃圾违规是最常见邻里矛盾，生活中多加克制。</li>
+          <li>有空可以参加本地防灾演练、多元文化活动，认识朋友，理解本地生活习惯。</li>
+          <li>一旦发生邻里纠纷，优先联系管理公司、学校或者区役所，避免正面冲突。</li>
+        </ul>`,
+        secTitle5: "城市建设",
+        secImg5Alt: "京都城市营造",
+        secText5: `<p>京都一边保护历史风貌，一边持续打造宜居城市。作为留学生，同样有义务遵守规则、爱护景观与环境。</p>
+        <ul class="list-dot">
+          <li>京都有景观条例，很多区域对外墙、招牌、窗外摆放物品有限制。</li>
+          <li>保护人行道、河流、公园整洁，禁止涂鸦与随意丢弃大件垃圾。</li>
+          <li>市政府持续推进无障碍改造、公共交通优化、城市绿化。</li>
+          <li>市内经常举办面向外国人的多文化交流、地域共建活动，可以积极参与。</li>
+          <li>在日常生活中养成节电、节水、低碳习惯，一起维护这座城市。</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 保留所有权利。"
+      },
+      en: {
+        logo: "Kyoto Regional Community Development",
+        nav: ["Home", "Disaster Info", "Public Facilities", "Guide for Int'l Students", "Events & Volunteers", "Support"],
+        sub: {
+          1: ["Earthquake", "Typhoon & Heavy Rain", "Shelters"],
+          2: ["Parks", "Libraries", "City Hall"],
+          3: ["Visa Status", "Housing", "Health Insurance"],
+          4: ["Events", "Volunteers", "Festivals"]
+        },
+        tipIndex: "Go to index",
+        tipTop: "Back to top",
+        heroImgAlt: "Housing in Kyoto",
+        heroText: `<p>Housing is the most important foundation for international students living in Kyoto. Learn how to search for properties, sign contracts and follow local rules.</p>
+        <p>Kyoto offers machiya, mansions and small apartments. Be aware of rent, deposit, key money, management fees, garbage rules and community manners.</p>
+        <p><a href="https://www.city.kyoto.lg.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Kyoto City Official</a>｜<a href="https://kogomi.city.kyoto.lg.jp/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Kyoto Waste Sorting</a></p>`,
+        secTitle0: "Types of Housing",
+        secImg0Alt: "Housing types in Kyoto",
+        secText0: `<p>Here are common housing types, features and rent ranges for single tenants. Many properties restrict foreign residents, so check in advance.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>Type</th><th>Features</th><th>Rent (single)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Apartment (Apaato)</td><td>Wood / light steel, cheap, poor sound insulation</td><td>¥40,000–¥70,000</td></tr>
+            <tr><td>Mansion</td><td>Reinforced concrete, quiet, better facilities</td><td>¥70,000–¥120,000</td></tr>
+            <tr><td>Machiya</td><td>Traditional wooden townhouse, cold in winter</td><td>¥80,000–¥150,000</td></tr>
+            <tr><td>Student dormitory</td><td>For students only, resident manager</td><td>¥50,000–¥90,000</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>Prepare deposit, key money, agency fee and fire insurance before signing.</li>
+          <li>Some landlords refuse foreign tenants; ask your university international office.</li>
+          <li>Permission for pets or instruments must be written clearly in the contract.</li>
+        </ul>`,
+        secTitle1: "Living Environment",
+        secImg1Alt: "Residential surroundings",
+        secText1: `<p>When viewing a room, check not only inside but also transport, shops, noise and sunlight.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>Item</th><th>Checkpoints</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Transport</td><td>Distance to station, last service</td></tr>
+            <tr><td>Amenities</td><td>Supermarket, pharmacy, post office</td></tr>
+            <tr><td>Noise</td><td>Road, railway, bars, upstairs noise</td></tr>
+            <tr><td>Facilities</td><td>AC, gas, water heater, internet</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>Kyoto is a basin; summers are humid and winters cold. Check insulation.</li>
+          <li>Garbage collection day and station are fixed for each neighborhood.</li>
+          <li>Check street lighting and evacuation routes for emergencies.</li>
+        </ul>`,
+        secTitle2: "Waste Sorting",
+        secImg2Alt: "Kyoto waste sorting",
+        secText2: `<p>Kyoto has strict waste sorting rules. Wrong sorting means your trash will not be collected.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>Category</th><th>How to dispose</th><th>Note</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Burnable</td><td>Designated bag, twice a week</td><td>Food scraps, paper, cloth</td></tr>
+            <tr><td>Plastic packaging</td><td>Rinse before disposal</td><td>Dirty plastic goes burnable</td></tr>
+            <tr><td>Cans, bottles, PET</td><td>Separate collection</td><td>Remove caps and labels</td></tr>
+            <tr><td>Large waste</td><td>Reservation required, fee</td><td>Furniture, large appliances</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>Put rubbish out only on collection morning, not the night before.</li>
+          <li>Home appliances under recycling law cannot be thrown as oversized garbage.</li>
+          <li>For doubts, visit <a href="https://kogomi.city.kyoto.lg.jp/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Kyoto waste sorting page</a>.</li>
+        </ul>`,
+        secTitle3: "Disaster & Safety",
+        secImg3Alt: "Home disaster safety",
+        secText3: `<p>Your home is your first shelter during disasters. Prepare for earthquakes, typhoons, heavy rain and fire. Parts of Kyoto face flood and landslide risk.</p>
+        <ul class="list-dot">
+          <li>Anchor tall furniture such as bookshelves and fridges to the wall.</li>
+          <li>Keep an emergency bag with water, food, flashlight, radio and copies of ID.</li>
+          <li>Find your official shelter, hazard map and emergency contacts in advance.</li>
+          <li>Test smoke alarms regularly; avoid unsafe indoor heating.</li>
+          <li>Stay indoors safely when heavy rain warnings are issued.</li>
+        </ul>`,
+        secTitle4: "Community Relations",
+        secImg4Alt: "Local community",
+        secText4: `<p>Kyoto preserves traditional neighborhood communities. Polite greetings help build trust and mutual aid in emergencies.</p>
+        <ul class="list-dot">
+          <li>A short greeting after moving in helps you get support later.</li>
+          <li>Community notice boards carry garbage schedules, drills and event notices.</li>
+          <li>Night noise and improper garbage disposal are common sources of conflict.</li>
+          <li>Join local disaster drills or multicultural events to meet neighbors.</li>
+          <li>For disputes, contact management office or city hall instead of direct confrontation.</li>
+        </ul>`,
+        secTitle5: "Urban Development",
+        secImg5Alt: "City development of Kyoto",
+        secText5: `<p>Kyoto protects historic scenery while building a friendly city. Foreign residents are also expected to respect local rules and landscapes.</p>
+        <ul class="list-dot">
+          <li>Landscape regulations limit exterior walls, signs and outdoor objects in many zones.</li>
+          <li>Keep streets, rivers and parks clean; graffiti and illegal dumping are forbidden.</li>
+          <li>The city keeps improving barrier-free access, public transport and green spaces.</li>
+          <li>Multicultural community events welcome international students.</li>
+          <li>Save electricity and water in daily life to protect the environment.</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 All rights reserved."
+      },
+      ko: {
+        logo: "교토 지역 커뮤니티 조성",
+        nav: ["홈", "지역 재해 정보", "공공 시설", "유학생 생활 가이드", "행사·자원봉사 모집", "지원"],
+        sub: {
+          1: ["지진", "태풍·폭우", "대피소 정보"],
+          2: ["공원", "도서관", "시청"],
+          3: ["체류 자격", "주거", "의료 보험"],
+          4: ["행사", "자원봉사", "축제·행사"]
+        },
+        tipIndex: "인덱스로 가기",
+        tipTop: "상단으로 가기",
+        heroImgAlt: "교토의 주거 이미지",
+        heroText: `<p>교토에서의 주거는 유학생에게 가장 기본적인 생활 기반입니다. 집 찾기, 계약, 현지 규칙을 잘 지키고 안정적으로 생활하세요.</p>
+        <p>교토에는 전통적인 마치야, 맨션, 소형 아파트 등 다양한 주택이 있으며, 집세, 보증금, 열쇠돈, 관리비와 쓰레기 분리, 이웃 예절, 방재 규칙을 준수해야 합니다.</p>
+        <p><a href="https://www.city.kyoto.lg.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">교토시 공식 사이트</a>｜<a href="https://kogomi.city.kyoto.lg.jp/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">교토시 쓰레기 분리</a></p>`,
+        secTitle0: "주거 유형",
+        secImg0Alt: "교토 주거 유형",
+        secText0: `<p>교토에서 자주 볼 수 있는 주거 유형과 특징, 1인 기준 집세 안내입니다. 외국인 입주 제한이 있는 집이 많으니 미리 확인하세요.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>종류</th><th>특징</th><th>1인 집세 기준</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>아파트</td><td>목조·경량 철골, 저렴, 방음 약함</td><td>4 만〜 7 만 엔</td></tr>
+            <tr><td>맨션</td><td>철근 콘크리트, 방음·시설 좋음</td><td>7 만〜 12 만 엔</td></tr>
+            <tr><td>마치야</td><td>전통 교토 가옥, 분위기 좋으나 겨울에 추움</td><td>8 만〜 15 만 엔</td></tr>
+            <tr><td>학생 기숙사</td><td>학생 전용, 관리인 상주, 교류 쉬움</td><td>5 만〜 9 만 엔</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>계약 시 보증금, 열쇠돈, 중개 수수료, 화재 보험 등 초기 비용이 필요합니다.</li>
+          <li>외국인 불가, 보증인 요구 물건이 많으니 부동산이나 학교 국제교류과에 문의하세요.</li>
+          <li>반려동물, 악기 연주 허가는 계약서에 명시된 경우만 인정됩니다.</li>
+        </ul>`,
+        secTitle1: "주거 환경",
+        secImg1Alt: "주변 생활 환경",
+        secText1: `<p>집을 볼 때 방 안만 보지 말고 교통, 편의시설, 소음, 채광까지 꼼꼼히 확인해야 합니다.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>항목</th><th>확인 포인트</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>교통</td><td>역·버스정류장 거리, 막차</td></tr>
+            <tr><td>편의시설</td><td>슈퍼, 약국, 편의점, 우체국</td></tr>
+            <tr><td>소음</td><td>도로, 철도, 술집, 윗집 소음</td></tr>
+            <tr><td>내부 설비</td><td>에어컨, 가스, 온수기, 인터넷</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>교토는 분지라 여름은 무덥고 겨울은 매우 차가우니 단열을 확인하세요.</li>
+          <li>쓰레기 배출 장소와 날짜는 동네별로 정해져 있습니다.</li>
+          <li>야간 가로등, 대피 경로까지 확인하면 위기 상황에 더 안전합니다.</li>
+        </ul>`,
+        secTitle2: "쓰레기 분리",
+        secImg2Alt: "교토시 쓰레기 분리",
+        secText2: `<p>교토시의 쓰레기 분리 규칙은 엄격합니다. 잘못 분류하면 수거되지 않고 이웃 갈등의 원인이 됩니다.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>종류</th><th>배출 방법</th><th>비고</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>가연 쓰레기</td><td>지정 봉투, 주 2 회</td><td>음식물, 종이, 천</td></tr>
+            <tr><td>플라스틱 용기 포장</td><td>깨끗이 씻어 배출</td><td>오염되면 가연 쓰레기</td></tr>
+            <tr><td>캔, 병, 페트병</td><td>따로 분리</td><td>뚜껑과 라벨 제거</td></tr>
+            <tr><td>대형 쓰레기</td><td>사전 예약, 유료</td><td>가구, 대형 가전</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>쓰레기는 수거일 아침에만 배출하고 전날 밤에 내놓으면 안 됩니다.</li>
+          <li>가전 리사이클 대상 제품은 대형 쓰레기로 버릴 수 없습니다.</li>
+          <li>궁금한 점은 <a href="https://kogomi.city.kyoto.lg.jp/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">교토시 쓰레기 분리 페이지</a>를 확인하세요.</li>
+        </ul>`,
+        secTitle3: "방재와 안전",
+        secImg3Alt: "주거 방재 안전",
+        secText3: `<p>집은 재해 발생 시 가장 먼저 이용하는 대피 공간입니다. 지진, 태풍, 호우, 화재에 대비해 평소 준비해야 합니다. 교토 일부 지역은 침수, 산사태 위험이 있습니다.</p>
+        <ul class="list-dot">
+          <li>높은 가구를 벽에 고정하고, 서가, 장롱, 냉장고는 특히 위험합니다.</li>
+          <li>비상 가방에 물, 식량, 손전등, 라디오, 예비 배터리, 신분증 사본을 준비하세요.</li>
+          <li>거주 지역의 지정 대피소, 하자드 맵, 연락망을 미리 파악합니다.</li>
+          <li>화재 경보기가 정상 작동하는지 확인하고 실내에서 위험한 난방 기구를 쓰지 마세요.</li>
+          <li>호우 경보나 특별 경보가 발령되면 무리해서 외출하지 말고 안전한 방에서 대기하세요.</li>
+        </ul>`,
+        secTitle4: "지역 공동체",
+        secImg4Alt: "지역 커뮤니티",
+        secText4: `<p>교토에는 오래된 동네 공동체가 남아 있습니다. 이웃과 예의를 갖추고 지내면 갈등을 줄이고 재해 시 서로 도움을 받을 수 있습니다.</p>
+        <ul class="list-dot">
+          <li>이사한 뒤 가벼운 인사를 드리면 좋은 인상을 남기고 도움을 구하기 쉬워집니다.</li>
+          <li>동네 게시판에는 쓰레기 일정, 방재 훈련, 축제, 공사 안내가 붙습니다.</li>
+          <li>야간 소음, 쓰레기 문제는 가장 흔한 이웃 갈등 원인이므로 배려해야 합니다.</li>
+          <li>지역 방재 훈련, 다문화 행사에 참여하면 현지 생활을 배우고 친구를 사귈 수 있습니다.</li>
+          <li>이웃과 문제가 생기면 관리 회사, 학교, 시청에 먼저 상담하고 직접 충돌하지 마세요.</li>
+        </ul>`,
+        secTitle5: "도시 정비",
+        secImg5Alt: "교토 도시 개발",
+        secText5: `<p>교토는 역사 경관을 보존하면서 살기 좋은 도시를 만들고 있습니다. 유학생도 이 도시의 일원으로서 규칙을 지키고 환경을 아껴야 합니다.</p>
+        <ul class="list-dot">
+          <li>교토에는 경관 조례가 있어 외벽, 간판, 창가 물건 배치에 제한이 있습니다.</li>
+          <li>보도, 하천, 공원을 깨끗하게 유지하고 낙서와 무단 투기는 금지됩니다.</li>
+          <li>시에서는 장애인 편의, 대중교통, 녹지 확충 등 도시 환경 개선을 계속하고 있습니다.</li>
+          <li>외국인을 대상으로 한 다문화 교류, 지역 만들기 행사가 자주 열립니다.</li>
+          <li>일상에서 전기와 물을 아끼며 지속 가능한 생활을 실천합시다.</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 무단 전재 및 재배포 금지."
+      }
+    };
+    let currentLang = "ja";
+  </script>
+
+  <header class="sticky top-0 z-50 bg-white shadow-sm">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="font-bold text-lg text-warmpink-dark" id="logo-text">京都地域まちづくり</div>
+      <nav class="hidden md:flex items-center gap-6">
+        <div class="nav-item relative py-2">
+          <a href="top.html" class="hover:text-warmpink-dark transition-colors nav0">トップ</a>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav1">地域防災情報<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="jishin.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-0">地震</a>
+            <a href="taifuu.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-1">台風・豪雨</a>
+            <a href="hinanjyo.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-2">避難所情報</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav2">公共施設<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="kouen.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-0">公園</a>
+            <a href="tosyokan.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-1">図書館</a>
+            <a href="shiyakusyo.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-2">市役所</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav3">留学生生活ガイド<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="zairyu.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-0">在留資格</a>
+            <a href="sumai.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-1">住まい</a>
+            <a href="healthy.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-2">医療保険</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav4">イベント・ボランティア募集<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="ibento.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-0">イベント</a>
+            <a href="volunteer.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-1">ボランティア</a>
+            <a href="matsuri.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-2">祭り・行事</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="help.html" class="hover:text-warmpink-dark transition-colors nav5">支援</a>
+        </div>
+      </nav>
+      <div class="relative">
+        <button id="langBtn" class="px-3 py-1 border border-warmpink-base rounded hover:bg-warmpink-light transition-colors">
+          <i class="fa fa-globe mr-1"></i>日本語
+        </button>
+        <div id="langMenu" class="absolute right-0 mt-1 bg-white shadow rounded w-36 hidden">
+          <button onclick="setLang('ja')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">日本語</button>
+          <button onclick="setLang('zh')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">中文</button>
+          <button onclick="setLang('en')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">English</button>
+          <button onclick="setLang('ko')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">한국어</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container mx-auto px-4 pb-24 space-y-20">
+    <!-- Hero -->
+    <section class="pt-16">
+      <div class="w-full img-zoom aspect-[16/6]">
+        <img src="img/sumai_hero.jpg" class="w-full h-full object-cover" id="heroImg" alt="">
+      </div>
+      <div id="heroText" class="mt-6 text-center text-lg text-gray-600 max-w-3xl mx-auto leading-relaxed para-space"></div>
+    </section>
+
+    <div class="section-wrap space-y-20">
+      <!-- 0 -->
+      <section>
+        <h3 id="secTitle0" class="text-xl font-bold mb-4">住居の種類</h3>
+        <div class="center-img-box">
+          <img src="img/sumai0.jpg" class="w-full h-full object-cover" id="secImg0" alt="">
+        </div>
+        <div id="secText0" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 1 -->
+      <section>
+        <h3 id="secTitle1" class="text-xl font-bold mb-4">住環境</h3>
+        <div class="center-img-box">
+          <img src="img/sumai1.jpg" class="w-full h-full object-cover" id="secImg1" alt="">
+        </div>
+        <div id="secText1" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 2 -->
+      <section>
+        <h3 id="secTitle2" class="text-xl font-bold mb-4">ごみ分別</h3>
+        <div class="center-img-box">
+          <img src="img/sumai2.png" class="w-full h-full object-cover" id="secImg2" alt="">
+        </div>
+        <div id="secText2" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 3 -->
+      <section>
+        <h3 id="secTitle3" class="text-xl font-bold mb-4">防災と安全</h3>
+        <div class="center-img-box">
+          <img src="img/sumai3.jpg" class="w-full h-full object-cover" id="secImg3" alt="">
+        </div>
+        <div id="secText3" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 4 -->
+      <section>
+        <h3 id="secTitle4" class="text-xl font-bold mb-4">地域とのつながり</h3>
+        <div class="center-img-box">
+          <img src="img/sumai4.jpg" class="w-full h-full object-cover" id="secImg4" alt="">
+        </div>
+        <div id="secText4" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 5 -->
+      <section>
+        <h3 id="secTitle5" class="text-xl font-bold mb-4">まちづくりと都市整備</h3>
+        <div class="center-img-box">
+          <img src="img/sumai5.jpg" class="w-full h-full object-cover" id="secImg5" alt="">
+        </div>
+        <div id="secText5" class="text-align-bound para-space"></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="back-btn btn-index">
+    <i class="fa fa-home"></i>
+    <span class="tooltip -top-8 left-1/2 -translate-x-1/2" id="tipIndex">トップページへ</span>
+    <a href="index.html" class="absolute inset-0"></a>
+  </div>
+  <div class="back-btn btn-top">
+    <i class="fa fa-arrow-up"></i>
+    <span class="tooltip -top-8 left-1/2 -translate-x-1/2" id="tipTop">ページ上部へ</span>
+  </div>
+
+  <footer class="py-6 text-center text-sm bg-white">
+    <p id="footerText">© 2026 KCGI group 53 無断複写・転載を禁じます。</p>
+  </footer>
+
+  <script>
+    function renderTable(tableData) {
+      // 不再渲染雨量表格，保留函数防止报错
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      const t = langData[lang];
+      document.getElementById("logo-text").innerText = t.logo;
+      document.querySelector(".nav0").innerText = t.nav[0];
+      document.querySelector(".nav1").innerHTML = t.nav[1] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav2").innerHTML = t.nav[2] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav3").innerHTML = t.nav[3] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav4").innerHTML = t.nav[4] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav5").innerText = t.nav[5];
+      document.querySelector(".sub1-0").innerText = t.sub[1][0];
+      document.querySelector(".sub1-1").innerText = t.sub[1][1];
+      document.querySelector(".sub1-2").innerText = t.sub[1][2];
+      document.querySelector(".sub2-0").innerText = t.sub[2][0];
+      document.querySelector(".sub2-1").innerText = t.sub[2][1];
+      document.querySelector(".sub2-2").innerText = t.sub[2][2];
+      document.querySelector(".sub3-0").innerText = t.sub[3][0];
+      document.querySelector(".sub3-1").innerText = t.sub[3][1];
+      document.querySelector(".sub3-2").innerText = t.sub[3][2];
+      document.querySelector(".sub4-0").innerText = t.sub[4][0];
+      document.querySelector(".sub4-1").innerText = t.sub[4][1];
+      document.querySelector(".sub4-2").innerText = t.sub[4][2];
+      document.getElementById("heroImg").alt = t.heroImgAlt;
+      document.getElementById("heroText").innerHTML = t.heroText;
+      document.getElementById("secTitle0").innerText = t.secTitle0;
+      document.getElementById("secImg0").alt = t.secImg0Alt;
+      document.getElementById("secText0").innerHTML = t.secText0;
+      document.getElementById("secTitle1").innerText = t.secTitle1;
+      document.getElementById("secImg1").alt = t.secImg1Alt;
+      document.getElementById("secText1").innerHTML = t.secText1;
+      document.getElementById("secTitle2").innerText = t.secTitle2;
+      document.getElementById("secImg2").alt = t.secImg2Alt;
+      document.getElementById("secText2").innerHTML = t.secText2;
+      document.getElementById("secTitle3").innerText = t.secTitle3;
+      document.getElementById("secImg3").alt = t.secImg3Alt;
+      document.getElementById("secText3").innerHTML = t.secText3;
+      document.getElementById("secTitle4").innerText = t.secTitle4;
+      document.getElementById("secImg4").alt = t.secImg4Alt;
+      document.getElementById("secText4").innerHTML = t.secText4;
+      document.getElementById("secTitle5").innerText = t.secTitle5;
+      document.getElementById("secImg5").alt = t.secImg5Alt;
+      document.getElementById("secText5").innerHTML = t.secText5;
+      document.getElementById("footerText").innerText = t.footer;
+      const langName = { ja: "日本語", zh: "中文", en: "English", ko: "한국어" };
+      document.getElementById("langBtn").innerHTML = `<i class="fa fa-globe mr-1"></i>${langName[lang]}`;
+      document.getElementById("langMenu").classList.add("hidden");
+      document.getElementById("tipIndex").innerText = t.tipIndex;
+      document.getElementById("tipTop").innerText = t.tipTop;
+    }
+
+    const langBtn = document.getElementById("langBtn");
+    const langMenu = document.getElementById("langMenu");
+    langBtn.onclick = () => langMenu.classList.toggle("hidden");
+    document.addEventListener("click", (e) => {
+      if (!langBtn.contains(e.target) && !langMenu.contains(e.target)) {
+        langMenu.classList.add("hidden");
+      }
+    });
+
+    setLang(currentLang);
+
+    const btnTop = document.querySelector(".btn-top");
+    const btnIndex = document.querySelector(".btn-index");
+    function toggleBackButtons() {
+      if (window.scrollY > 120) {
+        btnTop.classList.remove("opacity-0", "invisible");
+        btnIndex.classList.remove("opacity-0", "invisible");
+      } else {
+        btnTop.classList.add("opacity-0", "invisible");
+        btnIndex.classList.add("opacity-0", "invisible");
+      }
+    }
+    window.addEventListener("scroll", toggleBackButtons);
+    toggleBackButtons();
+    btnTop.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  </script>
+</body>
+</html>

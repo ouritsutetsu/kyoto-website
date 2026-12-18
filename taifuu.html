@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>台風・豪雨</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            warmpink: {
+              light: '#fff3f6',
+              base: '#f8c8d2',
+              dark: '#ec9fb4'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .nav-dropdown {
+        @apply absolute top-full left-0 bg-white shadow-lg rounded-md w-44 invisible opacity-0 transition-all duration-200 z-50;
+      }
+      .nav-item:hover > .nav-dropdown {
+        @apply visible opacity-100;
+      }
+      .carousel-item {
+        @apply absolute inset-0 w-full h-full object-cover transition-opacity duration-700;
+      }
+      .img-zoom {
+        @apply overflow-hidden rounded-xl;
+      }
+      .img-zoom img {
+        @apply transition-transform duration-500 ease-in-out;
+      }
+      .img-zoom:hover img {
+        @apply scale-110;
+      }
+      .back-btn {
+        @apply fixed z-40 w-11 h-11 rounded-full bg-white shadow-lg flex items-center justify-center text-warmpink-dark hover:bg-warmpink-light transition-all border border-warmpink-base;
+      }
+      .tooltip {
+        @apply absolute whitespace-nowrap bg-gray-700 text-white text-xs px-2 py-1 rounded opacity-0 pointer-events-none transition-opacity;
+      }
+      .back-btn:hover .tooltip {
+        @apply opacity-100;
+      }
+      .btn-index {
+        @apply left-4 bottom-4;
+      }
+      .btn-top {
+        @apply right-4 bottom-4;
+      }
+      .section-wrap {
+        @apply max-w-3xl mx-auto;
+      }
+      .center-img-box {
+        @apply mx-auto img-zoom w-full max-w-xl aspect-[4/3];
+      }
+      .text-align-bound {
+        @apply max-w-xl mx-auto mt-4 text-left text-gray-600 leading-relaxed;
+      }
+    }
+    body {
+      background-color: #fff3f6;
+    }
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+    .timeline-year {
+      font-weight: 700;
+      color: #ec9fb4;
+      grid-column: 2;
+      text-align: left;
+      white-space: nowrap;
+      margin-bottom: 4px;
+    }
+    .timeline-text {
+      background-color: #fff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 14px rgba(236, 159, 180, 0.12);
+      line-height: 1.7;
+      grid-column: 2;
+    }
+    .timeline-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background-color: #ec9fb4;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 2px #ec9fb4;
+      margin: 8px 0 0;
+      grid-column: 1;
+    }
+    .timeline-left .timeline-year,
+    .timeline-left .timeline-text,
+    .timeline-right .timeline-year,
+    .timeline-right .timeline-text {
+      grid-column: unset;
+      text-align: left;
+    }
+    @media (max-width: 768px) {
+      .timeline-row {
+        grid-template-columns: 32px 1fr;
+      }
+      .timeline-dot {
+        display: block;
+      }
+    }
+    table.rain-scale {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    table.rain-scale th,
+    table.rain-scale td {
+      border: 1px solid #f8c8d2;
+      padding: 0.6rem 0.8rem;
+    }
+    table.rain-scale th {
+      background-color: #fff3f6;
+    }
+    .para-space p {
+      margin-bottom: 1rem;
+    }
+    /* 粉圈列表样式 */
+    .list-dot {
+      list-style: none;
+      padding-left: 0;
+      margin-bottom: 1rem;
+    }
+    .list-dot li {
+      position: relative;
+      padding-left: 22px;
+      margin-bottom: 0.5rem;
+      line-height: 1.7;
+    }
+    .list-dot li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.55em;
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: #ec9fb4;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 2px #ec9fb4;
+    }
+  </style>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+  </style>
+</head>
+<body class="font-sans text-gray-700">
+  <script>
+    const langData = {
+      ja: {
+        logo: "京都地域まちづくり",
+        nav: ["トップ", "地域防災情報", "公共施設", "留学生生活ガイド", "イベント・ボランティア募集", "支援"],
+        sub: {
+          1: ["地震", "台風・豪雨", "避難所情報"],
+          2: ["公園", "図書館", "市役所"],
+          3: ["在留資格", "住まい", "医療保険"],
+          4: ["イベント", "ボランティア", "祭り・行事"]
+        },
+        tipIndex: "トップページへ",
+        tipTop: "ページ上部へ",
+        heroImgAlt: "台風と大雨のイメージ",
+        heroText: `<p>台風と集中豪雨は、日本における代表的な気象災害です。毎年夏から秋にかけて上陸・接近を繰り返し、強風や大雨によって住宅の損壊、浸水、土砂災害、停電、交通機関の麻痺など、広範囲にわたり大きな被害をもたらします。</p>
+        <p>早めの情報収集と事前の備え、発生時の正しい行動が、被害を最小限に抑え、命を守るために最も重要です。日頃からハザードマップや避難所を確認し、非常用品を整えておきましょう。</p>
+        <p><a href="https://www.jma.go.jp/jma/bosaiinfo/rain_portal.html" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">気象庁：台風・大雨情報</a></p>`,
+        secTitle0: "台風とは何か",
+        secImg0Alt: "台風の構造模式図",
+        secText0: `<p>台風とは、熱帯の海上で発生する熱帯低気圧のうち、中心付近の最大風速が毎秒17メートル以上のものを指します。雲が渦を巻きながら発達し、中心に「台風の目」と呼ばれる晴れた領域が現れるのが特徴です。</p>
+        <p>台風は北西太平洋で発生したものをこう呼び、地域によってハリケーン、サイクロンとも呼ばれます。日本には毎年平均で約25個の台風が発生し、そのうち約11個が日本付近に接近し、約3個が上陸するとされています。</p>
+        <p><a href="https://www.jma.go.jp/jma/kishou/know/typhoon/1-1.html" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">気象庁：台風の基礎知識</a></p>`,
+        secTitle1: "台風はどのように発生するか",
+        secImg1Alt: "台風の発生メカニズム",
+        secText1: `<p>台風は、海面水温が26度以上の暖かい熱帯海上で、湿った空気が激しく上昇することで生まれます。海面から蒸発した水蒸気が上空で冷やされて雲になる際、凝結熱と呼ばれるエネルギーが大量に放出され、その力で低気圧が急速に発達していきます。</p>
+        <p>地球の自転によるコリオリの力の影響を受けて空気が渦を巻き、熱帯低気圧から台風へと成長します。暖かい海の上を進む間は勢力を強め続けますが、陸に上がったり冷たい海域に入ったりすると、水蒸気の供給が絶たれて次第に勢力を失います。</p>`,
+        secTitle2: "台風がもたらす災害",
+        secImg2Alt: "台風による被害イメージ",
+        secText2: `<p>台風は強風だけでなく、大雨、高潮、高波など複数の災害を同時に引き起こすのが最大の特徴です。</p>
+        <p>強風によって家屋の屋根が吹き飛んだり、電柱や樹木が倒れて停電が長引いたり、屋外の看板や瓦が飛来して人身事故につながることがあります。同時に大量の雨が降ることで、河川の氾濫や都市部の浸水、山地での土砂災害のリスクが急激に高まります。</p>
+        <p>沿岸部では、風と気圧低下の影響で海面が異常に上昇する高潮が発生し、港湾施設や低地の住宅が浸水することがあります。波が海岸を襲うことで、堤防や道路が破損する被害も生じます。</p>`,
+        secTitle3: "大雨とは何か",
+        secImg3Alt: "集中豪雨のイメージ",
+        secText3: `<p>大雨とは、短時間に非常に多くの雨が降る現象の総称です。気象庁では雨の強さを段階的に区分し、一定の強さを超えると注意報や警報、特別警報を発表して注意を呼びかけます。</p>
+        <p>大雨は台風に伴って発生するだけでなく、梅雨前線や秋雨前線の停滞、積乱雲の局地的な発達などによっても引き起こされます。近年は気候変動の影響もあり、1時間に100ミリを超えるような極端な集中豪雨が各地で発生しています。</p>
+        <p><a href="https://www.jma.go.jp/jma/kishou/know/faq/faq1.html" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">気象庁：大雨のしくみと被害</a></p>`,
+        secTitle4: "大雨による被害",
+        secImg4Alt: "浸水被害のイメージ",
+        secText4: `<p>大雨は河川の氾濫や床下・床上浸水を引き起こし、住宅や家財を大きく損なうだけでなく、道路冠水によって車が立ち往生したり、鉄道や道路網が寸断されたりします。</p>
+        <p>山地や斜面では、土壌に雨水がしみ込んで強度が低下し、がけ崩れ、土石流、地滑りといった土砂災害が発生する危険が高まります。土砂災害は雨が降り始めてから数時間後に突然発生することが多く、特に夜間は発見が遅れやすいため注意が必要です。</p>
+        <p>都市部では下水道の処理能力を超えた雨が道路や地下空間に流れ込み、地下街や地下駐車場が浸水するケースもあります。急な増水は逃げ遅れにつながるため、危険を感じたら早めに高い場所へ移動することが重要です。</p>`,
+        secTitle5: "台風・大雨発生時の正しい対処法",
+        secImg5Alt: "避難の様子",
+        secText5: `<p>台風や大雨が予想されるときは、気象情報をこまめに確認し、早めに備えと行動を始めることが何より重要です。段階別に具体的な対応を示します。</p>
+        <p><strong>【事前の備え：警報発表前】</strong></p>
+        <ul class="list-dot">
+          <li>気象庁の予報や自治体の避難情報を随時確認し、台風の進路や雨量のピーク時間を把握する。</li>
+          <li>家の周りの側溝や排水溝を掃除し、落ち葉やゴミを取り除いて雨水がスムーズに流れるようにする。</li>
+          <li>屋外の物干し竿、植木鉢、自転車、ベランダの家具など、風で飛ばされる恐れのあるものは室内に移動する。</li>
+          <li>窓ガラスに養生テープを米字に貼り、飛来物によるガラス割れと破片の飛散を軽減する。雨戸やシャッターがあれば事前に閉める。</li>
+          <li>非常用持ち出し袋の中身を確認し、飲料水、長期保存食、懐中電灯、携帯ラジオ、予備電池、救急セット、常備薬、貴重品、マスク、簡易トイレなどを揃え、玄関付近に置く。</li>
+          <li>ハザードマップで自宅の浸水リスクや土砂災害リスクを再確認し、最寄りの避難所と安全な経路を家族で共有する。</li>
+        </ul>
+        <p><strong>【接近中・降雨中の行動】</strong></p>
+        <ul class="list-dot">
+          <li>不要不急の外出は絶対に控え、安全な室内で過ごす。川辺、崖、橋の下、低い土地には絶対に近づかない。</li>
+          <li>室内では窓際には近づかず、できるだけ建物の中央の部屋で過ごす。停電に備えて懐中電灯をすぐ手の届く場所に用意する。</li>
+          <li>テレビ、ラジオ、スマートフォンの防災アプリなどで最新の気象情報と避難情報を確認し続ける。</li>
+          <li>自治体から「避難準備・高齢者等避難開始」「避難勧告」が発表されたら、ためらわずに安全な場所へ移動する。特に土砂災害警戒区域や浸水想定区域に住んでいる場合は早めの避難が鉄則である。</li>
+          <li>やむを得ず屋外を移動する場合は、冠水した道路には絶対に入らない。深さ30センチ程度でも大人の足をとられ、50センチ程度で車ごと流される危険がある。側溝やマンホールの蓋が外れている場合もあり、非常に危険である。</li>
+          <li>山からの異音、水の濁り、壁のひび割れなど、土砂災害の兆候を感じたら、直ちに高台や丈夫な建物の上階に逃げる。</li>
+        </ul>
+        <p><strong>【避難するときの注意点】</strong></p>
+        <ul class="list-dot">
+          <li>避難所へは徒歩で向かい、車での移動は原則避ける。冠水や土砂崩れで道路が寸断され、立ち往生するリスクが高い。</li>
+          <li>長靴、レインコート、傘、防寒具、マスク、常備薬、携帯充電器、保険証のコピーなどを持参する。</li>
+          <li>高齢者、乳幼児、障がいのある方がいる家庭は、混雑や混乱が始まる前に早めに避難することが望ましい。</li>
+        </ul>
+        <p><strong>【台風通過後の注意】</strong></p>
+        <ul class="list-dot">
+          <li>風が収まっても、周囲の安全が確認できるまでは不用意に外に出ない。倒れた電線には絶対に触れず、電力会社に通報する。</li>
+          <li>浸水した家の中に入るときは、感電やガス漏れに十分注意し、必ずブレーカーを落としてガスの元栓を閉めてから中に入る。</li>
+          <li>飲料水や食料の安全性を確認し、濁った水や傷んだ食べ物は絶対に口にしない。</li>
+        </ul>
+        <p><a href="https://www.bousai.go.jp/oukyu/hinankankoku/h30_hinankankoku_guideline/pdf/campaign.pdf" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">内閣府：台風・豪雨への備え</a></p>`,
+        secTitle6: "雨量の規模と分類",
+        secImg6Alt: "雨量計と雨の強さ",
+        secText6: `<p>雨の強さは一般的に、1時間あたりに降る雨の量（mm/h）で表されます。気象庁は雨の強さを段階的に区分し、それぞれの段階で想定される生活への影響や災害リスクを公表しています。</p>
+        <p>雨量が大きくなるほど、河川の増水、浸水、土砂災害の危険性は指数関数的に高まります。自分がいる場所の雨量とリスクを正しく理解し、早めの避難行動につなげることが大切です。</p>
+        <p><a href="https://www.jma.go.jp/jma/kishou/know/yougo_hp/amehyo.html" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">気象庁：雨の強さとその影響</a></p>`,
+        rainTable: [
+          ["1時間雨量", "呼び方", "人への影響・状況"],
+          ["10mm未満", "弱い雨", "傘をさせば普通に外出できる。地面は濡れるが、水たまりはほとんどできない。"],
+          ["10～20mm", "やや強い雨", "雨音がはっきり聞こえる。視界が悪くなり、車の運転に注意が必要。側溝から水があふれ始めることがある。"],
+          ["20～30mm", "強い雨", "傘をさしても体が濡れる。土砂災害の危険性が高まり始める。河川の水位が上昇し始める。"],
+          ["30～50mm", "激しい雨", "屋外での活動は困難。落雷や突風を伴うことが多い。低い土地では浸水が発生しやすくなる。"],
+          ["50～80mm", "非常に激しい雨", "大雨警報の目安。道路冠水や河川の増水が進み、土砂災害の危険性が非常に高まる。避難準備を始める段階。"],
+          ["80mm以上", "猛烈な雨", "屋内にいても恐怖を感じる強さ。大規模な浸水や土砂災害、河川氾濫の危険が極めて高い。直ちに安全を確保する必要がある。"]
+        ],
+        footer: "© 2026 KCGI group 53 無断複写・転載を禁じます。"
+      },
+      zh: {
+        logo: "京都地域营造",
+        nav: ["首页", "地域防灾信息", "公共设施", "留学生生活指南", "活动·志愿者招募", "支援"],
+        sub: {
+          1: ["地震", "台风·暴雨", "避难所信息"],
+          2: ["公园", "图书馆", "市政厅"],
+          3: ["在留资格", "住房", "医疗保险"],
+          4: ["活动", "志愿者", "祭典·活动"]
+        },
+        tipIndex: "返回首页",
+        tipTop: "回到顶部",
+        heroImgAlt: "台风与暴雨示意图",
+        heroText: `<p>台风和集中暴雨是日本最具代表性的气象灾害。每年夏秋两季频繁登陆或接近日本，强风与暴雨会造成房屋损坏、城市内涝、地质灾害、停电以及交通瘫痪，在广阔范围内带来严重损失。</p>
+        <p>提前收集气象信息、做好日常防灾准备、灾害发生时采取正确行动，是减少损失、保护生命安全的关键。建议平时熟悉灾害地图与避难所位置，常备应急物资。</p>
+        <p><a href="https://www.jma.go.jp/jma/bosaiinfo/rain_portal.html" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">气象厅：台风·暴雨信息</a></p>`,
+        secTitle0: "什么是台风",
+        secImg0Alt: "台风结构示意图",
+        secText0: `<p>台风是指在热带海洋上生成的热带气旋中，中心附近最大风速达到每秒17米以上的天气系统。云层围绕中心旋转发展，中心会出现一片晴朗区域，称为“台风眼”，这是台风最典型的特征。</p>
+        <p>西北太平洋生成的这类强热带气旋称为台风，在其他地区也被称为飓风或气旋。日本平均每年约有25个台风生成，其中约11个会接近日本列岛，约3个会直接登陆。</p>
+        <p><a href="https://www.jma.go.jp/jma/kishou/know/typhoon/1-1.html" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">气象厅：台风基础知识</a></p>`,
+        secTitle1: "台风是如何形成的",
+        secImg1Alt: "台风形成机制",
+        secText1: `<p>台风诞生于海面水温达到26℃以上的温暖热带海域。湿润空气受热剧烈上升，海面蒸发的水蒸气在高空冷却凝结成云，过程中释放大量凝结热，成为低压系统不断发展的能量来源。</p>
+        <p>受地球自转产生的地转偏向力影响，流入的空气开始旋转，从热带低压逐步成长为台风。台风在温暖洋面上移动时会持续增强，一旦登陆或进入冷水海域，失去水汽供应后便会逐渐减弱消散。</p>`,
+        secTitle2: "台风会带来哪些灾害",
+        secImg2Alt: "台风灾害示意图",
+        secText2: `<p>台风最大的特点是会同时引发多种灾害：强风、暴雨、风暴潮与巨浪叠加出现。</p>
+        <p>强风可掀翻屋顶、吹倒电线杆与树木，造成大范围长时间停电，户外广告牌、瓦片等飞散物还会直接威胁人身安全。伴随而来的暴雨会迅速抬升河流水位，引发城市内涝与山区地质灾害。</p>
+        <p>在沿海地区，强风与气压下降会推高海面形成风暴潮，淹没低洼地带与港口设施。巨大的波浪还会侵蚀海岸、冲毁堤防与沿海道路。</p>`,
+        secTitle3: "什么是大雨",
+        secImg3Alt: "集中暴雨示意",
+        secText3: `<p>大雨是短时间内降下大量雨水的气象现象的统称。日本气象厅将降雨强度分为多个等级，达到一定阈值后会依次发布注意报、警报与特别警报，提醒民众防范。</p>
+        <p>大雨不仅伴随台风出现，梅雨锋面、秋雨锋面停滞以及局地发展的积雨云也会引发短时强降雨。近年来受气候变暖影响，每小时降雨量超过100毫米的极端暴雨在日本各地频繁出现。</p>
+        <p><a href="https://www.jma.go.jp/jma/kishou/know/faq/faq1.html" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">气象厅：暴雨原理与灾害</a></p>`,
+        secTitle4: "大雨有什么危害",
+        secImg4Alt: "内涝灾害示意",
+        secText4: `<p>大雨会导致河流泛滥、房屋进水，损毁住宅与家庭财产；路面积水会困住车辆，切断铁路与公路交通网络。</p>
+        <p>在山区与坡地，雨水渗入土壤后会降低山体强度，引发滑坡、泥石流、山体崩塌等地质灾害。这类灾害往往在降雨开始数小时后突然发生，夜间尤其难以及时察觉，危险性极高。</p>
+        <p>在城市地区，降雨超过下水道处理能力时，会涌入道路与地下空间，造成地下街、地下停车场被淹。水位上涨速度极快，容易导致人员逃生不及时，因此察觉危险后应立刻向高处转移。</p>`,
+        secTitle5: "遇到台风和大雨应该怎么办",
+        secImg5Alt: "避难行动示意",
+        secText5: `<p>预报有台风或暴雨时，最重要的原则是密切关注气象信息，提前准备、尽早行动。下面分阶段说明具体应对方法。</p>
+        <p><strong>【事前准备：警报发布前】</strong></p>
+        <ul class="list-dot">
+          <li>随时查看气象厅预报与地方政府发布的避难信息，掌握台风路径与降雨峰值时间。</li>
+          <li>清理房屋周边排水沟与雨水口，清除落叶杂物，保证排水通畅。</li>
+          <li>将晾衣杆、花盆、自行车、阳台家具等易被风吹落的物品移入室内。</li>
+          <li>在窗户玻璃上贴米字形胶带，减轻玻璃破碎后的飞溅伤害；有防雨门窗的提前关好。</li>
+          <li>检查应急包，备足饮用水、长期保存食品、手电筒、便携收音机、备用电池、急救药品、证件、口罩与简易厕所，放在玄关等随手可取的位置。</li>
+          <li>对照灾害风险图确认自家的洪涝与地质灾害风险，和家人统一最近的避难所与安全路线。</li>
+        </ul>
+        <p><strong>【台风接近与降雨中】</strong></p>
+        <ul class="list-dot">
+          <li>非必要坚决不外出，远离河边、山崖、桥下与低洼地带。</li>
+          <li>在室内远离窗边，尽量待在房屋中间的房间；将手电筒放在随手可及的位置，应对突发停电。</li>
+          <li>通过电视、广播、防灾APP持续关注最新天气与避难指示。</li>
+          <li>当地发布“避难准备”“避难劝告”时，不要犹豫，立刻前往安全区域。位于地质灾害警戒区、洪水预想区内的居民应更早撤离。</li>
+          <li>如必须外出，绝对不要踏入积水路段。水深30厘米即可绊倒成年人，50厘米就能冲走汽车；路面下的排水沟、井盖可能已被冲开，极度危险。</li>
+          <li>听到山体异响、发现溪水突然变浑浊、墙面出现裂缝时，立即向高处或坚固建筑的上层转移。</li>
+        </ul>
+        <p><strong>【前往避难时注意事项】</strong></p>
+        <ul class="list-dot">
+          <li>优先步行前往避难所，尽量避免驾车，防止因道路积水或塌方被困。</li>
+          <li>携带雨靴、雨衣、保暖衣物、口罩、常用药、充电宝与证件复印件。</li>
+          <li>家中有老人、婴幼儿、残障人士的，应在人流高峰前尽早出发避难。</li>
+        </ul>
+        <p><strong>【台风过后注意事项】</strong></p>
+        <ul class="list-dot">
+          <li>风停后也不要贸然外出，确认周边安全后再行动；绝对不要触碰倒伏的电线，应通知电力公司处理。</li>
+          <li>进入被水浸泡的房屋前，务必先拉下电闸、关闭燃气总阀，严防触电与燃气泄漏。</li>
+          <li>仔细确认饮用水与食物是否安全，浑浊水与变质食品严禁食用。</li>
+        </ul>
+        <p><a href="https://www.bousai.go.jp/oukyu/hinankankoku/h30_hinankankoku_guideline/pdf/campaign.pdf" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">内阁府：台风暴雨防灾指南</a></p>`,
+        secTitle6: "降雨强度分级",
+        secImg6Alt: "雨量计与降雨等级",
+        secText6: `<p>降雨强度通常以每小时降雨量（毫米/小时）来衡量。日本气象厅将降雨划分为多个等级，并公布了各级别对应的生活影响与灾害风险。</p>
+        <p>雨量越大，河流泛滥、城市内涝、地质灾害的风险会呈指数级上升。正确理解所在地的雨量与对应风险，有助于及时做出避难判断。</p>
+        <p><a href="https://www.jma.go.jp/jma/kishou/know/yougo_hp/amehyo.html" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">气象厅：降雨强度与影响</a></p>`,
+        rainTable: [
+          ["小时雨量", "强度名称", "对人的影响与环境状况"],
+          ["不足10mm", "小雨", "打伞可正常外出，地面湿润但基本无积水。"],
+          ["10～20mm", "中雨", "雨声清晰，视野变差，驾车需谨慎；路边排水沟开始溢水。"],
+          ["20～30mm", "大雨", "打伞也容易淋湿；地质灾害风险开始上升，河流水位上涨。"],
+          ["30～50mm", "暴雨", "户外活动困难，常伴随雷电与阵风；低洼地带易出现积水。"],
+          ["50～80mm", "特大暴雨", "发布大雨警报的标准；道路积水、河水猛涨，地质灾害风险极高，应开始避难准备。"],
+          ["80mm以上", "猛烈暴雨", "即使在室内也会感到恐惧；极易发生大范围内涝、泥石流与河流泛滥，必须立刻确保人身安全。"]
+        ],
+        footer: "© 2026 KCGI group 53 保留所有权利。"
+      },
+      en: {
+        logo: "Kyoto Regional Community Development",
+        nav: ["Home", "Disaster Info", "Public Facilities", "Guide for Int'l Students", "Events & Volunteers", "Support"],
+        sub: {
+          1: ["Earthquake", "Typhoon & Heavy Rain", "Shelters"],
+          2: ["Parks", "Libraries", "City Hall"],
+          3: ["Visa Status", "Housing", "Health Insurance"],
+          4: ["Events", "Volunteers", "Festivals"]
+        },
+        tipIndex: "Go to index",
+        tipTop: "Back to top",
+        heroImgAlt: "Typhoon and heavy rain illustration",
+        heroText: `<p>Typhoons and torrential rain are major weather hazards in Japan. They frequently approach or make landfall from summer to autumn, causing widespread damage including building failure, flooding, landslides, power outages and transport disruption.</p>
+        <p>Early information gathering, advance preparation and correct emergency action are the keys to reducing damage and saving lives. Check hazard maps and shelter locations regularly, and keep emergency supplies ready.</p>
+        <p><a href="https://www.jma.go.jp/jma/bosaiinfo/rain_portal.html" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">JMA: Typhoon & Heavy Rain Information</a></p>`,
+        secTitle0: "What Is a Typhoon",
+        secImg0Alt: "Typhoon structure diagram",
+        secText0: `<p>A typhoon is a mature tropical cyclone that forms over warm tropical oceans, with maximum sustained winds near the center of at least 17 meters per second. Clouds spiral inward around a calm, clear center called the eye, which is the most recognizable feature of a typhoon.</p>
+        <p>The term “typhoon” is used for storms in the northwest Pacific; similar storms are called hurricanes or cyclones in other regions. On average, about 25 typhoons form each year near Japan, around 11 approach the archipelago, and about 3 make landfall.</p>
+        <p><a href="https://www.jma.go.jp/jma/kishou/know/typhoon/1-1.html" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">JMA: Basics of Typhoons</a></p>`,
+        secTitle1: "How Typhoons Form",
+        secImg1Alt: "Typhoon formation mechanism",
+        secText1: `<p>Typhoons form over warm ocean waters with a surface temperature of at least 26°C. Warm, moist air rises rapidly from the sea surface, cools and condenses into clouds, releasing large amounts of latent heat. This heat fuels the low-pressure system and makes it stronger.</p>
+        <p>Under the influence of the Coriolis effect from Earth’s rotation, inflowing air begins to rotate, and the system grows from a tropical depression into a typhoon. It strengthens while over warm water, but weakens once it moves over land or cooler oceans where moisture supply is cut off.</p>`,
+        secTitle2: "Damage Caused by Typhoons",
+        secImg2Alt: "Typhoon damage illustration",
+        secText2: `<p>Typhoons are especially dangerous because they produce multiple hazards at once: strong winds, heavy rain, storm surge and high waves.</p>
+        <p>Strong winds can tear off roofs, knock down power lines and trees, and cause long-lasting blackouts. Flying debris such as roof tiles and signs can injure people. Torrential rain rapidly raises river levels and triggers urban flooding and landslides in mountainous areas.</p>
+        <p>In coastal regions, low air pressure and onshore winds push seawater onto land, causing storm surge that floods low-lying areas and port facilities. Large waves also erode coastlines and damage seawalls and coastal roads.</p>`,
+        secTitle3: "What Is Heavy Rain",
+        secImg3Alt: "Torrential rain illustration",
+        secText3: `<p>Heavy rain describes any rainfall event with extremely high precipitation over a short time. The Japan Meteorological Agency classifies rain intensity into several levels and issues advisories, warnings and emergency warnings accordingly.</p>
+        <p>Heavy rain occurs not only with typhoons but also with stagnant rainy-season fronts, autumn rain fronts and locally developed cumulonimbus clouds. Due to climate change, extreme rainfall exceeding 100 mm per hour has become more frequent across Japan.</p>
+        <p><a href="https://www.jma.go.jp/jma/kishou/know/faq/faq1.html" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">JMA: Heavy Rain Mechanism and Hazards</a></p>`,
+        secTitle4: "Impacts of Heavy Rain",
+        secImg4Alt: "Flood damage illustration",
+        secText4: `<p>Heavy rain causes rivers to overflow and buildings to flood, destroying homes and belongings. Flooded roads trap cars and shut down railway and highway networks.</p>
+        <p>In hilly and mountainous areas, rainwater seeps into the ground and weakens slopes, increasing the risk of slope failures, debris flows and landslides. These events often occur suddenly several hours after rain starts, and are especially dangerous at night when they are hard to detect.</p>
+        <p>In cities, rainfall that exceeds sewer capacity floods streets and underground spaces such as shopping arcades and parking garages. Water levels can rise very quickly, trapping people inside. Anyone who senses danger should immediately move to higher ground.</p>`,
+        secTitle5: "What to Do During Typhoons and Heavy Rain",
+        secImg5Alt: "Evacuation scene illustration",
+        secText5: `<p>When a typhoon or heavy rain is forecast, monitor weather information closely, prepare early, and take action without delay. Below is step-by-step guidance.</p>
+        <p><strong>Before warnings are issued</strong></p>
+        <ul class="list-dot">
+          <li>Check weather forecasts and local evacuation information frequently to know the typhoon track and peak rainfall timing.</li>
+          <li>Clean gutters and storm drains around your home to keep rainwater flowing freely.</li>
+          <li>Bring outdoor items inside, such as laundry poles, flowerpots, bicycles and balcony furniture, to prevent them from being blown away.</li>
+          <li>Apply tape in an X pattern on window glass to reduce shattering and flying shards. Close storm shutters if available.</li>
+          <li>Check your emergency kit and stock drinking water, preserved food, a flashlight, portable radio, spare batteries, first-aid supplies, medicine, important documents, masks and a portable toilet. Keep it near the entrance.</li>
+          <li>Review your local hazard map for flood and landslide risks, and share shelter locations and safe routes with your family.</li>
+        </ul>
+        <p><strong>During the storm and heavy rain</strong></p>
+        <ul class="list-dot">
+          <li>Stay indoors and avoid unnecessary outings. Never go near rivers, cliffs, bridges or low-lying areas.</li>
+          <li>Stay away from windows and stay in inner rooms. Keep a flashlight within easy reach in case of power failure.</li>
+          <li>Follow the latest weather and evacuation updates via TV, radio or disaster apps on your phone.</li>
+          <li>When an evacuation advisory or warning is issued, evacuate immediately without delay. People living in landslide or flood hazard zones should leave especially early.</li>
+          <li>If you must go outside, never walk or drive through flooded roads. Water only 30 cm deep can knock an adult over, and 50 cm can carry away a car. Missing manhole covers also create deadly hazards.</li>
+          <li>If you hear rumbling from the mountain, see muddy stream water, or notice cracks in walls, move immediately to higher ground or an upper floor of a sturdy building.</li>
+        </ul>
+        <p><strong>When evacuating to a shelter</strong></p>
+        <ul class="list-dot">
+          <li>Go on foot if possible. Avoid driving, as flooded roads and landslides can leave you stranded.</li>
+          <li>Bring rain boots, a raincoat, warm clothes, masks, medication, a portable charger and copies of your ID.</li>
+          <li>Households with elderly people, infants or family members with disabilities should evacuate early before crowds form.</li>
+        </ul>
+        <p><strong>After the typhoon passes</strong></p>
+        <ul class="list-dot">
+          <li>Do not go outside carelessly even after the wind dies down. Confirm safety first. Never touch fallen power lines; report them to the power company.</li>
+          <li>Before entering a flooded building, turn off the main breaker and close the gas valve to prevent electric shock and gas leaks.</li>
+          <li>Check drinking water and food safety. Never consume cloudy water or spoiled food.</li>
+        </ul>
+        <p><a href="https://www.bousai.go.jp/oukyu/hinankankoku/h30_hinankankoku_guideline/pdf/campaign.pdf" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Cabinet Office: Typhoon & Heavy Rain Preparedness</a></p>`,
+        secTitle6: "Rainfall Intensity Scale",
+        secImg6Alt: "Rain gauge and intensity levels",
+        secText6: `<p>Rainfall intensity is usually measured in millimeters per hour (mm/h). The Japan Meteorological Agency defines several intensity levels, each with expected impacts on daily life and disaster risk.</p>
+        <p>As rainfall intensity increases, the risk of river flooding, urban inundation and landslides rises sharply. Understanding the intensity level and local risks helps you decide when to evacuate.</p>
+        <p><a href="https://www.jma.go.jp/jma/kishou/know/yougo_hp/amehyo.html" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">JMA: Rainfall Intensity and Impacts</a></p>`,
+        rainTable: [
+          ["Rainfall per hour", "Intensity level", "Effects and conditions"],
+          ["Less than 10 mm", "Light rain", "Walking with an umbrella is fine. Ground gets wet but almost no puddles."],
+          ["10–20 mm", "Moderate rain", "Rain is clearly audible. Visibility decreases; drivers should use caution. Gutters may begin to overflow."],
+          ["20–30 mm", "Heavy rain", "You still get wet under an umbrella. Landslide risk begins to rise; river levels start increasing."],
+          ["30–50 mm", "Very heavy rain", "Outdoor activities become difficult. Often accompanied by lightning and gusts. Low-lying areas prone to flooding."],
+          ["50–80 mm", "Extremely heavy rain", "Typical threshold for heavy rain warnings. Widespread road flooding and rising rivers; very high landslide risk. Start evacuation preparations."],
+          ["80 mm and above", "Violent rain", "Feels frightening even indoors. Extremely high risk of major flooding, landslides and river overflow. Ensure safety immediately."]
+        ],
+        footer: "© 2026 KCGI group 53 All rights reserved."
+      },
+      ko: {
+        logo: "교토 지역 커뮤니티 조성",
+        nav: ["홈", "지역 재해 정보", "공공 시설", "유학생 생활 가이드", "행사·자원봉사 모집", "지원"],
+        sub: {
+          1: ["지진", "태풍·폭우", "대피소 정보"],
+          2: ["공원", "도서관", "시청"],
+          3: ["체류 자격", "주거", "의료 보험"],
+          4: ["행사", "자원봉사", "축제·행사"]
+        },
+        tipIndex: "인덱스로 가기",
+        tipTop: "상단으로 가기",
+        heroImgAlt: "태풍과 폭우 이미지",
+        heroText: `<p>태풍과 집중호우는 일본에서 가장 대표적인 기상 재해입니다. 매년 여름부터 가을에 걸쳐 상륙과 접근을 반복하며 강풍과 폭우로 주택 피해, 침수, 토사 재해, 정전, 교통 마비 등 광범위한 피해를 일으킵니다.</p>
+        <p>미리 정보를 수집하고 사전에 준비하며 발생 시 올바르게 행동하는 것이 피해를 최소화하고 생명을 지키는 가장 중요한 방법입니다. 평소에 재해 지도와 대피소를 확인하고 비상 용품을 갖춰 두세요.</p>
+        <p><a href="https://www.jma.go.jp/jma/bosaiinfo/rain_portal.html" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">기상청 태풍·폭우 정보</a></p>`,
+        secTitle0: "태풍이란 무엇인가",
+        secImg0Alt: "태풍 구조 모식도",
+        secText0: `<p>태풍은 열대 해상에서 발생하는 열대 저기압 중 중심 부근 최대 풍속이 초속 17미터 이상인 것을 말합니다. 구름이 소용돌이치며 발달하고 중심에는 '태풍의 눈'이라고 불리는 맑은 영역이 나타나는 것이 특징입니다.</p>
+        <p>북서태평양에서 발생한 것을 태풍이라고 부르며 지역에 따라 허리케인, 사이클론이라고도 합니다. 일본에는 매년 평균 약 25개의 태풍이 발생하고 그중 약 11개가 일본 부근에 접근하며 약 3개가 상륙합니다.</p>
+        <p><a href="https://www.jma.go.jp/jma/kishou/know/typhoon/1-1.html" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">기상청 태풍 기초 지식</a></p>`,
+        secTitle1: "태풍은 어떻게 발생하는가",
+        secImg1Alt: "태풍 발생 메커니즘",
+        secText1: `<p>태풍은 해수면 온도가 26도 이상인 따뜻한 열대 해상에서 습한 공기가 격렬하게 상승하면서 생겨납니다. 해면에서 증발한 수증기가 상공에서 식어 구름이 될 때 응결열이라는 에너지가 대량으로 방출되며 저기압을 급속도로 발달시킵니다.</p>
+        <p>지구 자전에 따른 코리올리 힘을 받아 공기가 회전하기 시작하면 열대 저기압에서 태풍으로 성장합니다. 따뜻한 바다 위를 지나는 동안 세력을 계속 키우지만 육지에 상륙하거나 차가운 바다로 나가면 수증기 공급이 끊겨 점차 약해집니다.</p>`,
+        secTitle2: "태풍이 가져오는 재해",
+        secImg2Alt: "태풍 피해 이미지",
+        secText2: `<p>태풍은 강풍뿐 아니라 폭우, 해일, 높은 파도 등 여러 재해를 동시에 일으키는 것이 가장 큰 특징입니다.</p>
+        <p>강풍으로 지붕이 날아가거나 전주와 나무가 쓰러져 장시간 정전이 이어지고 간판과 기와 등 날아온 물건으로 인명 피해가 발생하기도 합니다. 동시에 쏟아지는 비는 하천 범람, 도시 침수, 산지 토사 재해 위험을 급격히 높입니다.</p>
+        <p>해안가에서는 바람과 기압 저하로 해수면이 비정상적으로 높아지는 해일이 발생해 저지대 주택과 항만 시설이 침수될 수 있습니다. 큰 파도가 해안을 침식하며 제방과 도로를 파손하는 피해도 생깁니다.</p>`,
+        secTitle3: "폭우란 무엇인가",
+        secImg3Alt: "집중호우 이미지",
+        secText3: `<p>폭우는 짧은 시간에 아주 많은 비가 내리는 현상을 통틀어 말합니다. 일본 기상청은 비의 강도를 단계별로 나누어 일정 수준을 넘으면 주의보, 경보, 특별 경보를 발표해 주의를 환기합니다.</p>
+        <p>폭우는 태풍과 함께 오는 것 외에도 장마 전선, 가을비 전선의 정체, 적란운의 국지적 발달 등으로도 발생합니다. 최근 기후 변화 영향으로 시간당 100밀리미터를 넘는 극단적인 집중호우가 전국 각지에서 늘고 있습니다.</p>
+        <p><a href="https://www.jma.go.jp/jma/kishou/know/faq/faq1.html" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">기상청 폭우의 구조와 피해</a></p>`,
+        secTitle4: "폭우로 인한 피해",
+        secImg4Alt: "침수 피해 이미지",
+        secText4: `<p>폭우는 하천 범람과 주택 침수를 일으켜 집과 가재를 크게 훼손할 뿐 아니라 도로 침수로 차가 고립되거나 철도와 도로망이 끊기기도 합니다.</p>
+        <p>산지와 비탈면에서는 빗물이 흙속으로 스며들어 강도가 약해지면서 산사태, 토석류, 지반 붕괴 등 토사 재해 위험이 높아집니다. 토사 재해는 비가 내리기 시작한 뒤 몇 시간 후 갑자기 발생하는 경우가 많고 밤에는 발견이 늦어지기 때문에 특히 위험합니다.</p>
+        <p>도시에서는 하수도 처리 능력을 넘은 비가 도로와 지하 공간으로 흘러들어 지하상가와 지하주차장이 침수되기도 합니다. 수위가 빠르게 상승하면 대피가 늦어질 수 있으므로 위험을 느끼면 즉시 높은 곳으로 이동해야 합니다.</p>`,
+        secTitle5: "태풍·폭우 발생 시 올바른 대처법",
+        secImg5Alt: "대피 모습",
+        secText5: `<p>태풍이나 폭우가 예보될 때는 기상 정보를 수시로 확인하고 일찍 준비하고 행동을 시작하는 것이 무엇보다 중요합니다. 단계별 구체적인 대응 방법을 설명합니다.</p>
+        <p><strong>【사전 준비：경보 발표 전】</strong></p>
+        <ul class="list-dot">
+          <li>기상청 예보와 지자체 대피 정보를 수시로 확인하고 태풍 진로와 강우 정점 시간을 파악한다.</li>
+          <li>집 주변 배수구와 홈통을 청소해 낙엽과 쓰레기를 치우고 빗물이 잘 흐르도록 한다.</li>
+          <li>빨래대, 화분, 자전거, 베란다 가구 등 바람에 날아갈 만한 물건은 실내로 옮긴다.</li>
+          <li>창문 유리에 테이프를 미(米)자로 붙여 유리 파편 비산을 줄인다. 방풍문이나 셔터가 있으면 미리 닫아둔다.</li>
+          <li>비상 가방 내용물을 확인하고 식수, 장기 보존식, 손전등, 휴대용 라디오, 예비 배터리, 구급 세트, 상비약, 귀중품, 마스크, 간이 화장실 등을 현관 근처에 둔다.</li>
+          <li>재해 지도로 집의 침수 위험과 토사 재해 위험을 다시 확인하고 가장 가까운 대피소와 안전한 경로를 가족끼리 공유한다.</li>
+        </ul>
+        <p><strong>【접근 중·강우 중 행동 요령】</strong></p>
+        <ul class="list-dot">
+          <li>불필요한 외출은 절대 삼가고 안전한 실내에 머문다. 강가, 절벽 아래, 다리 밑, 저지대에는 절대 가까이 가지 않는다.</li>
+          <li>실내에서는 창가에서 떨어져 건물 중앙부 방에서 지낸다. 손전등을 바로 꺼낼 수 있는 곳에 둬 정전에 대비한다.</li>
+          <li>TV, 라디오, 스마트폰 재해 앱 등으로 최신 기상 정보와 대피 정보를 계속 확인한다.</li>
+          <li>지자체에서 '대피 준비·고령자 등 대피 개시' '대피 권고'가 발표되면 망설이지 말고 안전한 곳으로 이동한다. 특히 토사 재해 경계 구역이나 침수 예상 구역에 사는 사람은 일찍 대피하는 것이 원칙이다.</li>
+          <li>부득이하게 밖을 이동할 때는 침수된 도로에 절대 들어가지 않는다. 30센티미터 정도만 되어도 성인이 휩쓸릴 수 있고 50센티미터면 자동차까지 떠내려갈 위험이 있다. 맨홀 뚜껑이 빠져 있을 수도 있어 매우 위험하다.</li>
+          <li>산에서 이상한 소리가 나거나 물이 뿌옇게 변하거나 벽에 금이 가는 등 토사 재해 조짐을 느끼면 바로 높은 곳이나 튼튼한 건물 위층으로 피한다.</li>
+        </ul>
+        <p><strong>【대피할 때 주의점】</strong></p>
+        <ul class="list-dot">
+          <li>대피소에는 걸어서 가고 자차 이동은 가급적 피한다. 침수나 산사태로 도로가 끊겨 고립될 위험이 높다.</li>
+          <li>장화, 레인코트, 우산, 방한용품, 마스크, 상비약, 보조 배터리, 신분증 사본 등을 챙긴다.</li>
+          <li>고령자, 영유아, 장애인이 있는 가정은 혼잡이 시작되기 전 일찍 대피하는 것이 좋다.</li>
+        </ul>
+        <p><strong>【태풍 통과 후 유의사항】</strong></p>
+        <ul class="list-dot">
+          <li>바람이 그쳐도 주변 안전이 확인될 때까지 함부로 밖에 나가지 않는다. 쓰러진 전선에는 절대 손대지 말고 전력 회사에 신고한다.</li>
+          <li>침수된 집에 들어갈 때는 감전과 가스 누출에 주의하고 반드시 차단기를 내리고 가스 밸브를 잠근 뒤 들어간다.</li>
+          <li>식수와 음식물 안전을 확인하고 탁한 물이나 상한 음식은 절대 먹지 않는다.</li>
+        </ul>
+        <p><a href="https://www.bousai.go.jp/oukyu/hinankankoku/h30_hinankankoku_guideline/pdf/campaign.pdf" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">내각부 태풍·폭우 대비</a></p>`,
+        secTitle6: "강우량 규모와 분류",
+        secImg6Alt: "우량계와 강우 단계",
+        secText6: `<p>비의 강도는 보통 1시간당 내리는 비의 양(mm/h)으로 나타냅니다. 일본 기상청은 강우 강도를 단계별로 구분하고 각 단계별 생활 영향과 재해 위험을 공개하고 있습니다.</p>
+        <p>강우량이 커질수록 하천 범람, 침수, 토사 재해 위험은 지수 함수적으로 높아집니다. 자신이 있는 장소의 강우량과 위험을 바르게 이해하고 빠른 대피 행동으로 이어가는 것이 중요합니다.</p>
+        <p><a href="https://www.jma.go.jp/jma/kishou/know/yougo_hp/amehyo.html" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">기상청 비의 강도와 영향</a></p>`,
+        rainTable: [
+          ["시간당 강우량", "강도 구분", "영향과 상황"],
+          ["10mm 미만", "약한 비", "우산을 쓰면 보통대로 외출 가능. 땅은 젖지만 물웅덩이는 거의 생기지 않음."],
+          ["10～20mm", "다소 강한 비", "빗소리가 뚜렷하게 들림. 시야가 나빠져 운전 주의 필요. 도랑에서 물이 넘치기 시작할 수 있음."],
+          ["20～30mm", "강한 비", "우산을 써도 몸이 젖음. 토사 재해 위험이 높아지기 시작하며 하천 수위가 오름."],
+          ["30～50mm", "심한 비", "야외 활동이 어려움. 낙뢰와 돌풍을 동반하는 경우가 많음. 저지대 침수 발생하기 쉬움."],
+          ["50～80mm", "매우 심한 비", "호우 경보 기준. 도로 침수와 하천 수위 상승이 심해지며 토사 재해 위험이 매우 높아짐. 대피 준비 단계."],
+          ["80mm 이상", "맹렬한 비", "실내에 있어도 공포를 느끼는 강도. 대규모 침수·토사 재해·하천 범람 위험이 극도로 높으며 즉시 안전 확보 필요."]
+        ],
+        footer: "© 2026 KCGI group 53 무단 전재 및 재배포 금지."
+      }
+    };
+    let currentLang = "ja";
+  </script>
+
+  <header class="sticky top-0 z-50 bg-white shadow-sm">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="font-bold text-lg text-warmpink-dark" id="logo-text">京都地域まちづくり</div>
+      <nav class="hidden md:flex items-center gap-6">
+        <div class="nav-item relative py-2">
+          <a href="top.html" class="hover:text-warmpink-dark transition-colors nav0">トップ</a>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav1">地域防災情報<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="jishin.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-0">地震</a>
+            <a href="taifuu.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-1">台風・豪雨</a>
+            <a href="hinanjyo.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-2">避難所情報</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav2">公共施設<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="kouen.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-0">公園</a>
+            <a href="tosyokan.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-1">図書館</a>
+            <a href="shiyakusyo.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-2">市役所</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav3">留学生生活ガイド<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="zairyu.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-0">在留資格</a>
+            <a href="sumai.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-1">住まい</a>
+            <a href="healthy.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-2">医療保険</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav4">イベント・ボランティア募集<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="ibento.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-0">イベント</a>
+            <a href="volunteer.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-1">ボランティア</a>
+            <a href="matsuri.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-2">祭り・行事</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="help.html" class="hover:text-warmpink-dark transition-colors nav5">支援</a>
+        </div>
+      </nav>
+      <div class="relative">
+        <button id="langBtn" class="px-3 py-1 border border-warmpink-base rounded hover:bg-warmpink-light transition-colors">
+          <i class="fa fa-globe mr-1"></i>日本語
+        </button>
+        <div id="langMenu" class="absolute right-0 mt-1 bg-white shadow rounded w-36 hidden">
+          <button onclick="setLang('ja')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">日本語</button>
+          <button onclick="setLang('zh')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">中文</button>
+          <button onclick="setLang('en')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">English</button>
+          <button onclick="setLang('ko')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">한국어</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container mx-auto px-4 pb-24 space-y-20">
+    <!-- Hero -->
+    <section class="pt-16">
+      <div class="w-full img-zoom aspect-[16/6]">
+        <img src="img/taifuu_hero.jpg" class="w-full h-full object-cover" id="heroImg" alt="">
+      </div>
+      <div id="heroText" class="mt-6 text-center text-lg text-gray-600 max-w-3xl mx-auto leading-relaxed para-space"></div>
+    </section>
+
+    <div class="section-wrap space-y-20">
+      <!-- 0 台风是什么 -->
+      <section>
+        <h3 id="secTitle0" class="text-xl font-bold mb-4">台風とは何か</h3>
+        <div class="center-img-box">
+          <img src="img/taifuu0.jpg" class="w-full h-full object-cover" id="secImg0" alt="">
+        </div>
+        <div id="secText0" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 1 台风如何形成 -->
+      <section>
+        <h3 id="secTitle1" class="text-xl font-bold mb-4">台風はどのように発生するか</h3>
+        <div class="center-img-box">
+          <img src="img/taifuu1.jpg" class="w-full h-full object-cover" id="secImg1" alt="">
+        </div>
+        <div id="secText1" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 2 台风带来的灾害 -->
+      <section>
+        <h3 id="secTitle2" class="text-xl font-bold mb-4">台風がもたらす災害</h3>
+        <div class="center-img-box">
+          <img src="img/taifuu2.jpg" class="w-full h-full object-cover" id="secImg2" alt="">
+        </div>
+        <div id="secText2" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 3 大雨是什么 -->
+      <section>
+        <h3 id="secTitle3" class="text-xl font-bold mb-4">大雨とは何か</h3>
+        <div class="center-img-box">
+          <img src="img/taifuu3.jpg" class="w-full h-full object-cover" id="secImg3" alt="">
+        </div>
+        <div id="secText3" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 4 大雨的危害 -->
+      <section>
+        <h3 id="secTitle4" class="text-xl font-bold mb-4">大雨による被害</h3>
+        <div class="center-img-box">
+          <img src="img/taifuu4.jpg" class="w-full h-full object-cover" id="secImg4" alt="">
+        </div>
+        <div id="secText4" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 5 应对方法（详细） -->
+      <section>
+        <h3 id="secTitle5" class="text-xl font-bold mb-4">台風・大雨発生時の正しい対処法</h3>
+        <div class="center-img-box">
+          <img src="img/taifuu5.jpg" class="w-full h-full object-cover" id="secImg5" alt="">
+        </div>
+        <div id="secText5" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 6 雨量分级 + 表格 -->
+      <section>
+        <h3 id="secTitle6" class="text-xl font-bold mb-4">雨量の規模と分類</h3>
+        <div class="center-img-box">
+          <img src="img/taifuu6.jpg" class="w-full h-full object-cover" id="secImg6" alt="">
+        </div>
+        <div id="secText6" class="text-align-bound para-space"></div>
+        <div class="text-align-bound">
+          <table class="rain-scale" id="rainTableWrap"></table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="back-btn btn-index">
+    <i class="fa fa-home"></i>
+    <span class="tooltip -top-8 left-1/2 -translate-x-1/2" id="tipIndex">トップページへ</span>
+    <a href="index.html" class="absolute inset-0"></a>
+  </div>
+  <div class="back-btn btn-top">
+    <i class="fa fa-arrow-up"></i>
+    <span class="tooltip -top-8 left-1/2 -translate-x-1/2" id="tipTop">ページ上部へ</span>
+  </div>
+
+  <footer class="py-6 text-center text-sm bg-white">
+    <p id="footerText">© 2026 KCGI group 53 無断複写・転載を禁じます。</p>
+  </footer>
+
+  <script>
+    function renderTable(tableData) {
+      const wrap = document.getElementById("rainTableWrap");
+      wrap.innerHTML = "";
+      const table = document.createElement("table");
+      table.className = "rain-scale";
+      tableData.forEach((row, ri) => {
+        const tr = document.createElement("tr");
+        row.forEach((cell) => {
+          const td = ri === 0 ? document.createElement("th") : document.createElement("td");
+          td.innerText = cell;
+          tr.appendChild(td);
+        });
+        table.appendChild(tr);
+      });
+      wrap.appendChild(table);
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      const t = langData[lang];
+      document.getElementById("logo-text").innerText = t.logo;
+      document.querySelector(".nav0").innerText = t.nav[0];
+      document.querySelector(".nav1").innerHTML = t.nav[1] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav2").innerHTML = t.nav[2] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav3").innerHTML = t.nav[3] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav4").innerHTML = t.nav[4] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav5").innerText = t.nav[5];
+      document.querySelector(".sub1-0").innerText = t.sub[1][0];
+      document.querySelector(".sub1-1").innerText = t.sub[1][1];
+      document.querySelector(".sub1-2").innerText = t.sub[1][2];
+      document.querySelector(".sub2-0").innerText = t.sub[2][0];
+      document.querySelector(".sub2-1").innerText = t.sub[2][1];
+      document.querySelector(".sub2-2").innerText = t.sub[2][2];
+      document.querySelector(".sub3-0").innerText = t.sub[3][0];
+      document.querySelector(".sub3-1").innerText = t.sub[3][1];
+      document.querySelector(".sub3-2").innerText = t.sub[3][2];
+      document.querySelector(".sub4-0").innerText = t.sub[4][0];
+      document.querySelector(".sub4-1").innerText = t.sub[4][1];
+      document.querySelector(".sub4-2").innerText = t.sub[4][2];
+      document.getElementById("heroImg").alt = t.heroImgAlt;
+      document.getElementById("heroText").innerHTML = t.heroText;
+      document.getElementById("secTitle0").innerText = t.secTitle0;
+      document.getElementById("secImg0").alt = t.secImg0Alt;
+      document.getElementById("secText0").innerHTML = t.secText0;
+      document.getElementById("secTitle1").innerText = t.secTitle1;
+      document.getElementById("secImg1").alt = t.secImg1Alt;
+      document.getElementById("secText1").innerHTML = t.secText1;
+      document.getElementById("secTitle2").innerText = t.secTitle2;
+      document.getElementById("secImg2").alt = t.secImg2Alt;
+      document.getElementById("secText2").innerHTML = t.secText2;
+      document.getElementById("secTitle3").innerText = t.secTitle3;
+      document.getElementById("secImg3").alt = t.secImg3Alt;
+      document.getElementById("secText3").innerHTML = t.secText3;
+      document.getElementById("secTitle4").innerText = t.secTitle4;
+      document.getElementById("secImg4").alt = t.secImg4Alt;
+      document.getElementById("secText4").innerHTML = t.secText4;
+      document.getElementById("secTitle5").innerText = t.secTitle5;
+      document.getElementById("secImg5").alt = t.secImg5Alt;
+      document.getElementById("secText5").innerHTML = t.secText5;
+      document.getElementById("secTitle6").innerText = t.secTitle6;
+      document.getElementById("secImg6").alt = t.secImg6Alt;
+      document.getElementById("secText6").innerHTML = t.secText6;
+      renderTable(t.rainTable);
+      document.getElementById("footerText").innerText = t.footer;
+      const langName = { ja: "日本語", zh: "中文", en: "English", ko: "한국어" };
+      document.getElementById("langBtn").innerHTML = `<i class="fa fa-globe mr-1"></i>${langName[lang]}`;
+      document.getElementById("langMenu").classList.add("hidden");
+      document.getElementById("tipIndex").innerText = t.tipIndex;
+      document.getElementById("tipTop").innerText = t.tipTop;
+    }
+
+    const langBtn = document.getElementById("langBtn");
+    const langMenu = document.getElementById("langMenu");
+    langBtn.onclick = () => langMenu.classList.toggle("hidden");
+    document.addEventListener("click", (e) => {
+      if (!langBtn.contains(e.target) && !langMenu.contains(e.target)) {
+        langMenu.classList.add("hidden");
+      }
+    });
+
+    setLang("ja");
+
+    const btnTop = document.querySelector(".btn-top");
+    const btnIndex = document.querySelector(".btn-index");
+    function toggleBackButtons() {
+      if (window.scrollY > 120) {
+        btnTop.classList.remove("opacity-0", "invisible");
+        btnIndex.classList.remove("opacity-0", "invisible");
+      } else {
+        btnTop.classList.add("opacity-0", "invisible");
+        btnIndex.classList.add("opacity-0", "invisible");
+      }
+    }
+    window.addEventListener("scroll", toggleBackButtons);
+    toggleBackButtons();
+    btnTop.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  </script>
+  
+</body>
+</html>

@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>図書館</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            warmpink: {
+              light: '#fff3f6',
+              base: '#f8c8d2',
+              dark: '#ec9fb4'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .nav-dropdown {
+        @apply absolute top-full left-0 bg-white shadow-lg rounded-md w-44 invisible opacity-0 transition-all duration-200 z-50;
+      }
+      .nav-item:hover > .nav-dropdown {
+        @apply visible opacity-100;
+      }
+      .carousel-item {
+        @apply absolute inset-0 w-full h-full object-cover transition-opacity duration-700;
+      }
+      .img-zoom {
+        @apply overflow-hidden rounded-xl;
+      }
+      .img-zoom img {
+        @apply transition-transform duration-500 ease-in-out;
+      }
+      .img-zoom:hover img {
+        @apply scale-110;
+      }
+      .back-btn {
+        @apply fixed z-40 w-11 h-11 rounded-full bg-white shadow-lg flex items-center justify-center text-warmpink-dark hover:bg-warmpink-light transition-all border border-warmpink-base;
+      }
+      .tooltip {
+        @apply absolute whitespace-nowrap bg-gray-700 text-white text-xs px-2 py-1 rounded opacity-0 pointer-events-none transition-opacity;
+      }
+      .back-btn:hover .tooltip {
+        @apply opacity-100;
+      }
+      .btn-index {
+        @apply left-4 bottom-4;
+      }
+      .btn-top {
+        @apply right-4 bottom-4;
+      }
+      .section-wrap {
+        @apply max-w-3xl mx-auto;
+      }
+      .center-img-box {
+        @apply mx-auto img-zoom w-full max-w-xl aspect-[4/3];
+      }
+      .text-align-bound {
+        @apply max-w-xl mx-auto mt-4 text-left text-gray-600 leading-relaxed;
+      }
+    }
+    body {
+      background-color: #fff3f6;
+    }
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+    .timeline-year {
+      font-weight: 700;
+      color: #ec9fb4;
+      grid-column: 2;
+      text-align: left;
+      white-space: nowrap;
+      margin-bottom: 4px;
+    }
+    .timeline-text {
+      background-color: #fff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 14px rgba(236, 159, 180, 0.12);
+      line-height: 1.7;
+      grid-column: 2;
+    }
+    .timeline-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background-color: #ec9fb4;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 2px #ec9fb4;
+      margin: 8px 0 0;
+      grid-column: 1;
+    }
+    .timeline-left .timeline-year,
+    .timeline-left .timeline-text,
+    .timeline-right .timeline-year,
+    .timeline-right .timeline-text {
+      grid-column: unset;
+      text-align: left;
+    }
+    @media (max-width: 768px) {
+      .timeline-row {
+        grid-template-columns: 32px 1fr;
+      }
+      .timeline-dot {
+        display: block;
+      }
+    }
+    table.rain-scale {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    table.rain-scale th,
+    table.rain-scale td {
+      border: 1px solid #f8c8d2;
+      padding: 0.6rem 0.8rem;
+    }
+    table.rain-scale th {
+      background-color: #fff3f6;
+    }
+    .para-space p {
+      margin-bottom: 1rem;
+    }
+    /* 粉圈列表样式 */
+    .list-dot {
+      list-style: none;
+      padding-left: 0;
+      margin-bottom: 1rem;
+    }
+    .list-dot li {
+      position: relative;
+      padding-left: 22px;
+      margin-bottom: 0.5rem;
+      line-height: 1.7;
+    }
+    .list-dot li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.55em;
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: #ec9fb4;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 2px #ec9fb4;
+    }
+  </style>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+  </style>
+</head>
+<body class="font-sans text-gray-700">
+  <script>
+    const langData = {
+      ja: {
+        logo: "京都地域まちづくり",
+        nav: ["トップ", "地域防災情報", "公共施設", "留学生生活ガイド", "イベント・ボランティア募集", "支援"],
+        sub: {
+          1: ["地震", "台風・豪雨", "避難所情報"],
+          2: ["公園", "図書館", "市役所"],
+          3: ["在留資格", "住まい", "医療保険"],
+          4: ["イベント", "ボランティア", "祭り・行事"]
+        },
+        tipIndex: "トップページへ",
+        tipTop: "ページ上部へ",
+        heroImgAlt: "京都の図書館イメージ",
+        heroText: `<p>京都市には多くの公立図書館があり、読書や学習の場として親しまれているだけでなく、災害時には避難所として活用される施設もあります。本の貸出、閲覧、自習スペース、インターネット利用、子ども向け読み聞かせなど、多様なサービスを提供しています。</p>
+        <p>普段から最寄りの図書館の開館時間や場所を把握しておくと、学習だけでなく緊急時にも役立ちます。</p>
+        <p><a href="https://www2.kyotocitylib.jp/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市図書館 公式サイト</a></p>`,
+        secTitle0: "図書館の役割",
+        secImg0Alt: "日常の図書館",
+        secText0: `<p>図書館は、本や雑誌、新聞、電子書籍などを無料で利用できる公共施設です。学生や社会人の自習、子どもの読書活動、高齢者の交流の場として機能し、誰もが平等に情報にアクセスできる拠点です。</p>
+        <p>展示会、講演会、読み聞かせ、ワークショップなどの地域イベントも開催され、地域文化を支える大切な役割を果たしています。インターネット端末やコピー機、オンラインデータベースも利用可能です。</p>`,
+        secTitle1: "災害発生時に図書館が果たす役割",
+        secImg1Alt: "災害時の図書館",
+        secText1: `<p>京都市内の一部図書館は指定避難所または一次避難場所に定められています。建物が比較的堅牢で、トイレ、水道、電源、広い室内空間が確保されているため、災害発生後に避難者の受け入れ先となります。</p>
+        <p>救援物資の一時保管、安否確認の情報拠点、けが人の応急手当スペースとして利用されるほか、避難生活中に情報を調べたり、子どもたちの安心できる居場所にもなります。ただし、すべての図書館が避難所ではないため、事前に確認が必要です。</p>
+        <p><a href="https://www2.kyotocitylib.jp/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市図書館 公式サイト</a></p>`,
+        secTitle2: "図書館に避難する際の注意点",
+        secImg2Alt: "図書館避難イメージ",
+        secText2: `<p>図書館は室内で比較的安全に見えますが、災害時には独自のルールと危険があります。静かに秩序を保ち、職員や自治会の指示に従って行動してください。</p>
+        <ul class="list-dot">
+          <li>書架は地震で倒れたり、本が落下したりする危険があります。揺れを感じたら、すぐに書架から離れ、机の下などに身を隠してください。</li>
+          <li>避難所として開設されていない図書館には、勝手に立ち入らないでください。開館・避難所開設の情報は市の防災サイトや広報で確認しましょう。</li>
+          <li>館内の本や資料、備品は大切な公共財です。避難中であっても、本を乱暴に扱ったり、持ち出したりしないようにしてください。</li>
+          <li>避難スペースでは騒音を抑え、他の避難者が休んだり情報を確認したりできる環境を守ります。携帯電話はマナーモードにし、通話は館外で行ってください。</li>
+          <li>トイレや水場、休憩スペースは多くの人が共有します。ゴミは分別し、清潔に使用し、混雑時には譲り合いを心がけてください。</li>
+          <li>火気の使用は原則禁止です。カセットコンロ、ローソク、ライターなどは持ち込まないでください。</li>
+          <li>ペットは基本的に館内への持ち込みが制限されます。補助犬を除き、事前に避難先のルールを確認してください。</li>
+          <li>子どもから絶対に目を離さず、迷子にならないよう名前と緊急連絡先をわかるようにしておきます。子どもが走り回ったり大声を出したりしないよう見守ってください。</li>
+          <li>体調が悪くなった、けがをした、持病の薬が必要になった場合は、すぐにスタッフに申し出てください。</li>
+          <li>豪雨や浸水のおそれがある場合は、たとえ図書館にいても、さらに高い場所への二次避難指示に従って移動してください。</li>
+        </ul>`,
+        secTitle3: "近くの図書館を探す方法",
+        secImg3Alt: "図書館検索イメージ",
+        secText3: `<p>住所を入力し、周辺の京都市立図書館や地域図書館を検索できます。下の欄に京都の住所を入力して検索してください。</p>
+        <div class="flex gap-2 mt-3 flex-wrap">
+          <input id="addrInput" type="text" placeholder="例：京都市左京区..." class="border border-warmpink-base rounded px-3 py-2 flex-1 min-w-[180px]">
+          <button onclick="searchLibJa()" class="bg-warmpink-dark hover:bg-warmpink-base text-white px-4 py-2 rounded transition-colors">検索</button>
+        </div>
+        <p id="searchMsgJa" class="mt-2 text-sm"></p>`,
+        footer: "© 2026 KCGI group 53 無断複写・転載を禁じます。"
+      },
+      zh: {
+        logo: "京都地域营造",
+        nav: ["首页", "地域防灾信息", "公共设施", "留学生生活指南", "活动·志愿者招募", "支援"],
+        sub: {
+          1: ["地震", "台风·暴雨", "避难所信息"],
+          2: ["公园", "图书馆", "市政厅"],
+          3: ["在留资格", "住房", "医疗保险"],
+          4: ["活动", "志愿者", "祭典·活动"]
+        },
+        tipIndex: "返回首页",
+        tipTop: "回到顶部",
+        heroImgAlt: "京都图书馆示意图",
+        heroText: `<p>京都市拥有众多公立图书馆，既是读书自习的场所，部分馆所也会在灾害期间作为避难所开放。图书馆提供图书借阅、阅览、自习、网络、儿童故事会等丰富公共服务。</p>
+        <p>平时记住家附近图书馆的位置与开馆时间，既能用于学习，紧急时刻也可以派上用场。</p>
+        <p><a href="https://www2.kyotocitylib.jp/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市图书馆 官网</a></p>`,
+        secTitle0: "图书馆的作用",
+        secImg0Alt: "日常图书馆",
+        secText0: `<p>图书馆是免费向市民开放的公共空间，可以借阅图书、杂志、报纸与电子书，也可以自习、查阅资料，保障所有人平等获取信息。</p>
+        <p>图书馆还经常举办展览、讲座、绘本朗读、手工工坊等社区活动，维系地方文化；馆内配有公用电脑、复印机与在线数据库，是非常适合留学生与居民使用的学习据点。</p>`,
+        secTitle1: "灾害发生时图书馆的作用",
+        secImg1Alt: "作为避难所的图书馆",
+        secText1: `<p>京都部分市立图书馆被指定为避难场所。建筑结构稳固，配有供水、电源、厕所与宽敞室内空间，灾害时用来接纳避难民众。</p>
+        <p>它可以临时存放救援物资、作为安否信息收集点、提供简易急救空间，也能为避难中的人们提供查阅信息、安抚儿童的安静场所。请注意，并非所有图书馆都是避难所，需要提前确认。</p>
+        <p><a href="https://www2.kyotocitylib.jp/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市图书馆 官网</a></p>`,
+        secTitle2: "在图书馆避难时需要注意什么",
+        secImg2Alt: "图书馆避难示意",
+        secText2: `<p>图书馆室内看起来安全安静，但灾害环境下存在特有风险，请遵守秩序，听从馆员与自治会人员指挥。</p>
+        <ul class="list-dot">
+          <li>地震时书架有倾倒、书本坠落风险，立刻远离书架，躲到坚固桌子下方保护头部。</li>
+          <li>没有被官方指定开放为避难所的图书馆不要擅自进入；是否开放以京都防灾官网、官方通知为准。</li>
+          <li>图书、资料、设备属于公共财物，即使处于避难状态，也不要损坏或者私自带走馆内藏书。</li>
+          <li>保持安静，手机调至静音，通话请到馆外，为其他避难者保留休息、查询信息的环境。</li>
+          <li>卫生间、饮水区为共用区域，请自觉维护清洁，垃圾分类收纳，拥挤时互相礼让。</li>
+          <li>馆内原则严禁明火，不要携带卡式炉、蜡烛、打火机等火种入内。</li>
+          <li>除导盲犬以外，宠物一般不能带入馆内，前往避难前务必确认该避难所宠物相关规定。</li>
+          <li>看管好儿童，准备好姓名与紧急联系方式，防止走失；制止孩童奔跑喧哗，避免碰撞书架受伤。</li>
+          <li>一旦感到身体不适、受伤或者急需常备药品，请马上告知现场工作人员。</li>
+          <li>如果收到二次避难指示，即便已经在图书馆内，也要按照指引转移到地势更高、更安全的地点。</li>
+        </ul>`,
+        secTitle3: "查询附近的图书馆",
+        secImg3Alt: "图书馆搜索示意",
+        secText3: `<p>输入地址，查找京都周边的市立图书馆与地区图书馆。</p>
+        <div class="flex gap-2 mt-3 flex-wrap">
+          <input id="addrInput" type="text" placeholder="例如：京都市左京区..." class="border border-warmpink-base rounded px-3 py-2 flex-1 min-w-[180px]">
+          <button onclick="searchLibZh()" class="bg-warmpink-dark hover:bg-warmpink-base text-white px-4 py-2 rounded transition-colors">搜索</button>
+        </div>
+        <p id="searchMsgZh" class="mt-2 text-sm"></p>`,
+        footer: "© 2026 KCGI group 53 保留所有权利。"
+      },
+      en: {
+        logo: "Kyoto Regional Community Development",
+        nav: ["Home", "Disaster Info", "Public Facilities", "Guide for Int'l Students", "Events & Volunteers", "Support"],
+        sub: {
+          1: ["Earthquake", "Typhoon & Heavy Rain", "Shelters"],
+          2: ["Parks", "Libraries", "City Hall"],
+          3: ["Visa Status", "Housing", "Health Insurance"],
+          4: ["Events", "Volunteers", "Festivals"]
+        },
+        tipIndex: "Go to index",
+        tipTop: "Back to top",
+        heroImgAlt: "Library in Kyoto",
+        heroText: `<p>Kyoto runs many public libraries. They offer books, study spaces and internet access. Some libraries are designated evacuation shelters that open during disasters.</p>
+        <p>Keep in mind the location and opening hours of your local library; it serves both daily study and emergency needs.</p>
+        <p><a href="https://www2.kyotocitylib.jp/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Kyoto City Library Official Site</a></p>`,
+        secTitle0: "Functions of Public Libraries",
+        secImg0Alt: "Ordinary library",
+        secText0: `<p>Public libraries provide free access to books, magazines, newspapers, e-books and study seats for all residents. They guarantee equal access to information.</p>
+        <p>Libraries also host exhibitions, lectures, storytime and workshops. Public PCs, printers and online databases are available, making them ideal study spots for international students and local residents.</p>`,
+        secTitle1: "Libraries During Disasters",
+        secImg1Alt: "Library as an evacuation shelter",
+        secText1: `<p>Certain Kyoto city libraries are designated evacuation sites. Their sturdy buildings, water supply, power and restrooms make them suitable for evacuees.</p>
+        <p>They may store relief supplies, collect safety information, provide first-aid space and offer a quiet place for people to recover. Not every library opens as a shelter, so check official information in advance.</p>
+        <p><a href="https://www2.kyotocitylib.jp/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Kyoto City Library Official Site</a></p>`,
+        secTitle2: "Notes When Evacuating in a Library",
+        secImg2Alt: "Evacuation inside library",
+        secText2: `<p>Libraries look calm and safe, yet special hazards and rules apply during emergencies. Follow staff and community leaders.</p>
+        <ul class="list-dot">
+          <li>Bookcases may collapse and books may fall in earthquakes. Move away immediately and take cover under sturdy furniture.</li>
+          <li>Do not enter libraries unless officially opened as shelters. Confirm shelter status through Kyoto’s disaster information channels.</li>
+          <li>Books and equipment are public property. Do not damage or remove library materials without permission even during evacuation.</li>
+          <li>Keep noise low. Set phones to silent and take calls outside so others can rest or gather information.</li>
+          <li>Shared restrooms and water stations must be kept clean. Sort waste properly and be considerate when facilities are crowded.</li>
+          <li>Open flame is forbidden inside. Do not bring portable stoves, candles or lighters.</li>
+          <li>Pets are generally not allowed except service animals. Check shelter rules before bringing pets.</li>
+          <li>Supervise children closely and prepare emergency contact information. Prevent running near shelves.</li>
+          <li>Tell staff right away if you feel sick, get injured or need regular medication.</li>
+          <li>If a secondary evacuation order is issued, move to higher ground even if you are already inside the library.</li>
+        </ul>`,
+        secTitle3: "Find Libraries Near You",
+        secImg3Alt: "Library search illustration",
+        secText3: `<p>Enter an address to search public libraries in Kyoto.</p>
+        <div class="flex gap-2 mt-3 flex-wrap">
+          <input id="addrInput" type="text" placeholder="e.g. Sakyo Ward, Kyoto..." class="border border-warmpink-base rounded px-3 py-2 flex-1 min-w-[180px]">
+          <button onclick="searchLibEn()" class="bg-warmpink-dark hover:bg-warmpink-base text-white px-4 py-2 rounded transition-colors">Search</button>
+        </div>
+        <p id="searchMsgEn" class="mt-2 text-sm"></p>`,
+        footer: "© 2026 KCGI group 53 All rights reserved."
+      },
+      ko: {
+        logo: "교토 지역 커뮤니티 조성",
+        nav: ["홈", "지역 재해 정보", "공공 시설", "유학생 생활 가이드", "행사·자원봉사 모집", "지원"],
+        sub: {
+          1: ["지진", "태풍·폭우", "대피소 정보"],
+          2: ["공원", "도서관", "시청"],
+          3: ["체류 자격", "주거", "의료 보험"],
+          4: ["행사", "자원봉사", "축제·행사"]
+        },
+        tipIndex: "인덱스로 가기",
+        tipTop: "상단으로 가기",
+        heroImgAlt: "교토 도서관 이미지",
+        heroText: `<p>교토에는 많은 공공도서관이 있습니다. 평소에는 독서와 자습 공간으로 이용되며, 일부 도서관은 재해 시 대피소로 지정되어 있습니다.</p>
+        <p>도서 대출, 열람, 인터넷 이용, 어린이 독서 프로그램 등 다양한 서비스를 제공합니다. 가까운 도서관 위치와 운영 시간을 미리 파악해 두면 유용합니다.</p>
+        <p><a href="https://www2.kyotocitylib.jp/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">교토시 도서관 공식 사이트</a></p>`,
+        secTitle0: "도서관의 역할",
+        secImg0Alt: "일상의 도서관",
+        secText0: `<p>도서관은 누구나 무료로 이용할 수 있는 공공 공간으로, 책, 잡지, 신문, 전자책을 열람하고 대출할 수 있으며 자습 장소도 제공합니다.</p>
+        <p>전시, 강연, 동화 읽어주기, 워크숍 등 지역 행사가 열리며 공용 컴퓨터와 데이터베이스도 이용할 수 있어 유학생과 주민의 학습 거점이 됩니다.</p>`,
+        secTitle1: "재해 발생 시 도서관의 역할",
+        secImg1Alt: "대피소로서의 도서관",
+        secText1: `<p>교토 일부 시립도서관은 지정 대피소입니다. 건물이 견고하고 물, 전기, 화장실이 갖춰져 있어 재해 시 대피자를 수용합니다.</p>
+        <p>구호물자 보관, 안부 확인 정보 수집, 간단한 응급처치 공간으로 쓰이며, 대피자에게 조용한 휴식과 정보 검색 환경을 제공합니다. 모든 도서관이 대피소는 아니므로 사전 확인이 필요합니다.</p>
+        <p><a href="https://www2.kyotocitylib.jp/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">교토시 도서관 공식 사이트</a></p>`,
+        secTitle2: "도서관에서 대피할 때 주의점",
+        secImg2Alt: "도서관 대피 이미지",
+        secText2: `<p>도서관은 조용하고 안전해 보이지만 재해 시 특별한 위험과 규칙이 있으므로 직원과 자치회의 지시를 따르세요.</p>
+        <ul class="list-dot">
+          <li>지진 시 서가가 넘어지거나 책이 떨어질 수 있으니 즉시 서가에서 떨어져 튼튼한 탁자 밑으로 몸을 피하세요.</li>
+          <li>공식적으로 대피소로 개방하지 않은 도서관에는 무단으로 들어가지 마세요.</li>
+          <li>책과 시설은 공공 자산이므로 대피 중이라도 훼손하거나 가져가지 마세요.</li>
+          <li>조용히 행동하고 휴대폰은 무음으로 하며 전화는 건물 밖에서 해 주세요.</li>
+          <li>화장실과 식수대는 공동으로 사용하므로 깨끗하게 유지하고 쓰레기를 분리 배출하세요.</li>
+          <li>도서관 내에서는 불 사용이 금지됩니다. 휴대용 난로, 양초, 라이터를 반입하지 마세요.</li>
+          <li>안내견을 제외한 반려동물은 대체로 반입이 제한됩니다.</li>
+          <li>어린이를 잘 보호하고 이름과 비상 연락처를 준비해 길을 잃지 않도록 하세요.</li>
+          <li>몸이 아프거나 다쳤을 때, 혹은 평소 복용하는 약이 필요하면 바로 직원에게 알리세요.</li>
+          <li>2차 대피 안내가 나오면 이미 도서관 안에 있더라도 더 높고 안전한 장소로 이동하세요.</li>
+        </ul>`,
+        secTitle3: "가까운 도서관 찾는 방법",
+        secImg3Alt: "도서관 검색 이미지",
+        secText3: `<p>주소를 입력하면 교토의 공공도서관을 검색할 수 있습니다.</p>
+        <div class="flex gap-2 mt-3 flex-wrap">
+          <input id="addrInput" type="text" placeholder="예：교토시 사쿄구..." class="border border-warmpink-base rounded px-3 py-2 flex-1 min-w-[180px]">
+          <button onclick="searchLibKo()" class="bg-warmpink-dark hover:bg-warmpink-base text-white px-4 py-2 rounded transition-colors">검색</button>
+        </div>
+        <p id="searchMsgKo" class="mt-2 text-sm"></p>`,
+        footer: "© 2026 KCGI group 53 무단 전재 및 재배포 금지."
+      }
+    };
+    let currentLang = "ja";
+  </script>
+
+  <header class="sticky top-0 z-50 bg-white shadow-sm">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="font-bold text-lg text-warmpink-dark" id="logo-text">京都地域まちづくり</div>
+      <nav class="hidden md:flex items-center gap-6">
+        <div class="nav-item relative py-2">
+          <a href="top.html" class="hover:text-warmpink-dark transition-colors nav0">トップ</a>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav1">地域防災情報<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="jishin.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-0">地震</a>
+            <a href="taifuu.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-1">台風・豪雨</a>
+            <a href="hinanjyo.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-2">避難所情報</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav2">公共施設<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="kouen.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-0">公園</a>
+            <a href="tosyokan.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-1">図書館</a>
+            <a href="shiyakusyo.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-2">市役所</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav3">留学生生活ガイド<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="zairyu.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-0">在留資格</a>
+            <a href="sumai.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-1">住まい</a>
+            <a href="healthy.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-2">医療保険</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav4">イベント・ボランティア募集<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="ibento.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-0">イベント</a>
+            <a href="volunteer.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-1">ボランティア</a>
+            <a href="matsuri.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-2">祭り・行事</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="help.html" class="hover:text-warmpink-dark transition-colors nav5">支援</a>
+        </div>
+      </nav>
+      <div class="relative">
+        <button id="langBtn" class="px-3 py-1 border border-warmpink-base rounded hover:bg-warmpink-light transition-colors">
+          <i class="fa fa-globe mr-1"></i>日本語
+        </button>
+        <div id="langMenu" class="absolute right-0 mt-1 bg-white shadow rounded w-36 hidden">
+          <button onclick="setLang('ja')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">日本語</button>
+          <button onclick="setLang('zh')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">中文</button>
+          <button onclick="setLang('en')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">English</button>
+          <button onclick="setLang('ko')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">한국어</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container mx-auto px-4 pb-24 space-y-20">
+    <!-- Hero -->
+    <section class="pt-16">
+      <div class="w-full img-zoom aspect-[16/6]">
+        <img src="img/tosyokan_hero.jpg" class="w-full h-full object-cover" id="heroImg" alt="">
+      </div>
+      <div id="heroText" class="mt-6 text-center text-lg text-gray-600 max-w-3xl mx-auto leading-relaxed para-space"></div>
+    </section>
+
+    <div class="section-wrap space-y-20">
+      <!-- 0 -->
+      <section>
+        <h3 id="secTitle0" class="text-xl font-bold mb-4">図書館の役割</h3>
+        <div class="center-img-box">
+          <img src="img/tosyokan0.jpg" class="w-full h-full object-cover" id="secImg0" alt="">
+        </div>
+        <div id="secText0" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 1 -->
+      <section>
+        <h3 id="secTitle1" class="text-xl font-bold mb-4">災害発生時に図書館が果たす役割</h3>
+        <div class="center-img-box">
+          <img src="img/tosyokan1.jpg" class="w-full h-full object-cover" id="secImg1" alt="">
+        </div>
+        <div id="secText1" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 2 -->
+      <section>
+        <h3 id="secTitle2" class="text-xl font-bold mb-4">図書館に避難する際の注意点</h3>
+        <div class="center-img-box">
+          <img src="img/tosyokan2.jpg" class="w-full h-full object-cover" id="secImg2" alt="">
+        </div>
+        <div id="secText2" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 3 -->
+      <section>
+        <h3 id="secTitle3" class="text-xl font-bold mb-4">近くの図書館を探す方法</h3>
+        <div class="center-img-box">
+          <img src="img/tosyokan3.jpg" class="w-full h-full object-cover" id="secImg3" alt="">
+        </div>
+        <div id="secText3" class="text-align-bound para-space"></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="back-btn btn-index">
+    <i class="fa fa-home"></i>
+    <span class="tooltip -top-8 left-1/2 -translate-x-1/2" id="tipIndex">トップページへ</span>
+    <a href="index.html" class="absolute inset-0"></a>
+  </div>
+  <div class="back-btn btn-top">
+    <i class="fa fa-arrow-up"></i>
+    <span class="tooltip -top-8 left-1/2 -translate-x-1/2" id="tipTop">ページ上部へ</span>
+  </div>
+
+  <footer class="py-6 text-center text-sm bg-white">
+    <p id="footerText">© 2026 KCGI group 53 無断複写・転載を禁じます。</p>
+  </footer>
+
+  <script>
+    function renderTable(tableData) {
+      // 不再渲染雨量表格，保留函数防止报错
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      const t = langData[lang];
+      document.getElementById("logo-text").innerText = t.logo;
+      document.querySelector(".nav0").innerText = t.nav[0];
+      document.querySelector(".nav1").innerHTML = t.nav[1] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav2").innerHTML = t.nav[2] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav3").innerHTML = t.nav[3] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav4").innerHTML = t.nav[4] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav5").innerText = t.nav[5];
+      document.querySelector(".sub1-0").innerText = t.sub[1][0];
+      document.querySelector(".sub1-1").innerText = t.sub[1][1];
+      document.querySelector(".sub1-2").innerText = t.sub[1][2];
+      document.querySelector(".sub2-0").innerText = t.sub[2][0];
+      document.querySelector(".sub2-1").innerText = t.sub[2][1];
+      document.querySelector(".sub2-2").innerText = t.sub[2][2];
+      document.querySelector(".sub3-0").innerText = t.sub[3][0];
+      document.querySelector(".sub3-1").innerText = t.sub[3][1];
+      document.querySelector(".sub3-2").innerText = t.sub[3][2];
+      document.querySelector(".sub4-0").innerText = t.sub[4][0];
+      document.querySelector(".sub4-1").innerText = t.sub[4][1];
+      document.querySelector(".sub4-2").innerText = t.sub[4][2];
+      document.getElementById("heroImg").alt = t.heroImgAlt;
+      document.getElementById("heroText").innerHTML = t.heroText;
+      document.getElementById("secTitle0").innerText = t.secTitle0;
+      document.getElementById("secImg0").alt = t.secImg0Alt;
+      document.getElementById("secText0").innerHTML = t.secText0;
+      document.getElementById("secTitle1").innerText = t.secTitle1;
+      document.getElementById("secImg1").alt = t.secImg1Alt;
+      document.getElementById("secText1").innerHTML = t.secText1;
+      document.getElementById("secTitle2").innerText = t.secTitle2;
+      document.getElementById("secImg2").alt = t.secImg2Alt;
+      document.getElementById("secText2").innerHTML = t.secText2;
+      document.getElementById("secTitle3").innerText = t.secTitle3;
+      document.getElementById("secImg3").alt = t.secImg3Alt;
+      document.getElementById("secText3").innerHTML = t.secText3;
+      document.getElementById("footerText").innerText = t.footer;
+      const langName = { ja: "日本語", zh: "中文", en: "English", ko: "한국어" };
+      document.getElementById("langBtn").innerHTML = `<i class="fa fa-globe mr-1"></i>${langName[lang]}`;
+      document.getElementById("langMenu").classList.add("hidden");
+      document.getElementById("tipIndex").innerText = t.tipIndex;
+      document.getElementById("tipTop").innerText = t.tipTop;
+    }
+
+    function searchLibJa(){
+      const addr = document.getElementById("addrInput").value.trim();
+      if(!addr){
+          document.getElementById("searchMsgJa").innerText = "住所を入力してください。";
+          return;
+      }
+      window.open("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(addr + " 図書館"), "_blank");
+    }
+
+    function searchLibZh(){
+      const addr = document.getElementById("addrInput").value.trim();
+      if(!addr){
+          document.getElementById("searchMsgZh").innerText = "请输入地址。";
+          return;
+      }
+      window.open("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(addr + " 图书馆"), "_blank");
+    }
+
+    function searchLibEn(){
+      const addr = document.getElementById("addrInput").value.trim();
+      if(!addr){
+          document.getElementById("searchMsgEn").innerText = "Please enter an address.";
+          return;
+      }
+      window.open("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(addr + " library"), "_blank");
+    }
+
+    function searchLibKo(){
+      const addr = document.getElementById("addrInput").value.trim();
+      if(!addr){
+          document.getElementById("searchMsgKo").innerText = "주소를 입력하세요.";
+          return;
+      }
+      window.open("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(addr + " 도서관"), "_blank");
+    }
+
+    const langBtn = document.getElementById("langBtn");
+    const langMenu = document.getElementById("langMenu");
+    langBtn.onclick = () => langMenu.classList.toggle("hidden");
+    document.addEventListener("click", (e) => {
+      if (!langBtn.contains(e.target) && !langMenu.contains(e.target)) {
+        langMenu.classList.add("hidden");
+      }
+    });
+
+    setLang("ja");
+
+    const btnTop = document.querySelector(".btn-top");
+    const btnIndex = document.querySelector(".btn-index");
+    function toggleBackButtons() {
+      if (window.scrollY > 120) {
+        btnTop.classList.remove("opacity-0", "invisible");
+        btnIndex.classList.remove("opacity-0", "invisible");
+      } else {
+        btnTop.classList.add("opacity-0", "invisible");
+        btnIndex.classList.add("opacity-0", "invisible");
+      }
+    }
+    window.addEventListener("scroll", toggleBackButtons);
+    toggleBackButtons();
+    btnTop.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  </script>
+  
+</body>
+</html>

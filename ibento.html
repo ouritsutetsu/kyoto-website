@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>イベント</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            warmpink: {
+              light: '#fff3f6',
+              base: '#f8c8d2',
+              dark: '#ec9fb4'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .nav-dropdown {
+        @apply absolute top-full left-0 bg-white shadow-lg rounded-md w-44 invisible opacity-0 transition-all duration-200 z-50;
+      }
+      .nav-item:hover > .nav-dropdown {
+        @apply visible opacity-100;
+      }
+      .carousel-item {
+        @apply absolute inset-0 w-full h-full object-cover transition-opacity duration-700;
+      }
+      .img-zoom {
+        @apply overflow-hidden rounded-xl;
+      }
+      .img-zoom img {
+        @apply transition-transform duration-500 ease-in-out;
+      }
+      .img-zoom:hover img {
+        @apply scale-110;
+      }
+      .back-btn {
+        @apply fixed z-40 w-11 h-11 rounded-full bg-white shadow-lg flex items-center justify-center text-warmpink-dark hover:bg-warmpink-light transition-all border border-warmpink-base;
+      }
+      .tooltip {
+        @apply absolute whitespace-nowrap bg-gray-700 text-white text-xs px-2 py-1 rounded opacity-0 pointer-events-none transition-opacity;
+      }
+      .back-btn:hover .tooltip {
+        @apply opacity-100;
+      }
+      .btn-index {
+        @apply left-4 bottom-4;
+      }
+      .btn-top {
+        @apply right-4 bottom-4;
+      }
+      .section-wrap {
+        @apply max-w-3xl mx-auto;
+      }
+      .center-img-box {
+        @apply mx-auto img-zoom w-full max-w-xl aspect-[4/3];
+      }
+      .text-align-bound {
+        @apply max-w-xl mx-auto mt-4 text-left text-gray-600 leading-relaxed;
+      }
+    }
+    body {
+      background-color: #fff3f6;
+    }
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+    .timeline-year {
+      font-weight: 700;
+      color: #ec9fb4;
+      grid-column: 2;
+      text-align: left;
+      white-space: nowrap;
+      margin-bottom: 4px;
+    }
+    .timeline-text {
+      background-color: #fff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 14px rgba(236, 159, 180, 0.12);
+      line-height: 1.7;
+      grid-column: 2;
+    }
+    .timeline-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background-color: #ec9fb4;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 2px #ec9fb4;
+      margin: 8px 0 0;
+      grid-column: 1;
+    }
+    .timeline-left .timeline-year,
+    .timeline-right .timeline-year,
+    .timeline-left .timeline-text,
+    .timeline-right .timeline-text {
+      grid-column: unset;
+      text-align: left;
+    }
+    @media (max-width: 768px) {
+      .timeline-row {
+        grid-template-columns: 32px 1fr;
+      }
+      .timeline-dot {
+        display: block;
+      }
+    }
+    table.rain-scale {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    table.rain-scale th,
+    table.rain-scale td {
+      border: 1px solid #f8c8d2;
+      padding: 0.6rem 0.8rem;
+    }
+    table.rain-scale th {
+      background-color: #fff3f6;
+    }
+    .para-space p {
+      margin-bottom: 1rem;
+    }
+    /* 粉圈列表样式 */
+    .list-dot {
+      list-style: none;
+      padding-left: 0;
+      margin-bottom: 1rem;
+    }
+    .list-dot li {
+      position: relative;
+      padding-left: 22px;
+      margin-bottom: 0.5rem;
+      line-height: 1.7;
+    }
+    .list-dot li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.55em;
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: #ec9fb4;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 2px #ec9fb4;
+    }
+
+    /* 防災活動手動切換圖集 */
+    .katsudou-slider {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      margin: 24px auto 0;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+    .katsudou-track {
+      display: flex;
+      transition: transform 0.5s ease-in-out;
+    }
+    .katsudou-slide {
+      width: 100%;
+      flex-shrink: 0;
+      padding: 0 4px;
+      box-sizing: border-box;
+    }
+    .katsudou-slide img {
+      width: 100%;
+      height: 256px;
+      object-fit: cover;
+      display: block;
+    }
+    .katsudou-prev,
+    .katsudou-next {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 9999px;
+      background-color: rgba(255, 255, 255, 0.85);
+      color: #ec9fb4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      z-index: 10;
+      border: none;
+      cursor: pointer;
+    }
+    .katsudou-prev:hover,
+    .katsudou-next:hover {
+      background-color: #ffffff;
+    }
+    .katsudou-prev {
+      left: 8px;
+    }
+    .katsudou-next {
+      right: 8px;
+    }
+    .katsudou-dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .katsudou-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: #f8c8d2;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    .katsudou-dot.active {
+      background-color: #ec9fb4;
+    }
+  </style>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+  </style>
+</head>
+<body class="font-sans text-gray-700">
+  <script>
+    const langData = {
+      ja: {
+        logo: "京都地域まちづくり",
+        nav: ["トップ", "地域防災情報", "公共施設", "留学生生活ガイド", "イベント・ボランティア募集", "支援"],
+        sub: {
+          1: ["地震", "台風・豪雨", "避難所情報"],
+          2: ["公園", "図書館", "市役所"],
+          3: ["在留資格", "住まい", "医療保険"],
+          4: ["イベント", "ボランティア", "祭り・行事"]
+        },
+        tipIndex: "トップページへ",
+        tipTop: "ページ上部へ",
+        heroImgAlt: "京都 地域イベント",
+        heroText: `<p>京都市では毎年多くの地域イベントが開催されています。地域住民や留学生が交流できる場となっています。</p>
+        <p><a href="https://www.city.kyoto.lg.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市公式サイト</a></p>
+        <p><a href="https://www.city.kyoto.lg.jp/main/event1/curr.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市イベントカレンダー</a>｜<a href="https://link.kyoto.travel/event/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">LINK!LINK!LINK!京都イベント</a>｜<a href="https://tsukuru-kyoto.city.kyoto.lg.jp/counsel/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">みんなでつくる京都</a></p>`,
+        secTitle0: "イベントとは",
+        secImg0Alt: "イベントの説明",
+        secText0: `<p>京都市の地域イベントは、地域住民同士のつながりを深めるために、区役所・自治会・NPOなどが企画して開催する行事のことです。留学生も自由に参加できるものが多く、日本の地域文化を体験する絶好の機会になります。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>項目</th><th>内容</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>主催団体</td><td>自治会、区役所、NPO、地域団体、学校</td></tr>
+            <tr><td>参加対象</td><td>地域住民、留学生、観光客など</td></tr>
+            <tr><td>費用</td><td>無料または低額な場合が多い</td></tr>
+            <tr><td>開催場所</td><td>公園、区役所、公民館、学校など</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>イベント情報は、<a href="https://www.city.kyoto.lg.jp/main/event1/curr.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市イベントカレンダー</a>や<a href="https://link.kyoto.travel/event/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">LINK!LINK!LINK!京都イベント</a>で確認できます。</li>
+          <li>地域の掲示板や区役所の窓口でもチラシが配布されています。</li>
+          <li>季節ごとに行事が変わるため、定期的に情報を確認することをおすすめします。</li>
+        </ul>`,
+        secTitle1: "地域イベントの種類",
+        secImg1Alt: "地域イベントの種類紹介",
+        secText1: `<p>京都市の地域イベントには大きく4種類があります。それぞれ目的や雰囲気が異なります。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>種類</th><th>概要</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>地域交流会</td><td>住民同士の交流を目的とした食事会・お茶会など</td></tr>
+            <tr><td>文化活動</td><td>伝統芸能、工芸体験、祭り、展示会など</td></tr>
+            <tr><td>スポーツ活動</td><td>地域運動会、ウォーキング、卓球教室など</td></tr>
+            <tr><td>防災活動</td><td>防災訓練、避難所体験、非常食試食会など</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li><strong>地域交流会</strong>：初めての人でも話しやすい雰囲気で、近所の方と知り合えます。多文化交流イベントも多く、留学生におすすめです。</li>
+          <li><strong>文化活動</strong>：祇園祭、時代祭などの有名な祭りだけでなく、和菓子作り、書道、茶道体験など小規模な体験会も豊富です。</li>
+          <li><strong>スポーツ活動</strong>：運動能力に関係なく参加できるものが多く、体を動かしながら交流できます。</li>
+          <li><strong>防災活動</strong>：京都は地震や豪雨のリスクがあるため、毎年各地で防災訓練が開催されます。命を守る知識を学べる重要なイベントです。
+            <div class="katsudou-slider">
+              <div class="katsudou-track">
+                <div class="katsudou-slide"><img src="img/katsudou1.jpg" alt="1"></div>
+                <div class="katsudou-slide"><img src="img/katsudou2.jpg" alt="2"></div>
+                <div class="katsudou-slide"><img src="img/katsudou3.jpg" alt="3"></div>
+                <div class="katsudou-slide"><img src="img/katsudou4.jpg" alt="4"></div>
+              </div>
+              <button class="katsudou-prev" type="button"><i class="fa fa-chevron-left"></i></button>
+              <button class="katsudou-next" type="button"><i class="fa fa-chevron-right"></i></button>
+              <div class="katsudou-dots">
+                <span class="katsudou-dot active"></span>
+                <span class="katsudou-dot"></span>
+                <span class="katsudou-dot"></span>
+                <span class="katsudou-dot"></span>
+              </div>
+            </div>
+          </li>
+        </ul>`,
+        secTitle2: "イベントの参加方法",
+        secImg2Alt: "イベントへの参加手続き",
+        secText2: `<p>イベントに参加する方法は、イベントごとに異なります。事前申し込みが必要なものと、当日直接会場に行って参加できるものがあります。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>参加方式</th><th>説明</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>当日参加</td><td>申込不要、開催時間に会場へ直接行く</td></tr>
+            <tr><td>事前申込</td><td>電話、メール、Webフォーム、窓口で申し込む</td></tr>
+            <tr><td>抽選</td><td>定員が少ない体験イベントは抽選になる場合がある</td></tr>
+            <tr><td>ボランティア参加</td><td>イベントの運営スタッフとして参加する</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>申込情報は、<a href="https://link.kyoto.travel/event/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">LINK!LINK!LINK!京都イベント</a>や区役所のチラシに記載されています。</li>
+          <li>定員に達したイベントは締め切られるため、早めに確認してください。</li>
+          <li>参加時には、身分証明書（在留カード）を持っていくと安心です。</li>
+          <li>雨天中止や延期になる場合があるので、開催前に公式情報を確認しましょう。</li>
+        </ul>`,
+        secTitle3: "イベントに参加するメリット",
+        secImg3Alt: "参加するメリット紹介",
+        secText3: `<p>地域イベントに参加することで、留学生にとって多くのメリットがあります。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>メリット</th><th>詳細</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>日本語力向上</td><td>日常の生きた日本語を聞いたり話したりできる</td></tr>
+            <tr><td>地域の知り合いが増える</td><td>困ったときに助けてもらえる地域のつながりを作れる</td></tr>
+            <tr><td>日本文化を体験</td><td>教科書では学べない地域の習慣や文化を体験できる</td></tr>
+            <tr><td>地域の情報を入手</td><td>病院、交通、防災など生活に役立つ情報を得られる</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>一人で参加しても、スタッフや他の参加者が優しく接してくれることが多いです。</li>
+          <li>ボランティアとして参加すると、より深く地域と関わることができます。</li>
+          <li>イベントをきっかけに、<a href="https://tsukuru-kyoto.city.kyoto.lg.jp/counsel/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">みんなでつくる京都</a>の市民活動に興味を持つ留学生も多いです。</li>
+          <li>寂しさを解消し、京都での生活をより楽しくすることができます。</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 無断複写・転載を禁じます。"
+      },
+      zh: {
+        logo: "京都地域营造",
+        nav: ["首页", "地域防灾信息", "公共设施", "留学生生活指南", "活动·志愿者招募", "支援"],
+        sub: {
+          1: ["地震", "台风·暴雨", "避难所信息"],
+          2: ["公园", "图书馆", "市政厅"],
+          3: ["在留资格", "住房", "医疗保险"],
+          4: ["活动", "志愿者", "祭典·活动"]
+        },
+        tipIndex: "返回首页",
+        tipTop: "回到顶部",
+        heroImgAlt: "京都地域活动",
+        heroText: `<p>京都市每年会举办大量地域活动，是当地居民和留学生交流互动的场所。</p>
+        <p><a href="https://www.city.kyoto.lg.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市官网</a></p>
+        <p><a href="https://www.city.kyoto.lg.jp/main/event1/curr.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市活动日历</a>｜<a href="https://link.kyoto.travel/event/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">LINK!LINK!LINK!京都活动</a>｜<a href="https://tsukuru-kyoto.city.kyoto.lg.jp/counsel/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">联结京都市民共建</a></p>`,
+        secTitle0: "什么是活动",
+        secImg0Alt: "活动介绍",
+        secText0: `<p>京都市地域活动，是由区政府、自治会、NPO等团体策划举办，用来拉近邻里关系的各类集会。大部分活动对留学生开放，是体验日本地域文化的绝佳机会。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>项目</th><th>说明</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>主办单位</td><td>自治会、区役所、NPO、地域团体、学校</td></tr>
+            <tr><td>参与对象</td><td>本地居民、留学生、游客等</td></tr>
+            <tr><td>费用</td><td>大多免费或者低价</td></tr>
+            <tr><td>举办地点</td><td>公园、区政府、公民馆、学校等</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>活动信息可以在<a href="https://www.city.kyoto.lg.jp/main/event1/curr.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市活动日历</a>和<a href="https://link.kyoto.travel/event/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">LINK!LINK!LINK!京都活动</a>查询。</li>
+          <li>社区公告板、区役所窗口也会发放宣传单。</li>
+          <li>活动随季节变化，建议定期查看最新情报。</li>
+        </ul>`,
+        secTitle1: "社区活动的种类",
+        secImg1Alt: "社区活动分类介绍",
+        secText1: `<p>京都的社区活动主要分为4大类，每一类的目的和氛围各不相同。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>种类</th><th>简介</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>地域交流会</td><td>以邻里交流为目的的聚餐、茶话会等</td></tr>
+            <tr><td>文化活动</td><td>传统艺能、手工体验、祭典、展览等</td></tr>
+            <tr><td>体育活动</td><td>社区运动会、健走、乒乓球教室等</td></tr>
+            <tr><td>防灾活动</td><td>防灾演练、避难所体验、应急食品试吃会</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li><strong>地域交流会</strong>：氛围轻松，适合初次参加，可以认识附近居民，很多多文化交流活动非常适合留学生。</li>
+          <li><strong>文化活动</strong>：除了祇园祭、时代祭等知名祭典，还有和果子制作、书法、茶道等小规模体验活动。</li>
+          <li><strong>体育活动</strong>：不要求运动基础，一边运动一边交朋友。</li>
+          <li><strong>防灾活动</strong>：京都存在暴雨、地震风险，各地每年都会开展防灾训练，是学习保命知识的重要活动。
+            <div class="katsudou-slider">
+              <div class="katsudou-track">
+                <div class="katsudou-slide"><img src="img/katsudou1.jpg" alt="1"></div>
+                <div class="katsudou-slide"><img src="img/katsudou2.jpg" alt="2"></div>
+                <div class="katsudou-slide"><img src="img/katsudou3.jpg" alt="3"></div>
+                <div class="katsudou-slide"><img src="img/katsudou4.jpg" alt="4"></div>
+              </div>
+              <button class="katsudou-prev" type="button"><i class="fa fa-chevron-left"></i></button>
+              <button class="katsudou-next" type="button"><i class="fa fa-chevron-right"></i></button>
+              <div class="katsudou-dots">
+                <span class="katsudou-dot active"></span>
+                <span class="katsudou-dot"></span>
+                <span class="katsudou-dot"></span>
+                <span class="katsudou-dot"></span>
+              </div>
+            </div>
+          </li>
+        </ul>`,
+        secTitle2: "活动的参加方法",
+        secImg2Alt: "活动报名方式",
+        secText2: `<p>参加方式根据活动不同而区分：一部分可以直接到场，一部分需要提前预约，少数热门活动需要抽签。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>参与方式</th><th>说明</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>当日直接参加</td><td>无需报名，在活动时间前往会场即可</td></tr>
+            <tr><td>事前报名</td><td>电话、邮件、线上表单、窗口提交申请</td></tr>
+            <tr><td>抽签</td><td>名额少的体验项目，会采取抽签方式</td></tr>
+            <tr><td>志愿者参与</td><td>作为工作人员参与活动运营</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>报名信息写在<a href="https://link.kyoto.travel/event/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">LINK!LINK!LINK!京都活动</a>或者区役所宣传单上。</li>
+          <li>名额满了就会截止，感兴趣请尽早确认。</li>
+          <li>参加时带上在留卡，方便核验身份。</li>
+          <li>遇到雨天可能中止或者延期，出发前务必确认官方通知。</li>
+        </ul>`,
+        secTitle3: "参加活动的好处",
+        secImg3Alt: "参加活动的益处",
+        secText3: `<p>对于留学生来说，参加地域活动有很多好处。</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>好处</th><th>详情</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>提升日语</td><td>接触生活化的日语，获得开口交流机会</td></tr>
+            <tr><td>拓展本地人脉</td><td>建立邻里关系，遇到困难时可以寻求帮助</td></tr>
+            <tr><td>体验本土文化</td><td>学到课本上没有的本地习俗与文化</td></tr>
+            <tr><td>获取生活情报</td><td>得到医院、交通、防灾等实用生活信息</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>独自参加也没关系，工作人员和其他参与者一般都很友善。</li>
+          <li>以志愿者身份参与，可以更深地融入社区。</li>
+          <li>很多留学生通过活动，进一步了解<a href="https://tsukuru-kyoto.city.kyoto.lg.jp/counsel/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">联结京都市民共建</a>的市民社区建设。</li>
+          <li>缓解异乡孤独感，让在京都的留学生活更加丰富多彩。</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 保留所有权利。"
+      },
+      en: {
+        logo: "Kyoto Regional Community Development",
+        nav: ["Home", "Disaster Info", "Public Facilities", "Guide for Int'l Students", "Events & Volunteers", "Support"],
+        sub: {
+          1: ["Earthquake", "Typhoon & Heavy Rain", "Shelters"],
+          2: ["Parks", "Libraries", "City Hall"],
+          3: ["Visa Status", "Housing", "Health Insurance"],
+          4: ["Events", "Volunteers", "Festivals"]
+        },
+        tipIndex: "Go to index",
+        tipTop: "Back to top",
+        heroImgAlt: "Community events in Kyoto",
+        heroText: `<p>Many local events are held in Kyoto every year, offering a chance for residents and international students to communicate.</p>
+        <p><a href="https://www.city.kyoto.lg.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Kyoto City Official</a></p>
+        <p><a href="https://www.city.kyoto.lg.jp/main/event1/curr.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Kyoto Event Calendar</a>｜<a href="https://link.kyoto.travel/event/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">LINK!LINK!LINK! Kyoto Events</a>｜<a href="https://tsukuru-kyoto.city.kyoto.lg.jp/counsel/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Citizen Community Building Kyoto</a></p>`,
+        secTitle0: "What is an event",
+        secImg0Alt: "About community events",
+        secText0: `<p>Community events in Kyoto are organized by ward offices, neighborhood associations and NPOs to connect local people. Most events are open to international students.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>Item</th><th>Details</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Organizers</td><td>Neighborhood associations, ward offices, NPOs, schools</td></tr>
+            <tr><td>Participants</td><td>Local residents, international students, tourists</td></tr>
+            <tr><td>Cost</td><td>Mostly free or low-priced</td></tr>
+            <tr><td>Venues</td><td>Parks, ward offices, community centers, schools</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>You can check information on <a href="https://www.city.kyoto.lg.jp/main/event1/curr.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Kyoto Event Calendar</a> and <a href="https://link.kyoto.travel/event/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">LINK!LINK!LINK! Kyoto Events</a>.</li>
+          <li>Flyers are posted on community boards and at ward offices.</li>
+          <li>Events change seasonally, so check updates regularly.</li>
+        </ul>`,
+        secTitle1: "Types of community events",
+        secImg1Alt: "Types of community events",
+        secText1: `<p>Community events in Kyoto fall into four main categories.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>Type</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Community exchange</td><td>Parties, tea gatherings for local communication</td></tr>
+            <tr><td>Cultural activities</td><td>Traditional crafts, festivals, exhibitions</td></tr>
+            <tr><td>Sports activities</td><td>Sports day, walking tours, table tennis classes</td></tr>
+            <tr><td>Disaster preparedness</td><td>Drills, shelter tours, emergency food tasting</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li><strong>Community exchange</strong>: Friendly and easy for newcomers, many multicultural exchange events welcome international students.</li>
+          <li><strong>Cultural activities</strong>: Famous festivals such as Gion Matsuri and Jidai Matsuri, plus small workshops like wagashi making and calligraphy.</li>
+          <li><strong>Sports activities</strong>: No advanced skills required, great for casual interaction.</li>
+          <li><strong>Disaster preparedness</strong>: Kyoto faces earthquake and rain risks. These drills teach essential survival skills.
+            <div class="katsudou-slider">
+              <div class="katsudou-track">
+                <div class="katsudou-slide"><img src="img/katsudou1.jpg" alt="1"></div>
+                <div class="katsudou-slide"><img src="img/katsudou2.jpg" alt="2"></div>
+                <div class="katsudou-slide"><img src="img/katsudou3.jpg" alt="3"></div>
+                <div class="katsudou-slide"><img src="img/katsudou4.jpg" alt="4"></div>
+              </div>
+              <button class="katsudou-prev" type="button"><i class="fa fa-chevron-left"></i></button>
+              <button class="katsudou-next" type="button"><i class="fa fa-chevron-right"></i></button>
+              <div class="katsudou-dots">
+                <span class="katsudou-dot active"></span>
+                <span class="katsudou-dot"></span>
+                <span class="katsudou-dot"></span>
+                <span class="katsudou-dot"></span>
+              </div>
+            </div>
+          </li>
+        </ul>`,
+        secTitle2: "How to join events",
+        secImg2Alt: "How to participate",
+        secText2: `<p>There are different ways to join: drop-in, pre-registration, lottery or volunteer work.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>Way</th><th>Explanation</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Drop-in</td><td>Come directly to the venue on the day</td></tr>
+            <tr><td>Pre-registration</td><td>Apply by phone, email, web form or counter</td></tr>
+            <tr><td>Lottery</td><td>Popular limited-capacity workshops use lottery</td></tr>
+            <tr><td>Volunteer</td><td>Join as a staff member to run the event</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>Registration details are posted on <a href="https://link.kyoto.travel/event/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">LINK!LINK!LINK! Kyoto Events</a> and paper flyers.</li>
+          <li>Spots close once full, so apply early if interested.</li>
+          <li>Bring your residence card for identification.</li>
+          <li>Events may be canceled or postponed in bad weather. Check before you go.</li>
+        </ul>`,
+        secTitle3: "Benefits of joining events",
+        secImg3Alt: "Benefits of participation",
+        secText3: `<p>Joining local events brings many benefits for international students.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>Benefit</th><th>Details</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Improve Japanese</td><td>Learn real, conversational Japanese</td></tr>
+            <tr><td>Make local friends</td><td>Build connections and get help when you need it</td></tr>
+            <tr><td>Experience culture</td><td>See local customs you cannot learn from textbooks</td></tr>
+            <tr><td>Get useful info</td><td>Learn about hospitals, transport and disaster safety</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>It is fine to come alone. Staff and other participants are usually welcoming.</li>
+          <li>Volunteering lets you engage more deeply with the community.</li>
+          <li>Many students become interested in <a href="https://tsukuru-kyoto.city.kyoto.lg.jp/counsel/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Kyoto citizen community projects</a> after joining events.</li>
+          <li>It helps reduce loneliness and enrich your life in Kyoto.</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 All rights reserved."
+      },
+      ko: {
+        logo: "교토 지역 커뮤니티 조성",
+        nav: ["홈", "지역 재해 정보", "공공 시설", "유학생 생활 가이드", "행사·자원봉사 모집", "지원"],
+        sub: {
+          1: ["지진", "태풍·폭우", "대피소 정보"],
+          2: ["공원", "도서관", "시청"],
+          3: ["체류 자격", "주거", "의료 보험"],
+          4: ["행사", "자원봉사", "축제·행사"]
+        },
+        tipIndex: "인덱스로 가기",
+        tipTop: "상단으로 가기",
+        heroImgAlt: "교토 지역 행사",
+        heroText: `<p>교토시에서는 매년 다양한 지역 행사가 열리며, 주민과 유학생이 교류하는 장소입니다.</p>
+        <p><a href="https://www.city.kyoto.lg.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">교토시 공식 사이트</a></p>
+        <p><a href="https://www.city.kyoto.lg.jp/main/event1/curr.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">교토시 행사 달력</a>｜<a href="https://link.kyoto.travel/event/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">LINK!LINK!LINK! 교토 행사</a>｜<a href="https://tsukuru-kyoto.city.kyoto.lg.jp/counsel/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">시민과 함께 만드는 교토</a></p>`,
+        secTitle0: "행사란",
+        secImg0Alt: "행사 소개",
+        secText0: `<p>교토 지역 행사는 구청, 자치회, NPO 등이 주민 간의 유대를 위해 기획한 모임입니다. 대부분 유학생도 자유롭게 참여할 수 있으며 일본 지역 문화를 체험하기 좋습니다.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>항목</th><th>내용</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>주최</td><td>자치회, 구청, NPO, 지역 단체, 학교</td></tr>
+            <tr><td>참여 대상</td><td>지역 주민, 유학생, 관광객</td></tr>
+            <tr><td>비용</td><td>무료 또는 저가인 경우가 많음</td></tr>
+            <tr><td>장소</td><td>공원, 구청, 공민관, 학교</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>행사 정보는 <a href="https://www.city.kyoto.lg.jp/main/event1/curr.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">교토시 행사 달력</a>과 <a href="https://link.kyoto.travel/event/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">LINK!LINK!LINK! 교토 행사</a>에서 확인할 수 있습니다.</li>
+          <li>지역 게시판과 구청 창구에서 전단지를 받을 수 있습니다.</li>
+          <li>계절마다 행사가 바뀌므로 정기적으로 확인하세요.</li>
+        </ul>`,
+        secTitle1: "지역 행사 종류",
+        secImg1Alt: "지역 행사 종류 안내",
+        secText1: `<p>교토 지역 행사는 크게 4가지로 나눌 수 있습니다.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>종류</th><th>설명</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>지역 교류회</td><td>주민 교류를 위한 식사 모임, 차회</td></tr>
+            <tr><td>문화 활동</td><td>전통 공예, 축제, 전시회, 체험 프로그램</td></tr>
+            <tr><td>스포츠 활동</td><td>지역 운동회, 걷기, 탁구 교실</td></tr>
+            <tr><td>재해 대비 활동</td><td>방재 훈련, 대피소 체험, 비상식 시식회</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li><strong>지역 교류회</strong>：분위기가 부드러워 처음 참여하는 사람도 쉽게 어울릴 수 있습니다. 다문화 교류 행사는 유학생에게 추천합니다.</li>
+          <li><strong>문화 활동</strong>：기온제, 지대제 같은 유명 축제 외에도 화과자 만들기, 서예, 다도 체험 등 소규모 프로그램이 많습니다.</li>
+          <li><strong>스포츠 활동</strong>：운동 실력과 상관없이 참여 가능하며 몸을 움직이며 친구를 사귈 수 있습니다.</li>
+          <li><strong>재해 대비 활동</strong>：교토는 지진과 폭우 위험이 있으므로 매년 방재 훈련이 진행됩니다. 생명을 지키는 지식을 배울 수 있습니다.
+            <div class="katsudou-slider">
+              <div class="katsudou-track">
+                <div class="katsudou-slide"><img src="img/katsudou1.jpg" alt="1"></div>
+                <div class="katsudou-slide"><img src="img/katsudou2.jpg" alt="2"></div>
+                <div class="katsudou-slide"><img src="img/katsudou3.jpg" alt="3"></div>
+                <div class="katsudou-slide"><img src="img/katsudou4.jpg" alt="4"></div>
+              </div>
+              <button class="katsudou-prev" type="button"><i class="fa fa-chevron-left"></i></button>
+              <button class="katsudou-next" type="button"><i class="fa fa-chevron-right"></i></button>
+              <div class="katsudou-dots">
+                <span class="katsudou-dot active"></span>
+                <span class="katsudou-dot"></span>
+                <span class="katsudou-dot"></span>
+                <span class="katsudou-dot"></span>
+              </div>
+            </div>
+          </li>
+        </ul>`,
+        secTitle2: "행사 참여 방법",
+        secImg2Alt: "행사 참여 절차",
+        secText2: `<p>행사마다 참여 방식이 다릅니다. 당일 현장 참여, 사전 신청, 추첨, 자원봉사 참여가 있습니다.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>참여 방식</th><th>설명</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>당일 참여</td><td>신청 없이 시간에 맞춰 현장 방문</td></tr>
+            <tr><td>사전 신청</td><td>전화, 메일, 웹 폼, 창구로 신청</td></tr>
+            <tr><td>추첨</td><td>정원이 적은 체험 행사는 추첨으로 선발</td></tr>
+            <tr><td>자원봉사 참여</td><td>행사 운영 스태프로 참여</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>신청 정보는 <a href="https://link.kyoto.travel/event/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">LINK!LINK!LINK! 교토 행사</a>와 구청 전단지에 적혀 있습니다.</li>
+          <li>정원이 다 차면 마감되므로 빠르게 확인하세요.</li>
+          <li>참여 시 재류카드를 지참하는 것이 좋습니다.</li>
+          <li>비가 오면 취소되거나 연기될 수 있으니 출발 전 공지 확인하세요.</li>
+        </ul>`,
+        secTitle3: "행사에 참여하는 장점",
+        secImg3Alt: "참여 장점",
+        secText3: `<p>유학생이 지역 행사에 참여하면 여러 가지 장점이 있습니다.</p>
+        <table class="rain-scale">
+          <thead>
+            <tr><th>장점</th><th>상세</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>일본어 실력 향상</td><td>실생활 일본어를 듣고 말할 기회</td></tr>
+            <tr><td>지역 지인 확보</td><td>도움을 받을 수 있는 지역 인연을 만들 수 있음</td></tr>
+            <tr><td>문화 체험</td><td>교과서에서 배울 수 없는 지역 풍습 체험</td></tr>
+            <tr><td>생활 정보 습득</td><td>병원, 교통, 방재 등 유용한 정보를 얻음</td></tr>
+          </tbody>
+        </table>
+        <ul class="list-dot">
+          <li>혼자 가도 스태프와 다른 참가자들이 친절하게 대해줍니다.</li>
+          <li>자원봉사로 참여하면 지역과 더 깊이 연결될 수 있습니다.</li>
+          <li>행사를 계기로 <a href="https://tsukuru-kyoto.city.kyoto.lg.jp/counsel/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">시민과 함께 만드는 교토</a> 시민 활동에 관심을 갖는 유학생이 많습니다.</li>
+          <li>타지에서의 외로움을 줄이고 교토 생활을 더 즐겁게 만들 수 있습니다.</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 무단 전재 및 재배포 금지."
+      }
+    };
+    let currentLang = "ja";
+  </script>
+
+  <header class="sticky top-0 z-50 bg-white shadow-sm">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="font-bold text-lg text-warmpink-dark" id="logo-text">京都地域まちづくり</div>
+      <nav class="hidden md:flex items-center gap-6">
+        <div class="nav-item relative py-2">
+          <a href="top.html" class="hover:text-warmpink-dark transition-colors nav0">トップ</a>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav1">地域防災情報<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="jishin.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-0">地震</a>
+            <a href="taifuu.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-1">台風・豪雨</a>
+            <a href="hinanjyo.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-2">避難所情報</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav2">公共施設<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="kouen.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-0">公園</a>
+            <a href="tosyokan.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-1">図書館</a>
+            <a href="shiyakusyo.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-2">市役所</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav3">留学生生活ガイド<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="zairyu.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-0">在留資格</a>
+            <a href="sumai.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-1">住まい</a>
+            <a href="healthy.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-2">医療保険</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav4">イベント・ボランティア募集<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="ibento.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-0">イベント</a>
+            <a href="volunteer.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-1">ボランティア</a>
+            <a href="matsuri.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-2">祭り・行事</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="help.html" class="hover:text-warmpink-dark transition-colors nav5">支援</a>
+        </div>
+      </nav>
+      <div class="relative">
+        <button id="langBtn" class="px-3 py-1 border border-warmpink-base rounded hover:bg-warmpink-light transition-colors">
+          <i class="fa fa-globe mr-1"></i>日本語
+        </button>
+        <div id="langMenu" class="absolute right-0 mt-1 bg-white shadow rounded w-36 hidden">
+          <button onclick="setLang('ja')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">日本語</button>
+          <button onclick="setLang('zh')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">中文</button>
+          <button onclick="setLang('en')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">English</button>
+          <button onclick="setLang('ko')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">한국어</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container mx-auto px-4 pb-24 space-y-20">
+    <!-- Hero -->
+    <section class="pt-16">
+      <div class="w-full img-zoom aspect-[16/6]">
+        <img src="img/ibento_hero.jpg" class="w-full h-full object-cover" id="heroImg" alt="">
+      </div>
+      <div id="heroText" class="mt-6 text-center text-lg text-gray-600 max-w-3xl mx-auto leading-relaxed para-space"></div>
+    </section>
+
+    <div class="section-wrap space-y-20">
+      <!-- 0 -->
+      <section>
+        <h3 id="secTitle0" class="text-xl font-bold mb-4">イベントとは</h3>
+        <div class="center-img-box">
+          <img src="img/ibento0.jpg" class="w-full h-full object-cover" id="secImg0" alt="">
+        </div>
+        <div id="secText0" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 1 -->
+      <section>
+        <h3 id="secTitle1" class="text-xl font-bold mb-4">地域イベントの種類</h3>
+        <div class="center-img-box">
+          <img src="img/ibento1.jpg" class="w-full h-full object-cover" id="secImg1" alt="">
+        </div>
+        <div id="secText1" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 2 -->
+      <section>
+        <h3 id="secTitle2" class="text-xl font-bold mb-4">イベントの参加方法</h3>
+        <div class="center-img-box">
+          <img src="img/ibento2.jpg" class="w-full h-full object-cover" id="secImg2" alt="">
+        </div>
+        <div id="secText2" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 3 -->
+      <section>
+        <h3 id="secTitle3" class="text-xl font-bold mb-4">イベントに参加するメリット</h3>
+        <div class="center-img-box">
+          <img src="img/ibento3.jpg" class="w-full h-full object-cover" id="secImg3" alt="">
+        </div>
+        <div id="secText3" class="text-align-bound para-space"></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="back-btn btn-index">
+    <i class="fa fa-home"></i>
+    <span class="tooltip -top-8 left-1/2 -translate-x-1/2" id="tipIndex">トップページへ</span>
+    <a href="index.html" class="absolute inset-0"></a>
+  </div>
+  <div class="back-btn btn-top">
+    <i class="fa fa-arrow-up"></i>
+    <span class="tooltip -top-8 left-1/2 -translate-x-1/2" id="tipTop">ページ上部へ</span>
+  </div>
+
+  <footer class="py-6 text-center text-sm bg-white">
+    <p id="footerText">© 2026 KCGI group 53 無断複写・転載を禁じます。</p>
+  </footer>
+
+  <script>
+    function renderTable(tableData) {
+      // 保留空函数防止报错
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      const t = langData[lang];
+      document.getElementById("logo-text").innerText = t.logo;
+      document.querySelector(".nav0").innerText = t.nav[0];
+      document.querySelector(".nav1").innerHTML = t.nav[1] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav2").innerHTML = t.nav[2] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav3").innerHTML = t.nav[3] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav4").innerHTML = t.nav[4] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav5").innerText = t.nav[5];
+      document.querySelector(".sub1-0").innerText = t.sub[1][0];
+      document.querySelector(".sub1-1").innerText = t.sub[1][1];
+      document.querySelector(".sub1-2").innerText = t.sub[1][2];
+      document.querySelector(".sub2-0").innerText = t.sub[2][0];
+      document.querySelector(".sub2-1").innerText = t.sub[2][1];
+      document.querySelector(".sub2-2").innerText = t.sub[2][2];
+      document.querySelector(".sub3-0").innerText = t.sub[3][0];
+      document.querySelector(".sub3-1").innerText = t.sub[3][1];
+      document.querySelector(".sub3-2").innerText = t.sub[3][2];
+      document.querySelector(".sub4-0").innerText = t.sub[4][0];
+      document.querySelector(".sub4-1").innerText = t.sub[4][1];
+      document.querySelector(".sub4-2").innerText = t.sub[4][2];
+      document.getElementById("heroImg").alt = t.heroImgAlt;
+      document.getElementById("heroText").innerHTML = t.heroText;
+      document.getElementById("secTitle0").innerText = t.secTitle0;
+      document.getElementById("secImg0").alt = t.secImg0Alt;
+      document.getElementById("secText0").innerHTML = t.secText0;
+      document.getElementById("secTitle1").innerText = t.secTitle1;
+      document.getElementById("secImg1").alt = t.secImg1Alt;
+      document.getElementById("secText1").innerHTML = t.secText1;
+      document.getElementById("secTitle2").innerText = t.secTitle2;
+      document.getElementById("secImg2").alt = t.secImg2Alt;
+      document.getElementById("secText2").innerHTML = t.secText2;
+      document.getElementById("secTitle3").innerText = t.secTitle3;
+      document.getElementById("secImg3").alt = t.secImg3Alt;
+      document.getElementById("secText3").innerHTML = t.secText3;
+      document.getElementById("footerText").innerText = t.footer;
+      const langName = { ja: "日本語", zh: "中文", en: "English", ko: "한국어" };
+      document.getElementById("langBtn").innerHTML = `<i class="fa fa-globe mr-1"></i>${langName[lang]}`;
+      document.getElementById("langMenu").classList.add("hidden");
+      document.getElementById("tipIndex").innerText = t.tipIndex;
+      document.getElementById("tipTop").innerText = t.tipTop;
+    }
+
+    const langBtn = document.getElementById("langBtn");
+    const langMenu = document.getElementById("langMenu");
+    langBtn.onclick = () => langMenu.classList.toggle("hidden");
+    document.addEventListener("click", (e) => {
+      if (!langBtn.contains(e.target) && !langMenu.contains(e.target)) {
+        langMenu.classList.add("hidden");
+      }
+    });
+
+    setLang(currentLang);
+
+    // 防災活動手動切換圖集
+    let katsudouIndex = 0;
+    const katsudouTotal = 4;
+
+    function updateKatsudouSlider() {
+      const track = document.querySelector('.katsudou-track');
+      const dots = document.querySelectorAll('.katsudou-dot');
+      if (!track) return;
+
+      track.style.transform = `translateX(-${katsudouIndex * 100}%)`;
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === katsudouIndex);
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('.katsudou-prev')) {
+        katsudouIndex = (katsudouIndex - 1 + katsudouTotal) % katsudouTotal;
+        updateKatsudouSlider();
+      }
+      if (e.target.closest('.katsudou-next')) {
+        katsudouIndex = (katsudouIndex + 1) % katsudouTotal;
+        updateKatsudouSlider();
+      }
+      if (e.target.classList.contains('katsudou-dot')) {
+        const dots = Array.from(document.querySelectorAll('.katsudou-dot'));
+        const idx = dots.indexOf(e.target);
+        if (idx !== -1) {
+          katsudouIndex = idx;
+          updateKatsudouSlider();
+        }
+      }
+    });
+
+    const btnTop = document.querySelector(".btn-top");
+    const btnIndex = document.querySelector(".btn-index");
+    function toggleBackButtons() {
+      if (window.scrollY > 120) {
+        btnTop.classList.remove("opacity-0", "invisible");
+        btnIndex.classList.remove("opacity-0", "invisible");
+      } else {
+        btnTop.classList.add("opacity-0", "invisible");
+        btnIndex.classList.add("opacity-0", "invisible");
+      }
+    }
+    window.addEventListener("scroll", toggleBackButtons);
+    toggleBackButtons();
+    btnTop.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>在留資格</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            warmpink: {
+              light: '#fff3f6',
+              base: '#f8c8d2',
+              dark: '#ec9fb4'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .nav-dropdown {
+        @apply absolute top-full left-0 bg-white shadow-lg rounded-md w-44 invisible opacity-0 transition-all duration-200 z-50;
+      }
+      .nav-item:hover > .nav-dropdown {
+        @apply visible opacity-100;
+      }
+      .carousel-item {
+        @apply absolute inset-0 w-full h-full object-cover transition-opacity duration-700;
+      }
+      .img-zoom {
+        @apply overflow-hidden rounded-xl;
+      }
+      .img-zoom img {
+        @apply transition-transform duration-500 ease-in-out;
+      }
+      .img-zoom:hover img {
+        @apply scale-110;
+      }
+      .back-btn {
+        @apply fixed z-40 w-11 h-11 rounded-full bg-white shadow-lg flex items-center justify-center text-warmpink-dark hover:bg-warmpink-light transition-all border border-warmpink-base;
+      }
+      .tooltip {
+        @apply absolute whitespace-nowrap bg-gray-700 text-white text-xs px-2 py-1 rounded opacity-0 pointer-events-none transition-opacity;
+      }
+      .back-btn:hover .tooltip {
+        @apply opacity-100;
+      }
+      .btn-index {
+        @apply left-4 bottom-4;
+      }
+      .btn-top {
+        @apply right-4 bottom-4;
+      }
+      .section-wrap {
+        @apply max-w-3xl mx-auto;
+      }
+      .center-img-box {
+        @apply mx-auto img-zoom w-full max-w-xl aspect-[4/3];
+      }
+      .text-align-bound {
+        @apply max-w-xl mx-auto mt-4 text-left text-gray-600 leading-relaxed;
+      }
+    }
+    body {
+      background-color: #fff3f6;
+    }
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+    .timeline-year {
+      font-weight: 700;
+      color: #ec9fb4;
+      grid-column: 2;
+      text-align: left;
+      white-space: nowrap;
+      margin-bottom: 4px;
+    }
+    .timeline-text {
+      background-color: #fff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 14px rgba(236, 159, 180, 0.12);
+      line-height: 1.7;
+      grid-column: 2;
+    }
+    .timeline-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background-color: #ec9fb4;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 2px #ec9fb4;
+      margin: 8px 0 0;
+      grid-column: 1;
+    }
+    .timeline-left .timeline-year,
+    .timeline-left .timeline-text,
+    .timeline-right .timeline-year,
+    .timeline-right .timeline-text {
+      grid-column: unset;
+      text-align: left;
+    }
+    @media (max-width: 768px) {
+      .timeline-row {
+        grid-template-columns: 32px 1fr;
+      }
+      .timeline-dot {
+        display: block;
+      }
+    }
+    table.rain-scale {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    table.rain-scale th,
+    table.rain-scale td {
+      border: 1px solid #f8c8d2;
+      padding: 0.6rem 0.8rem;
+    }
+    table.rain-scale th {
+      background-color: #fff3f6;
+    }
+    .para-space p {
+      margin-bottom: 1rem;
+    }
+    /* 粉圈列表样式 */
+    .list-dot {
+      list-style: none;
+      padding-left: 0;
+      margin-bottom: 1rem;
+    }
+    .list-dot li {
+      position: relative;
+      padding-left: 22px;
+      margin-bottom: 0.5rem;
+      line-height: 1.7;
+    }
+    .list-dot li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.55em;
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: #ec9fb4;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 2px #ec9fb4;
+    }
+  </style>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+  </style>
+</head>
+<body class="font-sans text-gray-700">
+  <script>
+    const langData = {
+      ja: {
+        logo: "京都地域まちづくり",
+        nav: ["トップ", "地域防災情報", "公共施設", "留学生生活ガイド", "イベント・ボランティア募集", "支援"],
+        sub: {
+          1: ["地震", "台風・豪雨", "避難所情報"],
+          2: ["公園", "図書館", "市役所"],
+          3: ["在留資格", "住まい", "医療保険"],
+          4: ["イベント", "ボランティア", "祭り・行事"]
+        },
+        tipIndex: "トップページへ",
+        tipTop: "ページ上部へ",
+        heroImgAlt: "在留カード・在留資格イメージ",
+        heroText: `<p>在留資格とは、外国人が日本に合法的に滞在するために必要な資格です。日本に入国した外国人は、自分の活動内容に合った在留資格を取得し、在留カードを携帯しなければなりません。</p>
+        <p>手続きに関する正式情報は出入国在留管理厅のサイトで確認できます。留学、住居変更、アルバイト、更新など、すべての在留関連手続きは期限厳守が大切です。</p>
+        <p><a href="https://www.moj.go.jp/isa/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">出入国在留管理庁</a>｜<a href="https://www.moj.go.jp/isa/applications/procedures/index.html" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">在留手続き</a>｜<a href="https://www.moj.go.jp/isa/applications/procedures/16-1.html" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">資格外活動許可</a></p>`,
+        secTitle0: "在留資格とは何か",
+        secImg0Alt: "在留資格の説明",
+        secText0: `<p>在留資格は、出入国在留管理庁が定める「日本で行える活動」または「身分にもとづく滞在資格」の区分です。資格ごとにできること、できないことが決まっています。許可された範囲を超えた活動をすると不法就労などの問題になります。</p>
+        <ul class="list-dot">
+          <li>入国時に上陸許可を受けると在留カードが交付され、常に携帯する義務があります。</li>
+          <li>在留カードには、在留資格、在留期限、氏名、国籍、住所などの情報が記載されます。</li>
+          <li>住所変更、パスポート更新、氏名変更があった場合、決められた期間内に届出を行う必要があります。</li>
+          <li>在留資格は「活動型」と「身分・地位型」に大きく分けられ、留学生は活動型の一つである「留学」に該当します。</li>
+        </ul>`,
+        secTitle1: "よく使われる在留資格",
+        secImg1Alt: "主な在留資格一覧",
+        secText1: `<p>外国人留学生や日本で生活する外国人がよく取得する在留資格を紹介します。自分の資格がどれに該当するか、在留カードで確認してください。</p>
+        <ul class="list-dot">
+          <li><strong>留学：</strong>大学、大学院、専門学校、日本語学校などで学ぶ人向け。本来の活動は学業のみで、アルバイトをするには別途資格外活動許可が必要です。</li>
+          <li><strong>技術・人文知識・国際業務：</strong>卒業後、エンジニア、事務、翻訳、営業など専門的な業務に従事するための就労資格。</li>
+          <li><strong>特定技能：</strong>人手不足分野での就労を目的とし、技能水準と日本語能力の試験合格が必要です。</li>
+          <li><strong>家族滞在：</strong>在留資格を持つ外国人の配偶者・子どもが滞在するための資格。原則無給で、アルバイトには許可が必要です。</li>
+          <li><strong>永住者：</strong>長期滞在後に取得でき、活動制限がほぼなく安定して日本に住める資格です。</li>
+        </ul>`,
+        secTitle2: "在留期限",
+        secImg2Alt: "在留期限の更新手続き",
+        secText2: `<p>すべての在留資格には在留期限が定められています。期限を過ぎると不法滞在となるため、更新手続きは余裕を持って準備しましょう。</p>
+        <ul class="list-dot">
+          <li>「留学」の場合、学校により 6か月、1年、1年3か月、2年、3年などの期限が付与されます。</li>
+          <li>在留期限更新申請は、原則として期限満了日の 3か月前から受け付けられます。</li>
+          <li>更新中に在留期限が切れても、審査が続いている間は「更新手続き中」として滞在が認められますが、速やかに結果を待ちましょう。</li>
+          <li>在留期限内に卒業・退学・休学をした場合、在留資格の変更または出国準備が必要になります。</li>
+        </ul>`,
+        secTitle3: "留学生のアルバイト規定",
+        secImg3Alt: "資格外活動許可とアルバイト",
+        secText3: `<p>「留学」資格だけではアルバイトはできません。アルバイトを行うには、出入国在留管理庁に「資格外活動許可」を申請し、許可を受ける必要があります。</p>
+        <ul class="list-dot">
+          <li>許可を受けた場合、週 28時間以内でアルバイト可能。長期休暇中は週 40時間まで拡大されます。</li>
+          <li>風俗営業、パチンコ店、ギャンブル関連施設での就労は、いかなる場合も禁止されています。</li>
+          <li>仕事を変えても再度許可を取る必要はありませんが、活動範囲を守らなければなりません。</li>
+          <li>時間超過や禁止業種で働くと、在留資格取消、強制退去の対象になることがあります。</li>
+        </ul>`,
+        secTitle4: "在留資格にトラブルが起きたら",
+        secImg4Alt: "在留トラブル対応",
+        secText4: `<p>期限切れ、資格の不備、在留カード紛失、退学後の滞在など、トラブルが発生した場合は、放置せず早急に出入国在留管理庁または学校の国際課に相談してください。</p>
+        <ul class="list-dot">
+          <li>在留カードを紛失した場合、市区町村警察で遺失届を出したあと、14日以内に再交付申請をします。</li>
+          <li>在留期限が切れそうなのに書類が間に合わないときは、早めに入国管理局へ相談してください。</li>
+          <li>退学や除籍になった場合、原則 3か月以内に新しい在留資格へ変更するか出国しなければなりません。</li>
+          <li>不法滞在が疑われる場合、無断で引っ越したり逃げたりせず、必ず専門家や入国管理官に相談してください。</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 無断複写・転載を禁じます。"
+      },
+      zh: {
+        logo: "京都地域营造",
+        nav: ["首页", "地域防灾信息", "公共设施", "留学生生活指南", "活动·志愿者招募", "支援"],
+        sub: {
+          1: ["地震", "台风·暴雨", "避难所信息"],
+          2: ["公园", "图书馆", "市政厅"],
+          3: ["在留资格", "住房", "医疗保险"],
+          4: ["活动", "志愿者", "祭典·活动"]
+        },
+        tipIndex: "返回首页",
+        tipTop: "回到顶部",
+        heroImgAlt: "在留卡与在留资格示意图",
+        heroText: `<p>在留资格是外国人合法在日本居住所必须持有的资格。进入日本的外籍人士，必须取得和自身活动匹配的在留资格，并随身携带在留卡。</p>
+        <p>所有正式手续请参考出入国在留管理厅官网；留学、住址变更、打工、资格更新都有严格时限，一旦超时会产生严重后果。</p>
+        <p><a href="https://www.moj.go.jp/isa/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">出入国在留管理厅</a>｜<a href="https://www.moj.go.jp/isa/applications/procedures/index.html" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">在留手续</a>｜<a href="https://www.moj.go.jp/isa/applications/procedures/16-1.html" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">资格外活动许可</a></p>`,
+        secTitle0: "什么是在留资格",
+        secImg0Alt: "在留资格介绍",
+        secText0: `<p>在留资格是入国管理局划定的“可以在日本从事的活动”或者“基于身份的居住资格”。不同资格允许的行为完全不同，如果超出许可范围活动，会被认定为非法劳动。</p>
+        <ul class="list-dot">
+          <li>入境取得上陆许可之后会发放在留卡，法律要求必须随身携带。</li>
+          <li>在留卡记载在留资格、有效期、姓名、国籍、现住址等关键信息。</li>
+          <li>搬家、护照更新、姓名变更，都要在规定期限内向入国管理局或市区町村提交申报。</li>
+          <li>在留资格分为活动类与身份类；留学生所持的“留学”属于活动类资格。</li>
+        </ul>`,
+        secTitle1: "常见的在留资格",
+        secImg1Alt: "常见在留资格一览",
+        secText1: `<p>留学生以及在日外国人最常申请的几类在留资格如下，请对照自己在留卡确认。</p>
+        <ul class="list-dot">
+          <li><strong>留学：</strong>在大学、大学院、专门学校、语言学校学习；仅允许学业，打工必须额外申请资格外活动许可。</li>
+          <li><strong>技术·人文知识·国际业务：</strong>毕业后就职，从事工程师、翻译、商务、行政等专业性工作的工作签证。</li>
+          <li><strong>特定技能：</strong>面向劳动力短缺行业，需要通过技能考试与日语考试。</li>
+          <li><strong>家属滞在：</strong>持有合法在留资格者的配偶与子女；原则不能有偿工作，打工同样需要许可。</li>
+          <li><strong>永住者：</strong>长期居住后可申请，几乎没有活动限制，可以稳定在日本生活。</li>
+        </ul>`,
+        secTitle2: "在留期限",
+        secImg2Alt: "在留期限更新手续",
+        secText2: `<p>每一种在留资格都设有有效期。一旦过期，就属于非法滞留，更新一定要提前准备。</p>
+        <ul class="list-dot">
+          <li>留学资格的有效期常见：半年、1 年、1 年 3 个月、2 年、3 年，由学校与入管局判定。</li>
+          <li>更新申请最早可以在到期前三个月提交。</li>
+          <li>如果在审查期间有效期到期，在结果出来之前暂时合法滞留，但不能拖延。</li>
+          <li>如果在有效期内退学、休学、毕业，需要更换在留资格或者准备离境。</li>
+        </ul>`,
+        secTitle3: "留学生打工规定",
+        secImg3Alt: "资格外活动许可与打工",
+        secText3: `<p>单纯“留学”资格不允许打工，想要兼职，必须向入国管理局申请资格外活动许可并且获批。</p>
+        <ul class="list-dot">
+          <li>获批之后，平时每周上限 28 小时；寒暑假长休期间放宽至每周 40 小时。</li>
+          <li>风俗店、柏青哥、赌博相关场所一律禁止打工。</li>
+          <li>更换兼职单位不需要重新申请许可，但依然不能超出规定时长与行业限制。</li>
+          <li>超时打工、在禁止行业务工，有可能导致资格被取消，甚至被强制遣返。</li>
+        </ul>`,
+        secTitle4: "在留资格出现问题怎么办",
+        secImg4Alt: "在留资格故障应对",
+        secText4: `<p>遇到即将过期、材料不足、在留卡丢失、退学之后滞留等问题，千万不要搁置，尽快联系入国管理局或者学校国际交流课。</p>
+        <ul class="list-dot">
+          <li>丢失在留卡：先到警局开具遗失证明，然后在 14 天之内申请补发。</li>
+          <li>临近到期但是材料来不及准备，主动联系入管局说明情况。</li>
+          <li>退学、被除名之后，原则上需要在三个月内换成新资格或者离开日本。</li>
+          <li>一旦涉嫌非法滞留，不要擅自躲藏或者搬迁，务必咨询入国管理窗口或者专业行政书士。</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 保留所有权利。"
+      },
+      en: {
+        logo: "Kyoto Regional Community Development",
+        nav: ["Home", "Disaster Info", "Public Facilities", "Guide for Int'l Students", "Events & Volunteers", "Support"],
+        sub: {
+          1: ["Earthquake", "Typhoon & Heavy Rain", "Shelters"],
+          2: ["Parks", "Libraries", "City Hall"],
+          3: ["Visa Status", "Housing", "Health Insurance"],
+          4: ["Events", "Volunteers", "Festivals"]
+        },
+        tipIndex: "Go to index",
+        tipTop: "Back to top",
+        heroImgAlt: "Residence card and visa status",
+        heroText: `<p>A status of residence is the legal permission required for foreign nationals to stay in Japan. You must obtain a status matching your planned activities and carry your residence card at all times.</p>
+        <p>Official information is published by the Immigration Services Agency. Be careful with deadlines for enrollment, address changes, part‑time work and renewal.</p>
+        <p><a href="https://www.moj.go.jp/isa/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Immigration Services Agency</a>｜<a href="https://www.moj.go.jp/isa/applications/procedures/index.html" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Residence Procedures</a>｜<a href="https://www.moj.go.jp/isa/applications/procedures/16-1.html" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Permission for Activities Outside Status</a></p>`,
+        secTitle0: "What is a status of residence",
+        secImg0Alt: "Explanation of residence status",
+        secText0: `<p>A status of residence defines what activities you are legally allowed to perform in Japan. Working outside your permitted scope counts as illegal employment.</p>
+        <ul class="list-dot">
+          <li>After landing permission, you receive a residence card and must carry it whenever you are out.</li>
+          <li>The card shows your status, expiry date, name, nationality and residential address.</li>
+          <li>Report address changes, passport renewal or name changes within the required period.</li>
+          <li>Statuses are divided into activity‑based and status‑based; “Student” belongs to the activity‑based category.</li>
+        </ul>`,
+        secTitle1: "Common residence statuses",
+        secImg1Alt: "Common visa statuses",
+        secText1: `<p>These are the most frequently used statuses for international students and foreign residents in Japan.</p>
+        <ul class="list-dot">
+          <li><strong>Student:</strong> For studying at universities, graduate schools, vocational schools or language schools. Part‑time work requires separate permission.</li>
+          <li><strong>Engineer / Specialist in Humanities / International Services:</strong> Work visa for professional jobs after graduation.</li>
+          <li><strong>Specified Skilled Worker:</strong> For labor‑shortage industries; requires skill and Japanese tests.</li>
+          <li><strong>Dependent:</strong> For spouses and children of valid visa holders; paid work needs permission.</li>
+          <li><strong>Permanent Resident:</strong> Can live almost without activity restrictions after long‑term stay.</li>
+        </ul>`,
+        secTitle2: "Period of stay",
+        secImg2Alt: "Renewal of residence period",
+        secText2: `<p>Every residence status has an expiry date. Staying after expiry becomes illegal overstay, so renew early.</p>
+        <ul class="list-dot">
+          <li>Student status may be granted for six months, one year, one year three months, two years or three years.</li>
+          <li>Renewal applications can generally be submitted up to three months before expiry.</li>
+          <li>If expiry falls during screening, you may stay temporarily while waiting for the result.</li>
+          <li>If you graduate, drop out or take a leave, you must change status or prepare to leave Japan.</li>
+        </ul>`,
+        secTitle3: "Rules for student part‑time jobs",
+        secImg3Alt: "Permission for outside activities",
+        secText3: `<p>The “Student” status alone does not allow paid work. You need permission for activities outside your status.</p>
+        <ul class="list-dot">
+          <li>Approved students may work up to 28 hours per week normally; up to 40 hours during long school holidays.</li>
+          <li>Work in adult entertainment, pachinko and gambling‑related businesses is strictly forbidden.</li>
+          <li>You do not need a new permit when changing part‑time jobs, but time limits still apply.</li>
+          <li>Excessive working hours or forbidden jobs can lead to revocation of status and deportation.</li>
+        </ul>`,
+        secTitle4: "If you have residence status trouble",
+        secImg4Alt: "Handling residence troubles",
+        secText4: `<p>If your card is lost, your status is expiring soon or you have trouble after withdrawal, contact immigration or your university’s international office quickly.</p>
+        <ul class="list-dot">
+          <li>If your residence card is lost, report it at a police station and apply for reissue within 14 days.</li>
+          <li>Contact immigration in advance if you cannot prepare documents before renewal.</li>
+          <li>After dropping out or being expelled, you must obtain a new status or leave within three months.</li>
+          <li>Never hide or move away if you risk overstaying; consult immigration or a qualified lawyer.</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 All rights reserved."
+      },
+      ko: {
+        logo: "교토 지역 커뮤니티 조성",
+        nav: ["홈", "지역 재해 정보", "공공 시설", "유학생 생활 가이드", "행사·자원봉사 모집", "지원"],
+        sub: {
+          1: ["지진", "태풍·폭우", "대피소 정보"],
+          2: ["공원", "도서관", "시청"],
+          3: ["체류 자격", "주거", "의료 보험"],
+          4: ["행사", "자원봉사", "축제·행사"]
+        },
+        tipIndex: "인덱스로 가기",
+        tipTop: "상단으로 가기",
+        heroImgAlt: "재류카드와 체류 자격 이미지",
+        heroText: `<p>체류 자격은 외국인이 일본에 합법적으로 머물기 위해 필요한 자격입니다. 일본에 입국한 외국인은 자신의 활동에 맞는 체류 자격을 취득하고 재류카드를 항상 소지해야 합니다.</p>
+        <p>정식 절차는 입국재류관리청 홈페이지에서 확인하세요. 유학, 주소 변경, 아르바이트, 갱신은 기한 준수가 매우 중요합니다.</p>
+        <p><a href="https://www.moj.go.jp/isa/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">입국재류관리청</a>｜<a href="https://www.moj.go.jp/isa/applications/procedures/index.html" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">체류 절차</a>｜<a href="https://www.moj.go.jp/isa/applications/procedures/16-1.html" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">자격 외 활동 허가</a></p>`,
+        secTitle0: "체류 자격이란 무엇인가",
+        secImg0Alt: "체류 자격 설명",
+        secText0: `<p>체류 자격은 입국관리청이 정한 “일본에서 할 수 있는 활동” 또는 “신분에 기반한 체류 자격”입니다. 자격마다 허용되는 행동이 정해져 있으며 범위를 넘으면 불법 취업이 됩니다.</p>
+        <ul class="list-dot">
+          <li>상륙 허가를 받으면 재류카드가 발급되며 항상 휴대해야 합니다.</li>
+          <li>카드에는 체류 자격, 만료일, 이름, 국적, 주소 등이 기재됩니다.</li>
+          <li>주소 변경, 여권 갱신, 이름 변경 시 정해진 기간 안에 신고해야 합니다.</li>
+          <li>체류 자격은 활동형과 신분형으로 나뉘며, 유학생의 “유학”은 활동형에 해당합니다.</li>
+        </ul>`,
+        secTitle1: "자주 쓰이는 체류 자격",
+        secImg1Alt: "주요 체류 자격 목록",
+        secText1: `<p>유학생과 일본 거주 외국인이 자주 취득하는 체류 자격입니다.</p>
+        <ul class="list-dot">
+          <li><strong>유학：</strong>대학, 대학원, 전문학교, 일본어학교에서 공부하는 사람. 아르바이트를 하려면 별도로 자격 외 활동 허가가 필요합니다.</li>
+          <li><strong>기술·인문지식·국제업무：</strong>졸업 후 전문 업무에 종사하기 위한 취업 비자입니다.</li>
+          <li><strong>특정 기능：</strong>인력 부족 분야 취업용으로 기능 시험과 일본어 시험 합격이 필요합니다.</li>
+          <li><strong>가족 체재：</strong>유효한 체류 자격 소지자의 배우자와 자녀. 유상 노동은 허가가 필요합니다.</li>
+          <li><strong>영주자：</strong>장기 체류 후 취득 가능하며 활동 제한이 거의 없습니다.</li>
+        </ul>`,
+        secTitle2: "체류 기간",
+        secImg2Alt: "체류 기간 갱신 절차",
+        secText2: `<p>모든 체류 자격에는 만료일이 있습니다. 기한이 지나면 불법 체류가 되므로 미리 갱신을 준비해야 합니다.</p>
+        <ul class="list-dot">
+          <li>유학 자격은 보통 6개월, 1년, 1년 3개월, 2년, 3년 중 하나가 부여됩니다.</li>
+          <li>갱신 신청은 만료 3개월 전부터 접수할 수 있습니다.</li>
+          <li>심사 중 기한이 지나도 결과를 기다리는 동안 일시적으로 합법 체류가 인정됩니다.</li>
+          <li>기한 안에 졸업, 휴학, 제적이 생기면 자격 변경 또는 출국 준비가 필요합니다.</li>
+        </ul>`,
+        secTitle3: "유학생 아르바이트 규정",
+        secImg3Alt: "자격 외 활동 허가와 아르바이트",
+        secText3: `<p>오직 “유학” 자격만으로는 아르바이트를 할 수 없습니다. 반드시 자격 외 활동 허가를 받아야 합니다.</p>
+        <ul class="list-dot">
+          <li>허가를 받으면 평소 주 28시간 이내, 장기 방학 기간에는 주 40시간 이내로 일할 수 있습니다.</li>
+          <li>풍속 영업, 파칭코, 도박 관련 업소에서의 근무는 절대 금지됩니다.</li>
+          <li>아르바이트 직장을 바꿔도 허가를 다시 받을 필요는 없지만 규칙을 지켜야 합니다.</li>
+          <li>시간 초과나 금지 업종 근무는 체류 자격 취소 및 강제 퇴거 사유가 됩니다.</li>
+        </ul>`,
+        secTitle4: "체류 자격에 문제가 생겼을 때",
+        secImg4Alt: "체류 문제 대응",
+        secText4: `<p>재류카드 분실, 기한 임박, 제적 후 체류 등 문제가 생기면 방치하지 말고 빨리 입국관리청이나 학교 국제교류과에 상담하세요.</p>
+        <ul class="list-dot">
+          <li>재류카드를 잃어버렸다면 경찰서에 분실 신고 후 14일 이내에 재발급 신청을 합니다.</li>
+          <li>갱신 서류 준비가 늦어질 것 같으면 미리 입국관리청에 상담하세요.</li>
+          <li>제적되면 원칙적으로 3개월 안에 새 체류 자격을 얻거나 출국해야 합니다.</li>
+          <li>불법 체류가 의심될 때 함부로 이사하거나 숨지 말고 전문가와 상담하세요.</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 무단 전재 및 재배포 금지."
+      }
+    };
+    let currentLang = "ja";
+  </script>
+
+  <header class="sticky top-0 z-50 bg-white shadow-sm">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="font-bold text-lg text-warmpink-dark" id="logo-text">京都地域まちづくり</div>
+      <nav class="hidden md:flex items-center gap-6">
+        <div class="nav-item relative py-2">
+          <a href="top.html" class="hover:text-warmpink-dark transition-colors nav0">トップ</a>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav1">地域防災情報<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="jishin.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-0">地震</a>
+            <a href="taifuu.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-1">台風・豪雨</a>
+            <a href="hinanjyo.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-2">避難所情報</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav2">公共施設<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="kouen.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-0">公園</a>
+            <a href="tosyokan.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-1">図書館</a>
+            <a href="shiyakusyo.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-2">市役所</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav3">留学生生活ガイド<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="zairyu.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-0">在留資格</a>
+            <a href="sumai.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-1">住まい</a>
+            <a href="healthy.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-2">医療保険</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav4">イベント・ボランティア募集<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="ibento.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-0">イベント</a>
+            <a href="volunteer.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-1">ボランティア</a>
+            <a href="matsuri.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-2">祭り・行事</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="help.html" class="hover:text-warmpink-dark transition-colors nav5">支援</a>
+        </div>
+      </nav>
+      <div class="relative">
+        <button id="langBtn" class="px-3 py-1 border border-warmpink-base rounded hover:bg-warmpink-light transition-colors">
+          <i class="fa fa-globe mr-1"></i>日本語
+        </button>
+        <div id="langMenu" class="absolute right-0 mt-1 bg-white shadow rounded w-36 hidden">
+          <button onclick="setLang('ja')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">日本語</button>
+          <button onclick="setLang('zh')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">中文</button>
+          <button onclick="setLang('en')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">English</button>
+          <button onclick="setLang('ko')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">한국어</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container mx-auto px-4 pb-24 space-y-20">
+    <!-- Hero -->
+    <section class="pt-16">
+      <div class="w-full img-zoom aspect-[16/6]">
+        <img src="img/zairyu_hero.png" class="w-full h-full object-cover" id="heroImg" alt="">
+      </div>
+      <div id="heroText" class="mt-6 text-center text-lg text-gray-600 max-w-3xl mx-auto leading-relaxed para-space"></div>
+    </section>
+
+    <div class="section-wrap space-y-20">
+      <!-- 0 -->
+      <section>
+        <h3 id="secTitle0" class="text-xl font-bold mb-4">在留資格とは何か</h3>
+        <div class="center-img-box">
+          <img src="img/zairyu0.jpg" class="w-full h-full object-cover" id="secImg0" alt="">
+        </div>
+        <div id="secText0" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 1 -->
+      <section>
+        <h3 id="secTitle1" class="text-xl font-bold mb-4">よく使われる在留資格</h3>
+        <div class="center-img-box">
+          <img src="img/zairyu1.png" class="w-full h-full object-cover" id="secImg1" alt="">
+        </div>
+        <div id="secText1" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 2 -->
+      <section>
+        <h3 id="secTitle2" class="text-xl font-bold mb-4">在留期限</h3>
+        <div class="center-img-box">
+          <img src="img/zairyu2.png" class="w-full h-full object-cover" id="secImg2" alt="">
+        </div>
+        <div id="secText2" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 3 -->
+      <section>
+        <h3 id="secTitle3" class="text-xl font-bold mb-4">留学生のアルバイト規定</h3>
+        <div class="center-img-box">
+          <img src="img/zairyu3.jpg" class="w-full h-full object-cover" id="secImg3" alt="">
+        </div>
+        <div id="secText3" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 4 -->
+      <section>
+        <h3 id="secTitle4" class="text-xl font-bold mb-4">在留資格にトラブルが起きたら</h3>
+        <div class="center-img-box">
+          <img src="img/zairyu4.jpg" class="w-full h-full object-cover" id="secImg4" alt="">
+        </div>
+        <div id="secText4" class="text-align-bound para-space"></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="back-btn btn-index">
+    <i class="fa fa-home"></i>
+    <span class="tooltip -top-8 left-1/2 -translate-x-1/2" id="tipIndex">トップページへ</span>
+    <a href="index.html" class="absolute inset-0"></a>
+  </div>
+  <div class="back-btn btn-top">
+    <i class="fa fa-arrow-up"></i>
+    <span class="tooltip -top-8 left-1/2 -translate-x-1/2" id="tipTop">ページ上部へ</span>
+  </div>
+
+  <footer class="py-6 text-center text-sm bg-white">
+    <p id="footerText">© 2026 KCGI group 53 無断複写・転載を禁じます。</p>
+  </footer>
+
+  <script>
+    function renderTable(tableData) {
+      // 不再渲染雨量表格，保留函数防止报错
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      const t = langData[lang];
+      document.getElementById("logo-text").innerText = t.logo;
+      document.querySelector(".nav0").innerText = t.nav[0];
+      document.querySelector(".nav1").innerHTML = t.nav[1] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav2").innerHTML = t.nav[2] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav3").innerHTML = t.nav[3] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav4").innerHTML = t.nav[4] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav5").innerText = t.nav[5];
+      document.querySelector(".sub1-0").innerText = t.sub[1][0];
+      document.querySelector(".sub1-1").innerText = t.sub[1][1];
+      document.querySelector(".sub1-2").innerText = t.sub[1][2];
+      document.querySelector(".sub2-0").innerText = t.sub[2][0];
+      document.querySelector(".sub2-1").innerText = t.sub[2][1];
+      document.querySelector(".sub2-2").innerText = t.sub[2][2];
+      document.querySelector(".sub3-0").innerText = t.sub[3][0];
+      document.querySelector(".sub3-1").innerText = t.sub[3][1];
+      document.querySelector(".sub3-2").innerText = t.sub[3][2];
+      document.querySelector(".sub4-0").innerText = t.sub[4][0];
+      document.querySelector(".sub4-1").innerText = t.sub[4][1];
+      document.querySelector(".sub4-2").innerText = t.sub[4][2];
+      document.getElementById("heroImg").alt = t.heroImgAlt;
+      document.getElementById("heroText").innerHTML = t.heroText;
+      document.getElementById("secTitle0").innerText = t.secTitle0;
+      document.getElementById("secImg0").alt = t.secImg0Alt;
+      document.getElementById("secText0").innerHTML = t.secText0;
+      document.getElementById("secTitle1").innerText = t.secTitle1;
+      document.getElementById("secImg1").alt = t.secImg1Alt;
+      document.getElementById("secText1").innerHTML = t.secText1;
+      document.getElementById("secTitle2").innerText = t.secTitle2;
+      document.getElementById("secImg2").alt = t.secImg2Alt;
+      document.getElementById("secText2").innerHTML = t.secText2;
+      document.getElementById("secTitle3").innerText = t.secTitle3;
+      document.getElementById("secImg3").alt = t.secImg3Alt;
+      document.getElementById("secText3").innerHTML = t.secText3;
+      document.getElementById("secTitle4").innerText = t.secTitle4;
+      document.getElementById("secImg4").alt = t.secImg4Alt;
+      document.getElementById("secText4").innerHTML = t.secText4;
+      document.getElementById("footerText").innerText = t.footer;
+      const langName = { ja: "日本語", zh: "中文", en: "English", ko: "한국어" };
+      document.getElementById("langBtn").innerHTML = `<i class="fa fa-globe mr-1"></i>${langName[lang]}`;
+      document.getElementById("langMenu").classList.add("hidden");
+      document.getElementById("tipIndex").innerText = t.tipIndex;
+      document.getElementById("tipTop").innerText = t.tipTop;
+    }
+
+    const langBtn = document.getElementById("langBtn");
+    const langMenu = document.getElementById("langMenu");
+    langBtn.onclick = () => langMenu.classList.toggle("hidden");
+    document.addEventListener("click", (e) => {
+      if (!langBtn.contains(e.target) && !langMenu.contains(e.target)) {
+        langMenu.classList.add("hidden");
+      }
+    });
+
+    setLang("ja");
+
+    const btnTop = document.querySelector(".btn-top");
+    const btnIndex = document.querySelector(".btn-index");
+    function toggleBackButtons() {
+      if (window.scrollY > 120) {
+        btnTop.classList.remove("opacity-0", "invisible");
+        btnIndex.classList.remove("opacity-0", "invisible");
+      } else {
+        btnTop.classList.add("opacity-0", "invisible");
+        btnIndex.classList.add("opacity-0", "invisible");
+      }
+    }
+    window.addEventListener("scroll", toggleBackButtons);
+    toggleBackButtons();
+    btnTop.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  </script>
+</body>
+</html>
+

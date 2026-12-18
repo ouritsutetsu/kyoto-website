@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>トップ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            warmpink: {
+              light: '#fff3f6',
+              base: '#f8c8d2',
+              dark: '#ec9fb4'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .nav-dropdown {
+        @apply absolute top-full left-0 bg-white shadow-lg rounded-md w-44 invisible opacity-0 transition-all duration-200 z-50;
+      }
+      .nav-item:hover > .nav-dropdown {
+        @apply visible opacity-100;
+      }
+      .carousel-item {
+        @apply absolute inset-0 w-full h-full object-cover transition-opacity duration-700;
+      }
+      .img-zoom {
+        @apply overflow-hidden rounded-xl;
+      }
+      .img-zoom img {
+        @apply transition-transform duration-500 ease-in-out;
+      }
+      .img-zoom:hover img {
+        @apply scale-110;
+      }
+      /* 灾害图片边框，不控制尺寸 */
+      .disaster-img {
+        border: 3px solid #f8c8d2;
+        border-radius: 16px;
+        padding: 6px;
+        background-color: #fff;
+        box-shadow: 0 4px 14px rgba(236, 159, 180, 0.12);
+      }
+      .back-btn {
+      @apply fixed z-40 w-11 h-11 rounded-full bg-white shadow-lg flex items-center justify-center text-warmpink-dark hover:bg-warmpink-light transition-all border border-warmpink-base;
+      }
+      .tooltip {
+      @apply absolute whitespace-nowrap bg-gray-700 text-white text-xs px-2 py-1 rounded opacity-0 pointer-events-none transition-opacity;
+      }
+      .back-btn:hover .tooltip {
+      @apply opacity-100;
+      }
+      .btn-index {
+      @apply left-4 bottom-4;
+      }
+      .btn-top {
+      @apply right-4 bottom-4;
+      }
+    }
+    body {
+      background-color: #fff3f6;
+    }
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+    .timeline-year {
+      font-weight: 700;
+      color: #ec9fb4;
+      grid-column: 2;
+      text-align: left;
+      white-space: nowrap;
+      margin-bottom: 4px;
+    }
+    .timeline-text {
+      background-color: #fff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 14px rgba(236, 159, 180, 0.12);
+      line-height: 1.7;
+      grid-column: 2;
+    }
+    .timeline-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background-color: #ec9fb4;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 2px #ec9fb4;
+      margin: 8px 0 0;
+      grid-column: 1;
+    }
+    .timeline-left .timeline-year,
+    .timeline-left .timeline-text,
+    .timeline-right .timeline-year,
+    .timeline-right .timeline-text {
+      grid-column: unset;
+      text-align: left;
+    }
+    @media (max-width: 768px) {
+      .timeline-row {
+        grid-template-columns: 32px 1fr;
+      }
+      .timeline-dot {
+        display: block;
+      }
+    }
+  </style>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+  </style>
+</head>
+<body class="font-sans text-gray-700">
+  <script>
+    const langData = {
+      ja: {
+        logo: "京都地域まちづくり",
+        nav: ["トップ", "地域防災情報", "公共施設", "留学生生活ガイド", "イベント・ボランティア募集", "支援"],
+        sub: {
+          1: ["地震", "台風・豪雨", "避難所情報"],
+          2: ["公園", "図書館", "市役所"],
+          3: ["在留資格", "住まい", "医療保険"],
+          4: ["イベント", "ボランティア", "祭り・行事"]
+        },
+        tipIndex: "トップページへ",
+        tipTop: "ページ上部へ",
+        goal11Title: "目標11：持続可能な都市とコミュニティ",
+        goal11Text: "目標11は、都市や人々の居住地を包摂的、安全、強靭かつ持続可能なものにすることを目指します。<br>京都のような歴史都市において、災害リスクを理解し、防災の備えを進めることは、持続可能なまちづくりに欠かせません。<br>このページでは京都の災害の歴史、そして代表的な自然災害の特徴と備え方を紹介します。<br>",
+        kyotoIntroTitle: "京都について",
+        kyotoIntroText: "京都は千年以上日本の首都として発展した歴史都市で、山に囲まれた盆地に位置しています。美しい自然と古い寺社が共存する一方、地理的な理由から地震、台風、集中豪雨などさまざまな自然災害に見舞われてきました。地域住民や来日留学生が災害リスクを知り、落ち着いて避難できるよう情報をまとめています。",
+        timelineTitle: "京都 過去50年の自然災害 年表",
+        timeline: [
+          {y: "1978年", t: "宮城県沖地震の余波で京都全域に揺れを観測。古い建物や家具転倒に注意が必要でした。"},
+          {y: "1995年", t: "阪神・淡路大震災で京都でも震度4を観測。一部の建物やライフラインに影響が出ました。"},
+          {y: "2004年", t: "台風23号により、京都府内で河川氾濫や土砂災害が多発しました。"},
+          {y: "2013年", t: "台風18号の影響で宇治川周辺に浸水被害が発生し、避難所も開設されました。"},
+          {y: "2018年", t: "平成30年7月豪雨では土砂崩れや浸水が相次ぎ、人的被害も報告されています。"},
+          {y: "2021年", t: "台風20号による集中豪雨で一部地域に避難指示が発令されました。"}
+        ],
+        disaster: [
+          {
+            title: "地震",
+            text: "京都盆地地下には複数の活断層が分布しており、いつ大きな地震が発生してもおかしくありません。揺れが強い場合、古い木造の町家や寺社は倒壊のリスクが高く、室内ではタンス・本棚などの大型家具が転倒し、ガラスが飛散して怪我をする恐れがあります。また、配管破損や電気火災といった二次災害も非常に危険です。日頃から非常持ち出し袋を用意し、家具を壁に固定し、自宅から最寄りの避難所までの経路を確認しておくことが重要です。地震発生時はまず身を守り、揺れが収まってから落ち着いて避難行動を取りましょう。"
+          },
+          {
+            title: "台風",
+            text: "毎年夏から秋にかけて、日本列島には多くの台風が接近・上陸します。台風は強烈な風と長時間の大雨を同時にもたらし、屋根の破損、樹木の倒木、電線切断といった被害を引き起こします。京都は盆地であるため、山間部では土砂崩れ、河川沿いでは増水や氾濫の危険が急激に高まります。気象庁が発表する台風情報や警報をこまめに確認し、台風が接近する前に戸締まりや排水溝の掃除を済ませましょう。暴風圏に入ったあとは、無理に外出せず、崖や川の近くに絶対に近づかないでください。"
+          },
+          {
+            title: "大雨",
+            text: "局地的な集中豪雨は、短時間に極めて多くの雨を降らせるため、予測が難しく、突発的に危険な状況を生み出します。雨が大量に流れ込むと、河川の水位が急速に上昇し、堤防を越えて浸水が広がるほか、山の斜面が水分を含んで崩れ落ちる土砂災害が発生しやすくなります。雨音が急に激しくなったり、地面から水が湧き出したりする兆候を見つけたら、ためらわずに高台へ避難してください。市から発令される避難情報をしっかり把握し、早めに安全な場所へ移動することが被害を抑える鍵です。"
+          },
+          {
+            title: "津波",
+            text: "京都府の丹後地方をはじめとする沿岸地域は、巨大地震に伴う津波のリスクを抱えています。津波は何度も押し寄せる特徴があり、一度引いたあとにさらに大きな波が襲ってくることも珍しくありません。大きな揺れを感じたら、津波警報がまだ出ていなくても、すぐに海岸から離れ、標高の高い場所へ向かわなければなりません。津波避難ビルや指定された高台の位置を事前に調べ、家族同士で避難ルールを話し合っておきましょう。海辺で生活・観光する際は、常に地震と津波の危険を意識する必要があります。"
+          }
+        ],
+        footer: "© 2026 KCGI group 53 無断複写・転載を禁じます。"
+      },
+      zh: {
+        logo: "京都地域营造",
+        nav: ["首页", "地域防灾信息", "公共设施", "留学生生活指南", "活动·志愿者招募", "支援"],
+        sub: {
+          1: ["地震", "台风·暴雨", "避难所信息"],
+          2: ["公园", "图书馆", "市政厅"],
+          3: ["在留资格", "住房", "医疗保险"],
+          4: ["活动", "志愿者", "祭典·活动"]
+        },
+        tipIndex: "返回首页",
+        tipTop: "回到顶部",
+        goal11Title: "目标11：可持续城市与社区",
+        goal11Text: "目标11旨在建设包容、安全、有抵御灾害能力且可持续的人类聚居地。<br>京都作为历史古都，了解灾害风险、做好防灾准备，是可持续城市建设不可或缺的一环。<br>本页面介绍京都灾害历史，以及典型自然灾害的特点与应对方式。<br>",
+        kyotoIntroTitle: "关于京都",
+        kyotoIntroText: "京都拥有上千年作为日本都城的历史，坐落于群山环抱的盆地之中。这里自然风光优美、古寺神社林立，但特殊地形让它长期面临地震、台风、短时暴雨等灾害威胁。我们整理相关信息，方便本地居民与赴日留学生认识风险、冷静避难。",
+        timelineTitle: "京都近50年自然灾害年表",
+        timeline: [
+          {y: "1978年", t: "宫城县近海地震波及京都，全域观测到摇晃，需要留意老旧建筑与家具倾倒风险。"},
+          {y: "1995年", t: "阪神淡路大地震，京都测得震度4，部分建筑与生命线受到影响。"},
+          {y: "2004年", t: "23号台风过境，府内多处发生河水泛滥与泥石流灾害。"},
+          {y: "2013年", t: "18号台风导致宇治川周边浸水，同时开设避难所。"},
+          {y: "2018年", t: "平成30年7月暴雨引发塌方与洪水，并有人员伤亡报告。"},
+          {y: "2021年", t: "20号台风带来强降雨，部分区域发布避难指示。"}
+        ],
+        disaster: [
+          {
+            title: "地震",
+            text: "京都盆地下方分布着多条活断层，随时有可能发生强震。剧烈摇晃时，老式木造民居、古寺容易坍塌；衣柜、书架等大件家具倾倒，玻璃飞溅，极易造成受伤。管线破裂、电气起火等次生灾害同样十分危险。平时备好应急包，把家具固定在墙上，熟记从家到最近避难所的路线。地震来时先保护自己，等摇晃平息之后再有序撤离。"
+          },
+          {
+            title: "台风",
+            text: "每年夏秋，大量台风逼近日本。台风伴随狂风与持续暴雨，会损坏屋顶、吹倒树木、扯断电线。京都地处盆地，山区容易发生泥石流，沿河地带水位暴涨，有泛滥风险。请持续关注气象预警，台风来临前关好门窗、清理排水沟。进入暴风圈后不要强行外出，远离山崖与河道。"
+          },
+          {
+            title: "暴雨",
+            text: "局部短时暴雨突发性强、难以预测，短时间降下巨量雨水，快速抬升河流水位，造成漫堤洪水；山体吸饱水分之后极易滑坡。如果发现雨势突然变大、地面涌水，请立刻向高地撤离。留意政府发布的避难通知，提早转移是降低伤亡的关键。"
+          },
+          {
+            title: "海啸",
+            text: "以丹后地区为首的京都沿海地带，存在大地震诱发海啸的风险。海啸会反复来袭，一波退去之后，往往紧跟着更大的浪。一旦感受到强烈摇晃，就算还没有海啸警报，也要马上离开海边，前往高地或者海啸避难大楼。提前确认避难地点，和家人约定避险方案；在海边生活、游玩时，时刻警惕地震与海啸。"
+          }
+        ],
+        footer: "© 2026 KCGI group 53 保留所有权利。"
+      },
+      en: {
+        logo: "Kyoto Regional Community Development",
+        nav: ["Home", "Disaster Info", "Public Facilities", "Guide for Int'l Students", "Events & Volunteers", "Support"],
+        sub: {
+          1: ["Earthquake", "Typhoon & Heavy Rain", "Shelters"],
+          2: ["Parks", "Libraries", "City Hall"],
+          3: ["Visa Status", "Housing", "Health Insurance"],
+          4: ["Events", "Volunteers", "Festivals"]
+        },
+        tipIndex: "Go to index",
+        tipTop: "Back to top",
+        goal11Title: "Goal 11: Sustainable Cities and Communities",
+        goal11Text: "SDG Goal 11 aims to make human settlements inclusive, safe, resilient and sustainable. <br>For historic cities like Kyoto, understanding disaster risks and preparing for emergencies is essential for sustainable urban development. <br>This page introduces Kyoto’s disaster history and how to respond to typical natural hazards.<br>",
+        kyotoIntroTitle: "About Kyoto",
+        kyotoIntroText: "Kyoto served as Japan’s capital for more than a thousand years and lies in a basin surrounded by mountains. It balances beautiful nature and ancient temples, yet its geography exposes it to earthquakes, typhoons and sudden heavy rain. This guide helps residents and international students recognise risks and evacuate calmly.",
+        timelineTitle: "Timeline: Natural Disasters in Kyoto (Past 50 Years)",
+        timeline: [
+          {y: "1978", t: "An earthquake off Miyagi Prefecture shook all of Kyoto; old buildings and falling furniture required caution."},
+          {y: "1995", t: "The Great Hanshin-Awaji Earthquake brought Shindo 4 shaking to Kyoto; some buildings and utilities were affected."},
+          {y: "2004", t: "Typhoon No.23 caused river flooding and landslides across Kyoto Prefecture."},
+          {y: "2013", t: "Typhoon No.18 flooded areas around the Uji River, and evacuation shelters opened."},
+          {y: "2018", t: "Heavy rain in July 2018 triggered landslides and flooding with casualties reported."},
+          {y: "2021", t: "Heavy rain from Typhoon No.20 led to evacuation orders in parts of Kyoto."}
+        ],
+        disaster: [
+          {
+            title: "Earthquake",
+            text: "Multiple active faults lie beneath the Kyoto Basin, so a powerful quake could strike at any time. Strong shaking may collapse old wooden townhouses and temples; tall furniture can topple and shattered glass can injure people. Secondary hazards such as broken pipes and electrical fires are also dangerous. Prepare an emergency bag, secure furniture, and memorise the route to the nearest shelter. Protect yourself first during shaking and evacuate calmly once it stops."
+          },
+          {
+            title: "Typhoon",
+            text: "Many typhoons approach or strike Japan each summer and autumn. They bring violent winds and prolonged rain, damaging roofs, felling trees and cutting power lines. Because Kyoto sits in a basin, mountain areas face landslides while rivers may swell and overflow. Follow weather warnings closely, secure your home and clear drains before arrival. Do not go out once high winds begin and stay away from cliffs and rivers."
+          },
+          {
+            title: "Heavy Rain",
+            text: "Localised downpours strike suddenly and are hard to forecast. They rapidly raise river levels and cause flooding; waterlogged hillsides easily slide. If rain intensifies sharply or groundwater seeps up, move to higher ground immediately. Watch official evacuation notices and move early to reduce harm."
+          },
+          {
+            title: "Tsunami",
+            text: "Coastal Kyoto, especially the Tango region, faces tsunami risk after large earthquakes. Tsunamis arrive in successive waves; a retreating sea may be followed by an even larger surge. If you feel strong shaking, leave the coast at once for high ground or a designated tsunami shelter, even before an official warning. Know evacuation spots and make a family plan; stay alert near the sea."
+          }
+        ],
+        footer: "© 2026 KCGI group 53 All rights reserved."
+      },
+      ko: {
+        logo: "교토 지역 커뮤니티 조성",
+        nav: ["홈", "지역 재해 정보", "공공 시설", "유학생 생활 가이드", "행사·자원봉사 모집", "지원"],
+        sub: {
+          1: ["지진", "태풍·폭우", "대피소 정보"],
+          2: ["공원", "도서관", "시청"],
+          3: ["체류 자격", "주거", "의료 보험"],
+          4: ["행사", "자원봉사", "축제·행사"]
+        },
+        tipIndex: "인덱스로 가기",
+        tipTop: "상단으로 가기",
+        goal11Title: "목표11：지속 가능한 도시와 공동체",
+        goal11Text: "목표11은 도시와 거주지를 포용적이고 안전하며 회복력 있고 지속 가능하게 만드는 것을 목표로 합니다. 교토와 같은 역사 도시에서 재해 위험을 이해하고 방재 준비를 진행하는 것은 지속 가능한 도시 만들기에 필수적입니다. 이 페이지에서는 교토의 재해 역사와 대표적인 자연재해의 특징, 대비 방법을 소개합니다.",
+        kyotoIntroTitle: "교토 소개",
+        kyotoIntroText: "교토는 천여 년간 일본의 수도였던 역사 도시로 산으로 둘러싸인 분지에 자리 잡고 있습니다.<br> 아름다운 자연과 고찰이 어우러지지만 지리적 특성상 지진, 태풍, 집중호우 등 여러 자연재해를 겪어 왔습니다. <br>지역 주민과 유학생들이 위험을 인지하고 침착하게 대피할 수 있도록 정보를 정리했습니다.<br>",
+        timelineTitle: "교토 최근 50년 자연재해 연표",
+        timeline: [
+          {y: "1978년", t: "미야기현 앞바다 지진의 여파로 교토 전역에서 흔들림이 관측되었습니다. 오래된 건물과 가구 전도에 주의해야 했습니다."},
+          {y: "1995년", t: "한신·아와지 대지진으로 교토에서도 진도 4가 관측되었고 일부 건물과 생활 인프라에 피해가 발생했습니다."},
+          {y: "2004년", t: "제23호 태풍으로 하천 범람과 산사태가 교토부 내에서 잇따라 발생했습니다."},
+          {y: "2013년", t: "제18호 태풍의 영향으로 우지강 주변에 침수 피해가 생겨 대피소가 열렸습니다."},
+          {y: "2018년", t: "헤이세이 30년 7월 호우로 산사태와 침수가 잇따르며 인명 피해도 보고되었습니다."},
+          {y: "2021년", t: "제20호 태풍의 집중호우로 일부 지역에 대피 명령이 내려졌습니다."}
+        ],
+        disaster: [
+          {
+            title: "지진",
+            text: "교토 분지 지하에는 여러 활단층이 분포해 언제 큰 지진이 발생해도 이상하지 않습니다. 강한 흔들림이 발생하면 오래된 목조 가옥과 사찰이 무너질 위험이 크고, 장롱이나 책장 같은 큰 가구가 넘어지고 유리가 깨져 부상을 입을 수 있습니다. 배관 파손과 전기 화재 같은 2차 재해도 매우 위험합니다. 평소 비상 가방을 준비하고 가구를 벽에 고정한 뒤 집에서 가장 가까운 대피소까지의 길을 파악해 두세요. 지진이 발생하면 먼저 몸을 보호하고 흔들림이 멈춘 뒤 차분하게 대피하십시오."
+          },
+          {
+            title: "태풍",
+            text: "매년 여름부터 가을까지 많은 태풍이 일본에 접근합니다. 태풍은 강한 바람과 오랜 시간의 폭우를 동반해 지붕 파손, 나무 쓰러짐, 전선 끊김 등 피해를 일으킵니다. 교토는 분지이기 때문에 산간 지역에서는 산사태 위험이 커지고 하천 주변에서는 물이 불어 범람할 위험이 높아집니다. 기상청의 태풍 정보와 경보를 자주 확인하고 태풍이 다가오기 전에 창문을 잠그고 배수로를 정리하세요. 폭풍권 안에 들어간 뒤에는 억지로 외출하지 말고 절벽과 하천 가까이에 가지 마십시오."
+          },
+          {
+            title: "집중호우",
+            text: "국지성 집중호우는 예측하기 어렵고 짧은 시간에 많은 비를 쏟아내 갑자기 위험한 상황을 만듭니다. 비가 많이 흘러들면 하천 수위가 급격히 올라가 제방을 넘어 침수가 퍼지고, 산비탈이 물을 머금고 무너지는 산사태가 발생하기 쉬워집니다. 비 소리가 갑자기 커지거나 땅에서 물이 솟아오르는 징후가 보이면 망설이지 말고 높은 곳으로 대피하세요. 시에서 내리는 대피 정보를 잘 확인하고 미리 안전한 곳으로 이동하는 것이 피해를 줄이는 핵심입니다."
+          },
+          {
+            title: "쓰나미",
+            text: "교토부 탄고 지방을 비롯한 해안 지역은 큰 지진 뒤 쓰나미가 밀려올 위험이 있습니다. 쓰나미는 여러 차례 밀려오며 한 번 물러간 뒤 더 큰 파도가 덮칠 수도 있습니다. 큰 흔들림을 느꼈다면 쓰나미 경보가 아직 없어도 바다에서 즉시 떠나 높은 곳으로 가야 합니다. 쓰나미 대피 빌딩이나 지정된 높은 곳의 위치를 미리 확인하고 가족과 대피 규칙을 이야기해 두세요. 바닷가에서 생활하거나 관광할 때는 항상 지진과 쓰나미의 위험을 염두에 두어야 합니다."
+          }
+        ],
+        footer: "© 2026 KCGI group 53 무단 전재 및 재배포 금지."
+      }
+    }
+    let currentLang = "ja";
+  </script>
+  <header class="sticky top-0 z-50 bg-white shadow-sm">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="font-bold text-lg text-warmpink-dark" id="logo-text">京都地域まちづくり</div>
+      <nav class="hidden md:flex items-center gap-6">
+        <div class="nav-item relative py-2">
+          <a href="top.html" class="hover:text-warmpink-dark transition-colors nav0">トップ</a>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav1">地域防災情報<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="jishin.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-0">地震</a>
+            <a href="taifuu.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-1">台風・豪雨</a>
+            <a href="hinanjyo.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-2">避難所情報</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav2">公共施設<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="kouen.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-0">公園</a>
+            <a href="tosyokan.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-1">図書館</a>
+            <a href="shiyakusyo.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-2">市役所</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav3">留学生生活ガイド<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="zairyu.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-0">在留資格</a>
+            <a href="sumai.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-1">住まい</a>
+            <a href="healthy.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-2">医療保険</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav4">イベント・ボランティア募集<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="ibento.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-0">イベント</a>
+            <a href="volunteer.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-1">ボランティア</a>
+            <a href="matsuri.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-2">祭り・行事</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="help.html" class="hover:text-warmpink-dark transition-colors nav5">支援</a>
+        </div>
+      </nav>
+      <div class="relative">
+        <button id="langBtn" class="px-3 py-1 border border-warmpink-base rounded hover:bg-warmpink-light transition-colors">
+          <i class="fa fa-globe mr-1"></i>日本語
+        </button>
+        <div id="langMenu" class="absolute right-0 mt-1 bg-white shadow rounded w-36 hidden">
+          <button onclick="setLang('ja')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">日本語</button>
+          <button onclick="setLang('zh')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">中文</button>
+          <button onclick="setLang('en')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">English</button>
+          <button onclick="setLang('ko')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">한국어</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main class="container mx-auto px-4 pb-24 space-y-20">
+    <!-- 1. SDGs Goal11 -->
+    <section class="pt-16">
+      <h2 id="goal11Title" class="text-[clamp(1.8rem,4vw,2.4rem)] font-bold text-center mb-6">目標11：持続可能な都市とコミュニティ</h2>
+      <p id="goal11Text" class="max-w-4xl mx-auto text-gray-600 leading-relaxed text-center text-lg"></p>
+    </section>
+    <!-- 2. About Kyoto -->
+    <section>
+      <div class="grid md:grid-cols-2 gap-10 items-center">
+        <div>
+          <h3 id="kyotoIntroTitle" class="text-2xl font-bold mb-4">京都について</h3>
+          <p id="kyotoIntroText" class="text-gray-600 leading-relaxed"></p>
+        </div>
+        <div class="img-zoom shadow-md w-full aspect-[4/5] md:aspect-[3/4]">
+          <img src="img/top1.jpg" class="w-full h-full object-cover" alt="京都">
+        </div>
+      </div>
+    </section>
+    <!-- 3. Timeline -->
+    <section class="py-16 rounded-2xl bg-warmpink-light/40 px-4 md:px-10">
+      <h3 id="timelineTitle" class="text-2xl font-bold text-center mb-12">京都 過去50年の自然災害 年表</h3>
+      <div class="max-w-4xl mx-auto" id="timelineWrap">
+      </div>
+    </section>
+    <!-- 4. Disasters -->
+    <section id="disasterWrap" class="space-y-20">
+      <div class="grid md:grid-cols-2 gap-8 items-center">
+        <div class="img-zoom disaster-img shadow-md aspect-[4/3] md:aspect-[5/4]">
+          <img src="img/top2.png" class="w-full h-full object-cover" alt="地震">
+        </div>
+        <div>
+          <h4 id="d0Title" class="text-xl font-bold mb-3">地震</h4>
+          <p id="d0Text" class="text-gray-600 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="grid md:grid-cols-2 gap-8 items-center">
+        <div>
+          <h4 id="d1Title" class="text-xl font-bold mb-3">台風</h4>
+          <p id="d1Text" class="text-gray-600 leading-relaxed"></p>
+        </div>
+        <div class="img-zoom disaster-img shadow-md aspect-[4/3] md:aspect-[5/4]">
+          <img src="img/top3.png" class="w-full h-full object-cover" alt="台風">
+        </div>
+      </div>
+      <div class="grid md:grid-cols-2 gap-8 items-center">
+        <div class="img-zoom disaster-img shadow-md aspect-[4/3] md:aspect-[5/4]">
+          <img src="img/top4.png" class="w-full h-full object-cover" alt="大雨">
+        </div>
+        <div>
+          <h4 id="d2Title" class="text-xl font-bold mb-3">大雨</h4>
+          <p id="d2Text" class="text-gray-600 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="grid md:grid-cols-2 gap-8 items-center">
+        <div>
+          <h4 id="d3Title" class="text-xl font-bold mb-3">津波</h4>
+          <p id="d3Text" class="text-gray-600 leading-relaxed"></p>
+        </div>
+        <div class="img-zoom disaster-img shadow-md aspect-[4/3] md:aspect-[5/4]">
+          <img src="img/top5.png" class="w-full h-full object-cover" alt="津波">
+        </div>
+      </div>
+    </section>
+  </main>
+  <!-- 返回首页 & 返回顶部 -->
+   <div class="back-btn btn-index">
+    <i class="fa fa-home"></i>
+    <span class="tooltip -top-8 left-1/2 -translate-x-1/2" id="tipIndex">トップページへ</span>
+    <a href="index.html" class="absolute inset-0"></a>
+  </div>
+  <div class="back-btn btn-top">
+    <i class="fa fa-arrow-up"></i>
+    <span class="tooltip -top-8 left-1/2 -translate-x-1/2" id="tipTop">ページ上部へ</span>
+  </div>
+  <footer class="py-6 text-center text-sm bg-white">
+    <p id="footerText">© 2026 KCGI group 53 無断複写・転載を禁じます。</p>
+  </footer>
+  <script>
+    function renderTimeline(timelineData) {
+      const wrap = document.getElementById("timelineWrap");
+      wrap.innerHTML = "";
+      timelineData.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "timeline-row";
+        row.innerHTML = `
+          <div class="timeline-dot"></div>
+          <div>
+            <div class="timeline-year">${item.y}</div>
+            <div class="timeline-text">${item.t}</div>
+          </div>
+        `;
+        wrap.appendChild(row);
+      });
+    }
+    function setLang(lang) {
+      currentLang = lang;
+      const t = langData[lang];
+      document.getElementById("logo-text").innerText = t.logo;
+      document.querySelector(".nav0").innerText = t.nav[0];
+      document.querySelector(".nav1").innerHTML = t.nav[1] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav2").innerHTML = t.nav[2] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav3").innerHTML = t.nav[3] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav4").innerHTML = t.nav[4] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav5").innerText = t.nav[5];
+      document.querySelector(".sub1-0").innerText = t.sub[1][0];
+      document.querySelector(".sub1-1").innerText = t.sub[1][1];
+      document.querySelector(".sub1-2").innerText = t.sub[1][2];
+      document.querySelector(".sub2-0").innerText = t.sub[2][0];
+      document.querySelector(".sub2-1").innerText = t.sub[2][1];
+      document.querySelector(".sub2-2").innerText = t.sub[2][2];
+      document.querySelector(".sub3-0").innerText = t.sub[3][0];
+      document.querySelector(".sub3-1").innerText = t.sub[3][1];
+      document.querySelector(".sub3-2").innerText = t.sub[3][2];
+      document.querySelector(".sub4-0").innerText = t.sub[4][0];
+      document.querySelector(".sub4-1").innerText = t.sub[4][1];
+      document.querySelector(".sub4-2").innerText = t.sub[4][2];
+      document.getElementById("goal11Title").innerText = t.goal11Title;
+      document.getElementById("goal11Text").innerHTML = t.goal11Text;
+      document.getElementById("kyotoIntroTitle").innerText = t.kyotoIntroTitle;
+      document.getElementById("kyotoIntroText").innerText = t.kyotoIntroText;
+      document.getElementById("timelineTitle").innerText = t.timelineTitle;
+      renderTimeline(t.timeline);
+      document.getElementById("d0Title").innerText = t.disaster[0].title;
+      document.getElementById("d0Text").innerText = t.disaster[0].text;
+      document.getElementById("d1Title").innerText = t.disaster[1].title;
+      document.getElementById("d1Text").innerText = t.disaster[1].text;
+      document.getElementById("d2Title").innerText = t.disaster[2].title;
+      document.getElementById("d2Text").innerText = t.disaster[2].text;
+      document.getElementById("d3Title").innerText = t.disaster[3].title;
+      document.getElementById("d3Text").innerText = t.disaster[3].text;
+      document.getElementById("footerText").innerText = t.footer;
+      const langName = { ja: "日本語", zh: "中文", en: "English", ko: "한국어" };
+      document.getElementById("langBtn").innerHTML = `<i class="fa fa-globe mr-1"></i>${langName[lang]}`;
+      document.getElementById("langMenu").classList.add("hidden");
+      document.getElementById("tipIndex").innerText = t.tipIndex;
+      document.getElementById("tipTop").innerText = t.tipTop;
+    }
+    const langBtn = document.getElementById("langBtn");
+    const langMenu = document.getElementById("langMenu");
+    langBtn.onclick = () => langMenu.classList.toggle("hidden");
+    document.addEventListener("click", (e) => {
+      if (!langBtn.contains(e.target) && !langMenu.contains(e.target)) {
+        langMenu.classList.add("hidden");
+      }
+    });
+    setLang("ja");
+     // scroll to top
+    document.querySelector(".btn-top").addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    const btnTop = document.querySelector(".btn-top");
+    const btnIndex = document.querySelector(".btn-index");
+    function toggleBackButtons() {
+      if (window.scrollY > 120) {
+        btnTop.classList.remove("opacity-0", "invisible");
+        btnIndex.classList.remove("opacity-0", "invisible");
+      } 
+      else 
+      {
+        btnTop.classList.add("opacity-0", "invisible");
+        btnIndex.classList.add("opacity-0", "invisible");
+      }
+    }
+    window.addEventListener("scroll", toggleBackButtons);
+    toggleBackButtons();
+    btnTop.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  </script>
+  
+</body>
+</html>

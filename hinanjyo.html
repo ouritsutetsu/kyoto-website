@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>避難所情報</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            warmpink: {
+              light: '#fff3f6',
+              base: '#f8c8d2',
+              dark: '#ec9fb4'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .nav-dropdown {
+        @apply absolute top-full left-0 bg-white shadow-lg rounded-md w-44 invisible opacity-0 transition-all duration-200 z-50;
+      }
+      .nav-item:hover > .nav-dropdown {
+        @apply visible opacity-100;
+      }
+      .carousel-item {
+        @apply absolute inset-0 w-full h-full object-cover transition-opacity duration-700;
+      }
+      .img-zoom {
+        @apply overflow-hidden rounded-xl;
+      }
+      .img-zoom img {
+        @apply transition-transform duration-500 ease-in-out;
+      }
+      .img-zoom:hover img {
+        @apply scale-110;
+      }
+      .back-btn {
+        @apply fixed z-40 w-11 h-11 rounded-full bg-white shadow-lg flex items-center justify-center text-warmpink-dark hover:bg-warmpink-light transition-all border border-warmpink-base;
+      }
+      .tooltip {
+        @apply absolute whitespace-nowrap bg-gray-700 text-white text-xs px-2 py-1 rounded opacity-0 pointer-events-none transition-opacity;
+      }
+      .back-btn:hover .tooltip {
+        @apply opacity-100;
+      }
+      .btn-index {
+        @apply left-4 bottom-4;
+      }
+      .btn-top {
+        @apply right-4 bottom-4;
+      }
+      .section-wrap {
+        @apply max-w-3xl mx-auto;
+      }
+      .center-img-box {
+        @apply mx-auto img-zoom w-full max-w-xl aspect-[4/3];
+      }
+      .text-align-bound {
+        @apply max-w-xl mx-auto mt-4 text-left text-gray-600 leading-relaxed;
+      }
+    }
+    body {
+      background-color: #fff3f6;
+    }
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+    .timeline-year {
+      font-weight: 700;
+      color: #ec9fb4;
+      grid-column: 2;
+      text-align: left;
+      white-space: nowrap;
+      margin-bottom: 4px;
+    }
+    .timeline-text {
+      background-color: #fff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 14px rgba(236, 159, 180, 0.12);
+      line-height: 1.7;
+      grid-column: 2;
+    }
+    .timeline-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background-color: #ec9fb4;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 2px #ec9fb4;
+      margin: 8px 0 0;
+      grid-column: 1;
+    }
+    .timeline-left .timeline-year,
+    .timeline-left .timeline-text,
+    .timeline-right .timeline-year,
+    .timeline-right .timeline-text {
+      grid-column: unset;
+      text-align: left;
+    }
+    @media (max-width: 768px) {
+      .timeline-row {
+        grid-template-columns: 32px 1fr;
+      }
+      .timeline-dot {
+        display: block;
+      }
+    }
+    table.rain-scale {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    table.rain-scale th,
+    table.rain-scale td {
+      border: 1px solid #f8c8d2;
+      padding: 0.6rem 0.8rem;
+    }
+    table.rain-scale th {
+      background-color: #fff3f6;
+    }
+    .para-space p {
+      margin-bottom: 1rem;
+    }
+    /* 粉圈列表样式 */
+    .list-dot {
+      list-style: none;
+      padding-left: 0;
+      margin-bottom: 1rem;
+    }
+    .list-dot li {
+      position: relative;
+      padding-left: 22px;
+      margin-bottom: 0.5rem;
+      line-height: 1.7;
+    }
+    .list-dot li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.55em;
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: #ec9fb4;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 2px #ec9fb4;
+    }
+  </style>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+  </style>
+</head>
+<body class="font-sans text-gray-700">
+  <script>
+    const langData = {
+      ja: {
+        logo: "京都地域まちづくり",
+        nav: ["トップ", "地域防災情報", "公共施設", "留学生生活ガイド", "イベント・ボランティア募集", "支援"],
+        sub: {
+          1: ["地震", "台風・豪雨", "避難所情報"],
+          2: ["公園", "図書館", "市役所"],
+          3: ["在留資格", "住まい", "医療保険"],
+          4: ["イベント", "ボランティア", "祭り・行事"]
+        },
+        tipIndex: "トップページへ",
+        tipTop: "ページ上部へ",
+        heroImgAlt: "避難所イメージ",
+        heroText: `<p>避難所は、地震、台風、豪雨などの災害発生時に、自宅が危険になった人が一時的に身を寄せる安全な施設です。日本では自治体があらかじめ避難所を指定し、災害の種類ごとに利用できる場所が分けられています。</p>
+        <p>災害は突然やってくるため、日頃から自宅の近くにある避難所の場所、避難経路、受け入れ可能な災害の種類を確認しておくことが大切です。避難情報が発表されたら、落ち着いて速やかに避難行動を開始しましょう。</p>
+        <p><a href="https://www.bousai.go.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">内閣府 防災情報ポータル</a></p>`,
+        secTitle0: "避難所とは何か",
+        secImg0Alt: "避難所のイメージ",
+        secText0: `<p>避難所とは、災害によって自宅での生活が困難または危険になった住民が、一時的に避難して身の安全を確保するために自治体が指定した施設です。主に小学校や中学校、公民館、体育館などが使われます。</p>
+        <p>避難所には、緊急的に逃げ込む「一次避難所」、長期間の生活を想定した「二次避難所」、高齢者や障がいのある人などを対象にした「福祉避難所」があります。すべての避難所がすべての災害に対応しているわけではないため、ハザードマップで対応災害を確認する必要があります。</p>`,
+        secTitle1: "京都にはどのような避難所があるか",
+        secImg1Alt: "京都の避難所施設",
+        secText1: `<p>京都市では、市内各地の小中学校、地域の公民館、総合体育館、コミュニティセンターなどを一次避難所として指定しています。洪水や土砂災害、地震といった災害ごとに開設される避難所が異なり、災害の種類によっては開設されない場所もあります。</p>
+        <p>また、高齢者、障がい者、妊婦など、一般の避難所では生活が難しい人のために福祉避難所が用意されています。こちらは事前登録が必要な場合が多く、家族やケアマネージャーと相談して準備を進めることが推奨されています。大規模災害時には、民間施設との協定によって追加の避難所が開設されることもあります。</p>
+        <p><a href="https://www.bousai.city.kyoto.lg.jp/category/2-10-0-0-0-0-0-0-0-0.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市 防災・危機管理情報</a></p>`,
+        secTitle2: "近くの避難所を探す方法",
+        secImg2Alt: "避難所検索イメージ",
+        secText2: `<p>住所を入力して、周辺の指定避難所を探すことができます。下の入力欄に京都の住所を入力し、検索ボタンを押してください。実際の自治体のマップに移動して詳細を確認できます。</p>
+        <div class="flex gap-2 mt-3 flex-wrap">
+          <input id="addrInput" type="text" placeholder="例：京都市左京区..." class="border border-warmpink-base rounded px-3 py-2 flex-1 min-w-[180px]">
+          <button onclick="searchShelterJa()" class="bg-warmpink-dark hover:bg-warmpink-base text-white px-4 py-2 rounded transition-colors">検索</button>
+        </div>
+        <p id="searchMsgJa" class="mt-2 text-sm"></p>`,
+        secTitle3: "避難する際に用意するもの",
+        secImg3Alt: "非常持ち出し袋",
+        secText3: `<p>避難するときは、すぐに持ち出せる非常持ち出し袋を事前に用意しておきましょう。必要なものを分けて入れ、玄関など、いつでも取り出せる場所に保管します。</p>
+        <ul class="list-dot">
+          <li>飲料水と長期保存可能な食料、最低でも 3 日分を目安に準備する。</li>
+          <li>懐中電灯、予備電池、携帯ラジオ、モバイルバッテリーを用意する。</li>
+          <li>保険証、在留カード、パスポートなどの重要書類とそのコピーを入れる。</li>
+          <li>常備薬、絆創膏、消毒液などの救急セットを用意する。</li>
+          <li>レインコート、長靴、手袋、防寒具、マスク、簡易トイレを準備する。</li>
+          <li>乳幼児がいる家庭は、粉ミルク、おむつ、ウェットティッシュを忘れずに用意する。</li>
+        </ul>`,
+        secTitle4: "避難時の注意点",
+        secImg4Alt: "避難の様子",
+        secText4: `<p>避難行動は落ち着いて安全第一で行うことが最も重要です。周囲の状況を確認しながら、危険を避けて移動してください。</p>
+        <ul class="list-dot">
+          <li>避難は原則徒歩で行い、車での避難はなるべく避ける。道路が渋滞したり冠水したりして動けなくなる恐れがある。</li>
+          <li>河川、崖、側溝、マンホール付近を通らず、安全な避難路を選ぶ。</li>
+          <li>ひとりで避難せず、可能であれば近所の人と一緒に移動する。特に夜間は注意が必要。</li>
+          <li>避難所に到着したら、係員の指示に従い、名前や連絡先などを届け出る。</li>
+          <li>ペットを連れて避難する場合は、ケージに入れ、餌や水、トイレ用品も一緒に持参する。</li>
+          <li>避難所内では他の人の迷惑にならないよう、ルールを守って生活する。</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 無断複写・転載を禁じます。"
+      },
+      zh: {
+        logo: "京都地域营造",
+        nav: ["首页", "地域防灾信息", "公共设施", "留学生生活指南", "活动·志愿者招募", "支援"],
+        sub: {
+          1: ["地震", "台风·暴雨", "避难所信息"],
+          2: ["公园", "图书馆", "市政厅"],
+          3: ["在留资格", "住房", "医疗保险"],
+          4: ["活动", "志愿者", "祭典·活动"]
+        },
+        tipIndex: "返回首页",
+        tipTop: "回到顶部",
+        heroImgAlt: "避难所示意图",
+        heroText: `<p>避难所是发生地震、台风、暴雨等灾害时，住宅变得危险的人们临时避险的安全设施。日本各地政府会预先指定避难所，并按照灾害种类划分可用场所。</p>
+        <p>灾害往往突如其来，请平时确认自家附近避难所的位置、避难路线以及可应对的灾害类型。收到避难通知时，请冷静并且尽快开始避难行动。</p>
+        <p><a href="https://www.bousai.go.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">内阁府防灾信息门户</a></p>`,
+        secTitle0: "什么是避难所",
+        secImg0Alt: "避难所示意",
+        secText0: `<p>避难所是地方政府指定的设施，当灾害导致住宅无法居住或者变得危险时，居民可以临时前往保障人身安全。常见的避难所包括中小学、公民馆、体育馆等。</p>
+        <p>避难所分为紧急躲避的一级避难所、适合长期生活的二级避难所，以及面向高龄人士、残障人士的福利避难所。并不是所有避难所都可以应对全部灾害，需要对照灾害地图确认。</p>`,
+        secTitle1: "京都有哪些避难所",
+        secImg1Alt: "京都避难所设施",
+        secText1: `<p>京都市将市内多所中小学、地区公民馆、综合体育馆、社区中心指定为一级避难所。洪水、泥石流、地震对应的避难所各不相同，部分设施不会在某些灾害时开放。</p>
+        <p>同时设有福利避难所，专门接纳高龄者、残障人士、孕妇等难以在普通避难所生活的人群，这类避难所大多需要提前登记。大规模灾害发生时，政府还会根据协议启用民间设施作为补充避难所。</p>
+        <p><a href="https://www.bousai.city.kyoto.lg.jp/category/2-10-0-0-0-0-0-0-0-0.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市防灾危机管理页面</a></p>`,
+        secTitle2: "如何寻找附近的避难所",
+        secImg2Alt: "避难所搜索示意",
+        secText2: `<p>输入地址即可查找周边指定避难所，请在下方输入京都地址并点击搜索，跳转至官方地图查看详细位置。</p>
+        <div class="flex gap-2 mt-3 flex-wrap">
+          <input id="addrInput" type="text" placeholder="例如：京都市左京区..." class="border border-warmpink-base rounded px-3 py-2 flex-1 min-w-[180px]">
+          <button onclick="searchShelterZh()" class="bg-warmpink-dark hover:bg-warmpink-base text-white px-4 py-2 rounded transition-colors">搜索</button>
+        </div>
+        <p id="searchMsgZh" class="mt-2 text-sm"></p>`,
+        secTitle3: "避难时应该准备什么",
+        secImg3Alt: "应急逃生包",
+        secText3: `<p>避难前请准备好可以立刻带走的应急包，放在玄关等随手可取的位置，里面配齐必要物资。</p>
+        <ul class="list-dot">
+          <li>饮用水与长期保存食品，建议准备至少三天的分量。</li>
+          <li>手电筒、备用电池、便携收音机、移动充电宝。</li>
+          <li>保险证、在留卡、护照等重要证件以及复印件。</li>
+          <li>常备药品、创可贴、消毒液等急救套装。</li>
+          <li>雨衣、雨靴、手套、保暖衣物、口罩、简易厕所。</li>
+          <li>家中有婴幼儿的，请备好奶粉、尿不湿、湿巾。</li>
+        </ul>`,
+        secTitle4: "避难时需要注意什么",
+        secImg4Alt: "避难场景示意",
+        secText4: `<p>避难过程务必冷静，把安全放在第一位，避开危险区域移动。</p>
+        <ul class="list-dot">
+          <li>优先步行避难，尽量避免驾车，道路容易积水、拥堵而被困。</li>
+          <li>不要靠近河流、山崖、排水沟与井盖，选择预先确认好的避难路线。</li>
+          <li>尽量不要独自避难，可以和邻里结伴，夜间尤其需要小心。</li>
+          <li>抵达避难所以后听从工作人员安排，登记姓名与联系方式。</li>
+          <li>如果携带宠物，需要装入笼子，并准备好宠物的食物、饮水与厕所用品。</li>
+          <li>在避难所内遵守规定，避免打扰其他避难人员。</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 保留所有权利。"
+      },
+      en: {
+        logo: "Kyoto Regional Community Development",
+        nav: ["Home", "Disaster Info", "Public Facilities", "Guide for Int'l Students", "Events & Volunteers", "Support"],
+        sub: {
+          1: ["Earthquake", "Typhoon & Heavy Rain", "Shelters"],
+          2: ["Parks", "Libraries", "City Hall"],
+          3: ["Visa Status", "Housing", "Health Insurance"],
+          4: ["Events", "Volunteers", "Festivals"]
+        },
+        tipIndex: "Go to index",
+        tipTop: "Back to top",
+        heroImgAlt: "Evacuation shelter illustration",
+        heroText: `<p>Evacuation shelters are safe facilities designated by local governments for people whose homes become dangerous during earthquakes, typhoons or heavy rain. Different shelters open for different kinds of disasters.</p>
+        <p>Since disasters can strike suddenly, check nearby shelter locations and safe escape routes in advance. When evacuation orders are issued, move calmly and quickly.</p>
+        <p><a href="https://www.bousai.go.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Cabinet Office Disaster Information Portal</a></p>`,
+        secTitle0: "What Is an Evacuation Shelter",
+        secImg0Alt: "Shelter illustration",
+        secText0: `<p>An evacuation shelter is an official facility where residents can take temporary safety if their home becomes unsafe or unlivable. Schools, community halls and gymnasiums are commonly used.</p>
+        <p>There are primary shelters for immediate escape, secondary shelters for longer stays, and welfare shelters for elderly or disabled people. Not every shelter is available for every disaster type.</p>`,
+        secTitle1: "Available Shelters in Kyoto",
+        secImg1Alt: "Shelter facility in Kyoto",
+        secText1: `<p>Kyoto City designates many elementary and junior high schools, community halls, gymnasiums and community centers as primary evacuation shelters. Different shelters open for floods, landslides and earthquakes.</p>
+        <p>Welfare shelters are also provided for elderly people, pregnant women and people with disabilities; many require prior registration. During large disasters, additional private facilities may open under agreements with the city.</p>
+        <p><a href="https://www.bousai.city.kyoto.lg.jp/category/2-10-0-0-0-0-0-0-0-0.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Kyoto City Disaster Management Page</a></p>`,
+        secTitle2: "How to Find a Nearby Shelter",
+        secImg2Alt: "Shelter search illustration",
+        secText2: `<p>Enter an address in Kyoto and click search to locate designated shelters on the official map.</p>
+        <div class="flex gap-2 mt-3 flex-wrap">
+          <input id="addrInput" type="text" placeholder="e.g. Sakyo Ward, Kyoto..." class="border border-warmpink-base rounded px-3 py-2 flex-1 min-w-[180px]">
+          <button onclick="searchShelterEn()" class="bg-warmpink-dark hover:bg-warmpink-base text-white px-4 py-2 rounded transition-colors">Search</button>
+        </div>
+        <p id="searchMsgEn" class="mt-2 text-sm"></p>`,
+        secTitle3: "Items to Prepare for Evacuation",
+        secImg3Alt: "Emergency bag",
+        secText3: `<p>Prepare an emergency bag that you can grab quickly. Keep it near the entrance with all essential supplies.</p>
+        <ul class="list-dot">
+          <li>Drinking water and preserved food for at least three days.</li>
+          <li>Flashlight, spare batteries, portable radio and power bank.</li>
+          <li>Residence card, passport, insurance documents and copies.</li>
+          <li>Regular medicine, bandages and disinfectant for first aid.</li>
+          <li>Raincoat, boots, gloves, warm clothes, masks and portable toilet.</li>
+          <li>For infants, prepare milk powder, diapers and wet wipes.</li>
+        </ul>`,
+        secTitle4: "Important Notes During Evacuation",
+        secImg4Alt: "Evacuation scene illustration",
+        secText4: `<p>Stay calm and prioritize safety while moving to the shelter.</p>
+        <ul class="list-dot">
+          <li>Walk if possible; avoid cars because roads may flood or jam.</li>
+          <li>Stay away from rivers, cliffs, drains and manholes; use pre-planned routes.</li>
+          <li>Try not to evacuate alone; go with neighbors especially at night.</li>
+          <li>Follow staff instructions and register your name and contact information after arrival.</li>
+          <li>If bringing pets, place them in a cage and bring food, water and litter supplies.</li>
+          <li>Respect rules inside the shelter and avoid disturbing others.</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 All rights reserved."
+      },
+      ko: {
+        logo: "교토 지역 커뮤니티 조성",
+        nav: ["홈", "지역 재해 정보", "공공 시설", "유학생 생활 가이드", "행사·자원봉사 모집", "지원"],
+        sub: {
+          1: ["지진", "태풍·폭우", "대피소 정보"],
+          2: ["공원", "도서관", "시청"],
+          3: ["체류 자격", "주거", "의료 보험"],
+          4: ["행사", "자원봉사", "축제·행사"]
+        },
+        tipIndex: "인덱스로 가기",
+        tipTop: "상단으로 가기",
+        heroImgAlt: "대피소 이미지",
+        heroText: `<p>대피소는 지진, 태풍, 폭우 등 재해가 발생했을 때 집이 위험해진 사람들이 일시적으로 몸을 피하는 안전한 시설입니다. 일본 지방자치단체는 미리 대피소를 지정하고 재해 종류에 따라 이용 가능한 장소를 구분합니다.</p>
+        <p>재해는 갑자기 찾아오므로 평소 집 근처 대피소 위치, 대피 경로, 대응 가능한 재해 종류를 확인해 두는 것이 중요합니다. 대피 안내가 발표되면 침착하게 신속하게 이동하세요.</p>
+        <p><a href="https://www.bousai.go.jp/" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">내각부 재해 정보 포털</a></p>`,
+        secTitle0: "대피소란 무엇인가",
+        secImg0Alt: "대피소 이미지",
+        secText0: `<p>대피소는 재해로 인해 집에서 생활하기 어렵거나 위험해진 주민이 일시적으로 안전을 확보하기 위해 지자체가 지정한 시설입니다. 주로 초중학교, 공민관, 체육관 등이 이용됩니다.</p>
+        <p>긴급히 피신하는 1차 대피소, 장기 생활을 위한 2차 대피소, 고령자와 장애인을 위한 복지 대피소가 있습니다. 모든 대피소가 모든 재해에 대응하지는 않으므로 재해 지도로 확인해야 합니다.</p>`,
+        secTitle1: "교토에는 어떤 대피소가 있는가",
+        secImg1Alt: "교토 대피소 시설",
+        secText1: `<p>교토시는 시내 초중학교, 공민관, 체육관, 커뮤니티 센터 등을 1차 대피소로 지정하고 있습니다. 홍수, 토사 재해, 지진마다 개설되는 대피소가 다릅니다.</p>
+        <p>고령자, 임산부, 장애인을 위한 복지 대피소도 운영되며 사전 등록이 필요한 경우가 많습니다. 대규모 재해 시에는 민간 시설도 추가로 개방될 수 있습니다.</p>
+        <p><a href="https://www.bousai.city.kyoto.lg.jp/category/2-10-0-0-0-0-0-0-0-0.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">교토시 재해 관리 페이지</a></p>`,
+        secTitle2: "가까운 대피소를 찾는 방법",
+        secImg2Alt: "대피소 검색 이미지",
+        secText2: `<p>주소를 입력하고 검색하면 주변 지정 대피소를 공식 지도에서 확인할 수 있습니다.</p>
+        <div class="flex gap-2 mt-3 flex-wrap">
+          <input id="addrInput" type="text" placeholder="예：교토시 사쿄구..." class="border border-warmpink-base rounded px-3 py-2 flex-1 min-w-[180px]">
+          <button onclick="searchShelterKo()" class="bg-warmpink-dark hover:bg-warmpink-base text-white px-4 py-2 rounded transition-colors">검색</button>
+        </div>
+        <p id="searchMsgKo" class="mt-2 text-sm"></p>`,
+        secTitle3: "대피할 때 준비할 것",
+        secImg3Alt: "비상 가방",
+        secText3: `<p>언제든 들고 나갈 수 있는 비상 가방을 미리 준비해 현관에 보관하세요.</p>
+        <ul class="list-dot">
+          <li>식수와 장기 보존 식품, 최소 3 일 분량을 준비합니다.</li>
+          <li>손전등, 예비 배터리, 휴대용 라디오, 보조 배터리.</li>
+          <li>체류 카드, 여권, 보험증과 사본 같은 중요 서류.</li>
+          <li>상비약, 반창고, 소독약 등 구급 용품.</li>
+          <li>레인코트, 장화, 장갑, 방한용품, 마스크, 간이 화장실.</li>
+          <li>영유아가 있는 가정은 분유, 기저귀, 물티슈를 준비합니다.</li>
+        </ul>`,
+        secTitle4: "대피 시 주의점",
+        secImg4Alt: "대피 모습",
+        secText4: `<p>대피할 때는 침착하고 안전을 최우선으로 이동하세요.</p>
+        <ul class="list-dot">
+          <li>가급적 도보로 이동하고 차량 대피는 피합니다. 도로가 침수되거나 막힐 수 있습니다.</li>
+          <li>하천, 절벽, 배수구 근처를 피하고 미리 정한 대피로를 이용합니다.</li>
+          <li>혼자 대피하지 말고 이웃과 함께 이동하며 야간에는 특히 조심합니다.</li>
+          <li>대피소에 도착하면 직원 안내에 따라 이름과 연락처를 등록합니다.</li>
+          <li>반려동물을 데리고 갈 경우 케이지에 넣고 먹이와 용품을 함께 준비합니다.</li>
+          <li>대피소 내 규칙을 지키고 다른 사람에게 피해를 주지 않습니다.</li>
+        </ul>`,
+        footer: "© 2026 KCGI group 53 무단 전재 및 재배포 금지."
+      }
+    };
+    let currentLang = "ja";
+  </script>
+
+  <header class="sticky top-0 z-50 bg-white shadow-sm">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="font-bold text-lg text-warmpink-dark" id="logo-text">京都地域まちづくり</div>
+      <nav class="hidden md:flex items-center gap-6">
+        <div class="nav-item relative py-2">
+          <a href="top.html" class="hover:text-warmpink-dark transition-colors nav0">トップ</a>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav1">地域防災情報<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="jishin.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-0">地震</a>
+            <a href="taifuu.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-1">台風・豪雨</a>
+            <a href="hinanjyo.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-2">避難所情報</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav2">公共施設<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="kouen.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-0">公園</a>
+            <a href="tosyokan.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-1">図書館</a>
+            <a href="shiyakusyo.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-2">市役所</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav3">留学生生活ガイド<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="zairyu.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-0">在留資格</a>
+            <a href="sumai.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-1">住まい</a>
+            <a href="healthy.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-2">医療保険</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav4">イベント・ボランティア募集<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="ibento.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-0">イベント</a>
+            <a href="volunteer.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-1">ボランティア</a>
+            <a href="matsuri.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-2">祭り・行事</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="help.html" class="hover:text-warmpink-dark transition-colors nav5">支援</a>
+        </div>
+      </nav>
+      <div class="relative">
+        <button id="langBtn" class="px-3 py-1 border border-warmpink-base rounded hover:bg-warmpink-light transition-colors">
+          <i class="fa fa-globe mr-1"></i>日本語
+        </button>
+        <div id="langMenu" class="absolute right-0 mt-1 bg-white shadow rounded w-36 hidden">
+          <button onclick="setLang('ja')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">日本語</button>
+          <button onclick="setLang('zh')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">中文</button>
+          <button onclick="setLang('en')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">English</button>
+          <button onclick="setLang('ko')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">한국어</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container mx-auto px-4 pb-24 space-y-20">
+    <!-- Hero -->
+    <section class="pt-16">
+      <div class="w-full img-zoom aspect-[16/6]">
+        <img src="img/hinan_hero.png" class="w-full h-full object-cover" id="heroImg" alt="">
+      </div>
+      <div id="heroText" class="mt-6 text-center text-lg text-gray-600 max-w-3xl mx-auto leading-relaxed para-space"></div>
+    </section>
+
+    <div class="section-wrap space-y-20">
+      <!-- 0 -->
+      <section>
+        <h3 id="secTitle0" class="text-xl font-bold mb-4">避難所とは何か</h3>
+        <div class="center-img-box">
+          <img src="img/hinan0.jpg" class="w-full h-full object-cover" id="secImg0" alt="">
+        </div>
+        <div id="secText0" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 1 -->
+      <section>
+        <h3 id="secTitle1" class="text-xl font-bold mb-4">京都にはどのような避難所があるか</h3>
+        <div class="center-img-box">
+          <img src="img/hinan1.jpg" class="w-full h-full object-cover" id="secImg1" alt="">
+        </div>
+        <div id="secText1" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 2 -->
+      <section>
+        <h3 id="secTitle2" class="text-xl font-bold mb-4">近くの避難所を探す方法</h3>
+        <div class="center-img-box">
+          <img src="img/hinan2.jpg" class="w-full h-full object-cover" id="secImg2" alt="">
+        </div>
+        <div id="secText2" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 3 -->
+      <section>
+        <h3 id="secTitle3" class="text-xl font-bold mb-4">避難する際に用意するもの</h3>
+        <div class="center-img-box">
+          <img src="img/hinan3.jpg" class="w-full h-full object-cover" id="secImg3" alt="">
+        </div>
+        <div id="secText3" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 4 -->
+      <section>
+        <h3 id="secTitle4" class="text-xl font-bold mb-4">避難時の注意点</h3>
+        <div class="center-img-box">
+          <img src="img/hinan4.jpg" class="w-full h-full object-cover" id="secImg4" alt="">
+        </div>
+        <div id="secText4" class="text-align-bound para-space"></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="back-btn btn-index">
+    <i class="fa fa-home"></i>
+    <span class="tooltip -top-8 left-1/2 -translate-x-1/2" id="tipIndex">トップページへ</span>
+    <a href="index.html" class="absolute inset-0"></a>
+  </div>
+  <div class="back-btn btn-top">
+    <i class="fa fa-arrow-up"></i>
+    <span class="tooltip -top-8 left-1/2 -translate-x-1/2" id="tipTop">ページ上部へ</span>
+  </div>
+
+  <footer class="py-6 text-center text-sm bg-white">
+    <p id="footerText">© 2026 KCGI group 53 無断複写・転載を禁じます。</p>
+  </footer>
+
+  <script>
+    function renderTable(tableData) {
+      // 不再渲染雨量表格，保留函数防止报错
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      const t = langData[lang];
+      document.getElementById("logo-text").innerText = t.logo;
+      document.querySelector(".nav0").innerText = t.nav[0];
+      document.querySelector(".nav1").innerHTML = t.nav[1] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav2").innerHTML = t.nav[2] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav3").innerHTML = t.nav[3] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav4").innerHTML = t.nav[4] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav5").innerText = t.nav[5];
+      document.querySelector(".sub1-0").innerText = t.sub[1][0];
+      document.querySelector(".sub1-1").innerText = t.sub[1][1];
+      document.querySelector(".sub1-2").innerText = t.sub[1][2];
+      document.querySelector(".sub2-0").innerText = t.sub[2][0];
+      document.querySelector(".sub2-1").innerText = t.sub[2][1];
+      document.querySelector(".sub2-2").innerText = t.sub[2][2];
+      document.querySelector(".sub3-0").innerText = t.sub[3][0];
+      document.querySelector(".sub3-1").innerText = t.sub[3][1];
+      document.querySelector(".sub3-2").innerText = t.sub[3][2];
+      document.querySelector(".sub4-0").innerText = t.sub[4][0];
+      document.querySelector(".sub4-1").innerText = t.sub[4][1];
+      document.querySelector(".sub4-2").innerText = t.sub[4][2];
+      document.getElementById("heroImg").alt = t.heroImgAlt;
+      document.getElementById("heroText").innerHTML = t.heroText;
+      document.getElementById("secTitle0").innerText = t.secTitle0;
+      document.getElementById("secImg0").alt = t.secImg0Alt;
+      document.getElementById("secText0").innerHTML = t.secText0;
+      document.getElementById("secTitle1").innerText = t.secTitle1;
+      document.getElementById("secImg1").alt = t.secImg1Alt;
+      document.getElementById("secText1").innerHTML = t.secText1;
+      document.getElementById("secTitle2").innerText = t.secTitle2;
+      document.getElementById("secImg2").alt = t.secImg2Alt;
+      document.getElementById("secText2").innerHTML = t.secText2;
+      document.getElementById("secTitle3").innerText = t.secTitle3;
+      document.getElementById("secImg3").alt = t.secImg3Alt;
+      document.getElementById("secText3").innerHTML = t.secText3;
+      document.getElementById("secTitle4").innerText = t.secTitle4;
+      document.getElementById("secImg4").alt = t.secImg4Alt;
+      document.getElementById("secText4").innerHTML = t.secText4;
+      document.getElementById("footerText").innerText = t.footer;
+      const langName = { ja: "日本語", zh: "中文", en: "English", ko: "한국어" };
+      document.getElementById("langBtn").innerHTML = `<i class="fa fa-globe mr-1"></i>${langName[lang]}`;
+      document.getElementById("langMenu").classList.add("hidden");
+      document.getElementById("tipIndex").innerText = t.tipIndex;
+      document.getElementById("tipTop").innerText = t.tipTop;
+    }
+
+    // 地址跳转搜索，调用京都官方避难所地图
+    
+
+function searchShelterJa(){
+    const addr = document.getElementById("addrInput").value.trim();
+    if(!addr){
+        document.getElementById("searchMsgJa").innerText = "住所を入力してください。";
+        return;
+    }
+    window.open("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(addr + " 避難所"), "_blank");
+}
+
+function searchShelterZh(){
+    const addr = document.getElementById("addrInput").value.trim();
+    if(!addr){
+        document.getElementById("searchMsgZh").innerText = "请输入地址。";
+        return;
+    }
+    window.open("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(addr + " 避难所"), "_blank");
+}
+
+function searchShelterEn(){
+    const addr = document.getElementById("addrInput").value.trim();
+    if(!addr){
+        document.getElementById("searchMsgEn").innerText = "Please enter an address.";
+        return;
+    }
+    window.open("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(addr + " shelter"), "_blank");
+}
+
+function searchShelterKo(){
+    const addr = document.getElementById("addrInput").value.trim();
+    if(!addr){
+        document.getElementById("searchMsgKo").innerText = "주소를 입력하세요.";
+        return;
+    }
+    window.open("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(addr + " 대피소"), "_blank");
+}
+
+
+    const langBtn = document.getElementById("langBtn");
+    const langMenu = document.getElementById("langMenu");
+    langBtn.onclick = () => langMenu.classList.toggle("hidden");
+    document.addEventListener("click", (e) => {
+      if (!langBtn.contains(e.target) && !langMenu.contains(e.target)) {
+        langMenu.classList.add("hidden");
+      }
+    });
+
+    setLang("ja");
+
+    const btnTop = document.querySelector(".btn-top");
+    const btnIndex = document.querySelector(".btn-index");
+    function toggleBackButtons() {
+      if (window.scrollY > 120) {
+        btnTop.classList.remove("opacity-0", "invisible");
+        btnIndex.classList.remove("opacity-0", "invisible");
+      } else {
+        btnTop.classList.add("opacity-0", "invisible");
+        btnIndex.classList.add("opacity-0", "invisible");
+      }
+    }
+    window.addEventListener("scroll", toggleBackButtons);
+    toggleBackButtons();
+    btnTop.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  </script>
+  
+</body>
+</html>

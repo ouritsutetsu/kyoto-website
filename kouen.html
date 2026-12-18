@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>公園</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            warmpink: {
+              light: '#fff3f6',
+              base: '#f8c8d2',
+              dark: '#ec9fb4'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .nav-dropdown {
+        @apply absolute top-full left-0 bg-white shadow-lg rounded-md w-44 invisible opacity-0 transition-all duration-200 z-50;
+      }
+      .nav-item:hover > .nav-dropdown {
+        @apply visible opacity-100;
+      }
+      .carousel-item {
+        @apply absolute inset-0 w-full h-full object-cover transition-opacity duration-700;
+      }
+      .img-zoom {
+        @apply overflow-hidden rounded-xl;
+      }
+      .img-zoom img {
+        @apply transition-transform duration-500 ease-in-out;
+      }
+      .img-zoom:hover img {
+        @apply scale-110;
+      }
+      .back-btn {
+        @apply fixed z-40 w-11 h-11 rounded-full bg-white shadow-lg flex items-center justify-center text-warmpink-dark hover:bg-warmpink-light transition-all border border-warmpink-base;
+      }
+      .tooltip {
+        @apply absolute whitespace-nowrap bg-gray-700 text-white text-xs px-2 py-1 rounded opacity-0 pointer-events-none transition-opacity;
+      }
+      .back-btn:hover .tooltip {
+        @apply opacity-100;
+      }
+      .btn-index {
+        @apply left-4 bottom-4;
+      }
+      .btn-top {
+        @apply right-4 bottom-4;
+      }
+      .section-wrap {
+        @apply max-w-3xl mx-auto;
+      }
+      .center-img-box {
+        @apply mx-auto img-zoom w-full max-w-xl aspect-[4/3];
+      }
+      .text-align-bound {
+        @apply max-w-xl mx-auto mt-4 text-left text-gray-600 leading-relaxed;
+      }
+    }
+    body {
+      background-color: #fff3f6;
+    }
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+    .timeline-year {
+      font-weight: 700;
+      color: #ec9fb4;
+      grid-column: 2;
+      text-align: left;
+      white-space: nowrap;
+      margin-bottom: 4px;
+    }
+    .timeline-text {
+      background-color: #fff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 14px rgba(236, 159, 180, 0.12);
+      line-height: 1.7;
+      grid-column: 2;
+    }
+    .timeline-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background-color: #ec9fb4;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 2px #ec9fb4;
+      margin: 8px 0 0;
+      grid-column: 1;
+    }
+    .timeline-left .timeline-year,
+    .timeline-left .timeline-text,
+    .timeline-right .timeline-year,
+    .timeline-right .timeline-text {
+      grid-column: unset;
+      text-align: left;
+    }
+    @media (max-width: 768px) {
+      .timeline-row {
+        grid-template-columns: 32px 1fr;
+      }
+      .timeline-dot {
+        display: block;
+      }
+    }
+    table.rain-scale {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    table.rain-scale th,
+    table.rain-scale td {
+      border: 1px solid #f8c8d2;
+      padding: 0.6rem 0.8rem;
+    }
+    table.rain-scale th {
+      background-color: #fff3f6;
+    }
+    .para-space p {
+      margin-bottom: 1rem;
+    }
+    /* 粉圈列表样式 */
+    .list-dot {
+      list-style: none;
+      padding-left: 0;
+      margin-bottom: 1rem;
+    }
+    .list-dot li {
+      position: relative;
+      padding-left: 22px;
+      margin-bottom: 0.5rem;
+      line-height: 1.7;
+    }
+    .list-dot li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.55em;
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: #ec9fb4;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 2px #ec9fb4;
+    }
+  </style>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+  </style>
+</head>
+<body class="font-sans text-gray-700">
+  <script>
+    const langData = {
+      ja: {
+        logo: "京都地域まちづくり",
+        nav: ["トップ", "地域防災情報", "公共施設", "留学生生活ガイド", "イベント・ボランティア募集", "支援"],
+        sub: {
+          1: ["地震", "台風・豪雨", "避難所情報"],
+          2: ["公園", "図書館", "市役所"],
+          3: ["在留資格", "住まい", "医療保険"],
+          4: ["イベント", "ボランティア", "祭り・行事"]
+        },
+        tipIndex: "トップページへ",
+        tipTop: "ページ上部へ",
+        heroImgAlt: "京都の公園イメージ",
+        heroText: `<p>京都市内にはたくさんの公園があり、日常の憩いの場だけでなく、災害時には一時避難場所として重要な役割を担います。広い芝生や広場、防災倉庫、かまどベンチなどが備わっている公園も多く、地域の安心を支えています。</p>
+        <p>普段から近くの公園の場所と設備を確認しておくと、いざというときに落ち着いて行動できます。</p>
+        <p><a href="https://www.city.kyoto.lg.jp/kensetu/page/0000214383.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市 都市公園情報</a></p>`,
+        secTitle0: "公園の役割",
+        secImg0Alt: "日常の公園",
+        secText0: `<p>公園は地域住民の憩い、散歩、子どもの遊び場、高齢者の交流の場として機能します。緑によって都市の暑さを和らげ、空気を浄化し、雨水を一時的に蓄えるなど、都市環境を守る大切な施設です。</p>
+        <p>地域イベント、朝市、体操教室などにも利用され、人と人がつながるコミュニティの拠点になっています。</p>`,
+        secTitle1: "災害発生時に公園が果たす役割",
+        secImg1Alt: "防災公園",
+        secText1: `<p>多くの都市公園は「一時避難場所」に指定されています。地震で建物が倒壊した場合、広いオープンスペースは落下物や火災から身を守る場所になります。</p>
+        <p>防災倉庫、仮設トイレ、貯水槽、かまどベンチ、テント設営スペースなどを備えた防災公園では、救援物資の配布、けが人の応急手当、仮設住宅の設置も行われることがあります。</p>
+        <p><a href="https://www.bousai.city.kyoto.lg.jp/0000000612.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">内閣府 防災公園について</a></p>`,
+        secTitle2: "公園に避難する際の注意点",
+        secImg2Alt: "公園避難イメージ",
+        secText2: `<p>公園は安全に見えますが、災害時には思わぬ危険が潜んでいます。落ち着いて周囲の状況を確認し、ルールを守って行動してください。</p>
+        <ul class="list-dot">
+          <li>大きな木の下、看板、電柱、ブロック塀の近くには近づかない。余震で倒れたり、枝が落ちたりする危険があります。</li>
+          <li>河川沿いや低地にある公園は、豪雨時に浸水する可能性があります。避難情報を確認し、必要に応じてより高い場所へ移動してください。</li>
+          <li>公園内の防災倉庫の場所を確認し、勝手に道具を持ち出さず、係員や自治会の指示に従う。</li>
+          <li>テントを張る場合は、通路や緊急車両の進入路を塞がないようにし、間隔をあけて設営する。</li>
+          <li>ゴミは分別してまとめ、トイレや水場をきれいに使い、他の避難者の迷惑にならないようにする。</li>
+          <li>子どもから目を離さず、迷子にならないように名前や緊急連絡先をわかるようにしておく。</li>
+          <li>ペットはリードをつけ、排泄物の処理を徹底し、騒音などで周囲に迷惑をかけないよう管理する。</li>
+          <li>寒さや暑さ対策を行い、水分と食料を適切に確保し、体調が悪くなったらすぐにスタッフに申し出る。</li>
+        </ul>`,
+        secTitle3: "近くの公園を探す方法",
+        secImg3Alt: "公園検索イメージ",
+        secText3: `<p>住所を入力し、周辺の公園や防災指定一時避難場所を検索できます。下の欄に京都の住所を入力して検索してください。</p>
+        <div class="flex gap-2 mt-3 flex-wrap">
+          <input id="addrInput" type="text" placeholder="例：京都市左京区..." class="border border-warmpink-base rounded px-3 py-2 flex-1 min-w-[180px]">
+          <button onclick="searchParkJa()" class="bg-warmpink-dark hover:bg-warmpink-base text-white px-4 py-2 rounded transition-colors">検索</button>
+        </div>
+        <p id="searchMsgJa" class="mt-2 text-sm"></p>`,
+        footer: "© 2026 KCGI group 53 無断複写・転載を禁じます。"
+      },
+      zh: {
+        logo: "京都地域营造",
+        nav: ["首页", "地域防灾信息", "公共设施", "留学生生活指南", "活动·志愿者招募", "支援"],
+        sub: {
+          1: ["地震", "台风·暴雨", "避难所信息"],
+          2: ["公园", "图书馆", "市政厅"],
+          3: ["在留资格", "住房", "医疗保险"],
+          4: ["活动", "志愿者", "祭典·活动"]
+        },
+        tipIndex: "返回首页",
+        tipTop: "回到顶部",
+        heroImgAlt: "京都公园示意图",
+        heroText: `<p>京都市拥有大量公园，既是日常休闲场所，灾害发生时也可作为临时避险地。不少公园配备防灾仓库、应急灶台、储水设施，守护地区安全。</p>
+        <p>平时记住家附近公园的位置与防灾设施，遇到紧急情况可以从容应对。</p>
+        <p><a href="https://www.city.kyoto.lg.jp/kensetu/page/0000214383.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都市 都市公园信息</a></p>`,
+        secTitle0: "公园的作用",
+        secImg0Alt: "日常公园",
+        secText0: `<p>公园是居民散步、休憩、儿童玩耍、老年人交流的场所。绿地能够缓解城市热岛效应、净化空气、暂时蓄积雨水，保护城市生态环境。</p>
+        <p>公园也经常举办地区市集、体操、社区活动，是维系邻里关系的社区据点。</p>`,
+        secTitle1: "灾害发生时公园的作用",
+        secImg1Alt: "防灾公园",
+        secText1: `<p>很多都市公园被指定为临时避难场所。地震时开阔空地可以躲避建筑物倒塌、坠物与火灾危险。</p>
+        <p>防灾公园配备防灾仓库、简易厕所、储水槽、应急灶台，可用于发放救援物资、伤员急救、搭建临时安置点。</p>
+        <p><a href="https://www.bousai.city.kyoto.lg.jp/0000000612.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">内阁府 防灾公园介绍</a></p>`,
+        secTitle2: "在公园避难时需要注意什么",
+        secImg2Alt: "公园避难示意",
+        secText2: `<p>公园看起来开阔安全，但灾害期间暗藏风险，请冷静观察周边，遵守秩序。</p>
+        <ul class="list-dot">
+          <li>不要靠近大树、广告牌、电线杆、围墙；余震可能造成倾倒、断枝坠落。</li>
+          <li>位于河边、低洼地带的公园在暴雨时容易浸水，如果收到避难通知，请转移到地势更高的地方。</li>
+          <li>提前确认防灾仓库位置，不要私自取用物资，听从工作人员与自治会指挥。</li>
+          <li>搭建帐篷时留出通道，保证应急车辆可以通行，帐篷之间保持安全距离。</li>
+          <li>垃圾分类收纳，爱护厕所与水源，不给其他避难人员添麻烦。</li>
+          <li>看护好儿童，准备好姓名与紧急联系方式，防止走失。</li>
+          <li>携带宠物务必牵绳，及时清理排泄物，避免噪音骚扰他人。</li>
+          <li>做好防暑、防寒，储备饮水与食物；一旦身体不适立刻告知现场工作人员。</li>
+        </ul>`,
+        secTitle3: "查询附近的公园",
+        secImg3Alt: "公园搜索示意",
+        secText3: `<p>输入地址，查找周边公园以及被指定为临时避难地的防灾公园。</p>
+        <div class="flex gap-2 mt-3 flex-wrap">
+          <input id="addrInput" type="text" placeholder="例如：京都市左京区..." class="border border-warmpink-base rounded px-3 py-2 flex-1 min-w-[180px]">
+          <button onclick="searchParkZh()" class="bg-warmpink-dark hover:bg-warmpink-base text-white px-4 py-2 rounded transition-colors">搜索</button>
+        </div>
+        <p id="searchMsgZh" class="mt-2 text-sm"></p>`,
+        footer: "© 2026 KCGI group 53 保留所有权利。"
+      },
+      en: {
+        logo: "Kyoto Regional Community Development",
+        nav: ["Home", "Disaster Info", "Public Facilities", "Guide for Int'l Students", "Events & Volunteers", "Support"],
+        sub: {
+          1: ["Earthquake", "Typhoon & Heavy Rain", "Shelters"],
+          2: ["Parks", "Libraries", "City Hall"],
+          3: ["Visa Status", "Housing", "Health Insurance"],
+          4: ["Events", "Volunteers", "Festivals"]
+        },
+        tipIndex: "Go to index",
+        tipTop: "Back to top",
+        heroImgAlt: "Park in Kyoto",
+        heroText: `<p>Kyoto has many public parks. They serve as relaxing spaces for daily life and also function as temporary evacuation sites during disasters. Many parks stock emergency supplies, water tanks and disaster-prevention benches.</p>
+        <p>Remember nearby parks and their disaster facilities so you can respond calmly in emergencies.</p>
+        <p><a href="https://www.city.kyoto.lg.jp/kensetu/page/0000214383.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Kyoto City Urban Parks</a></p>`,
+        secTitle0: "Functions of Public Parks",
+        secImg0Alt: "Ordinary park",
+        secText0: `<p>Parks offer space for walking, recreation, children’s play and social gatherings for seniors. Greenery eases urban heat, cleans air and absorbs rainwater.</p>
+        <p>They also host local markets and community events, acting as hubs for neighborhood connections.</p>`,
+        secTitle1: "Parks During Disasters",
+        secImg1Alt: "Disaster prevention park",
+        secText1: `<p>Many parks are designated temporary evacuation areas. Open ground keeps people safe from collapsing buildings and spreading fires during earthquakes.</p>
+        <p>Disaster-prevention parks contain emergency warehouses, portable toilets, water tanks and cooking benches for relief supply distribution, first aid and temporary shelter setup.</p>
+        <p><a href="https://www.bousai.city.kyoto.lg.jp/0000000612.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Cabinet Office Disaster Prevention Parks</a></p>`,
+        secTitle2: "Notes When Evacuating in a Park",
+        secImg2Alt: "Evacuation in park",
+        secText2: `<p>Although parks look safe, hidden dangers may appear during disasters. Stay calm and follow instructions.</p>
+        <ul class="list-dot">
+          <li>Stay away from large trees, billboards, utility poles and block walls; aftershocks may cause them to fall.</li>
+          <li>Parks beside rivers or in low land can flood in heavy rain. Move to higher ground if evacuation orders are issued.</li>
+          <li>Locate emergency storage. Do not take supplies without permission; follow staff and neighborhood leaders.</li>
+          <li>Set up tents without blocking roads or emergency access, and keep proper distance between tents.</li>
+          <li>Sort waste, keep restrooms and water points clean, and respect other evacuees.</li>
+          <li>Watch children closely and prepare emergency contact information to avoid losing them.</li>
+          <li>Keep pets leashed, clean their waste and avoid disturbing others with noise.</li>
+          <li>Protect yourself from heat or cold, save drinking water and food, and report illness immediately.</li>
+        </ul>`,
+        secTitle3: "Find Parks Near You",
+        secImg3Alt: "Park search illustration",
+        secText3: `<p>Enter an address to search nearby public parks and designated temporary evacuation parks in Kyoto.</p>
+        <div class="flex gap-2 mt-3 flex-wrap">
+          <input id="addrInput" type="text" placeholder="e.g. Sakyo Ward, Kyoto..." class="border border-warmpink-base rounded px-3 py-2 flex-1 min-w-[180px]">
+          <button onclick="searchParkEn()" class="bg-warmpink-dark hover:bg-warmpink-base text-white px-4 py-2 rounded transition-colors">Search</button>
+        </div>
+        <p id="searchMsgEn" class="mt-2 text-sm"></p>`,
+        footer: "© 2026 KCGI group 53 All rights reserved."
+      },
+      ko: {
+        logo: "교토 지역 커뮤니티 조성",
+        nav: ["홈", "지역 재해 정보", "공공 시설", "유학생 생활 가이드", "행사·자원봉사 모집", "지원"],
+        sub: {
+          1: ["지진", "태풍·폭우", "대피소 정보"],
+          2: ["공원", "도서관", "시청"],
+          3: ["체류 자격", "주거", "의료 보험"],
+          4: ["행사", "자원봉사", "축제·행사"]
+        },
+        tipIndex: "인덱스로 가기",
+        tipTop: "상단으로 가기",
+        heroImgAlt: "교토 공원 이미지",
+        heroText: `<p>교토에는 많은 공원이 있으며 일상 휴식 공간일 뿐 아니라 재해 시 일시 대피 장소로 활용됩니다. 많은 공원에 재해용 창고, 급수 시설, 비상 취사 벤치가 마련되어 있습니다.</p>
+        <p>평소 집 주변 공원 위치와 방재 시설을 파악해 두면 위급 상황에서 침착하게 대응할 수 있습니다.</p>
+        <p><a href="https://www.city.kyoto.lg.jp/kensetu/page/0000214383.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">교토시 도시공원 정보</a></p>`,
+        secTitle0: "공원의 역할",
+        secImg0Alt: "일상의 공원",
+        secText0: `<p>공원은 산책, 휴식, 어린이 놀이, 노인 교류의 장소입니다. 녹지는 도시 열섬 현상을 완화하고 공기를 정화하며 빗물을 일시 저장합니다.</p>
+        <p>지역 장터와 커뮤니티 행사가 열리며 이웃을 연결하는 거점이 됩니다.</p>`,
+        secTitle1: "재해 발생 시 공원의 역할",
+        secImg1Alt: "방재 공원",
+        secText1: `<p>많은 공원이 일시 대피 장소로 지정되어 있습니다. 지진 시 넓은 광장은 건물 붕괴와 화재로부터 몸을 보호합니다.</p>
+        <p>방재 공원에는 비상 창고, 간이 화장실, 저수조, 취사 벤치가 마련되어 구호물자 배부, 응급처치, 임시 텐트 설치에 사용됩니다.</p>
+        <p><a href="https://www.bousai.city.kyoto.lg.jp/0000000612.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">내각부 방재 공원 안내</a></p>`,
+        secTitle2: "공원에서 대피할 때 주의점",
+        secImg2Alt: "공원 대피 이미지",
+        secText2: `<p>공원은 넓어 보이지만 재해 시 예상치 못한 위험이 숨어 있으니 침착하게 주변을 살피고 규칙을 지키세요.</p>
+        <ul class="list-dot">
+          <li>큰 나무, 간판, 전주, 담 근처에 가지 마세요. 여진으로 쓰러지거나 가지가 떨어질 수 있습니다.</li>
+          <li>강가나 낮은 지대의 공원은 폭우 시 침수될 수 있습니다. 대피 안내가 나오면 높은 곳으로 이동하세요.</li>
+          <li>방재 창고 위치를 확인하고 허가 없이 물건을 가져가지 말고 직원과 자치회 지시를 따르세요.</li>
+          <li>텐트는 긴급 차량 통행로를 막지 않게 설치하고 텐트 사이 간격을 두세요.</li>
+          <li>쓰레기를 분리 배출하고 화장실과 식수대를 깨끗이 사용해 다른 대피자에게 피해를 주지 마세요.</li>
+          <li>아이를 잘 보호하고 이름과 비상 연락처를 준비해 길을 잃지 않게 하세요.</li>
+          <li>반려동물은 줄을 매고 배설물을 처리하며 소음으로 다른 사람을 방해하지 않게 관리하세요.</li>
+          <li>더위와 추위에 대비하고 식수와 식량을 확보하며 몸이 아프면 즉시 직원에게 알리세요.</li>
+        </ul>`,
+        secTitle3: "가까운 공원 찾는 방법",
+        secImg3Alt: "공원 검색 이미지",
+        secText3: `<p>주소를 입력하면 주변 공원과 방재용 일시 대피 공원을 검색할 수 있습니다.</p>
+        <div class="flex gap-2 mt-3 flex-wrap">
+          <input id="addrInput" type="text" placeholder="예：교토시 사쿄구..." class="border border-warmpink-base rounded px-3 py-2 flex-1 min-w-[180px]">
+          <button onclick="searchParkKo()" class="bg-warmpink-dark hover:bg-warmpink-base text-white px-4 py-2 rounded transition-colors">검색</button>
+        </div>
+        <p id="searchMsgKo" class="mt-2 text-sm"></p>`,
+        footer: "© 2026 KCGI group 53 무단 전재 및 재배포 금지."
+      }
+    };
+    let currentLang = "ja";
+  </script>
+
+  <header class="sticky top-0 z-50 bg-white shadow-sm">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="font-bold text-lg text-warmpink-dark" id="logo-text">京都地域まちづくり</div>
+      <nav class="hidden md:flex items-center gap-6">
+        <div class="nav-item relative py-2">
+          <a href="top.html" class="hover:text-warmpink-dark transition-colors nav0">トップ</a>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav1">地域防災情報<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="jishin.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-0">地震</a>
+            <a href="taifuu.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-1">台風・豪雨</a>
+            <a href="hinanjyo.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-2">避難所情報</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav2">公共施設<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="kouen.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-0">公園</a>
+            <a href="tosyokan.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-1">図書館</a>
+            <a href="shiyakusyo.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-2">市役所</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav3">留学生生活ガイド<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="zairyu.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-0">在留資格</a>
+            <a href="sumai.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-1">住まい</a>
+            <a href="healthy.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-2">医療保険</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav4">イベント・ボランティア募集<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="ibento.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-0">イベント</a>
+            <a href="volunteer.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-1">ボランティア</a>
+            <a href="matsuri.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-2">祭り・行事</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="help.html" class="hover:text-warmpink-dark transition-colors nav5">支援</a>
+        </div>
+      </nav>
+      <div class="relative">
+        <button id="langBtn" class="px-3 py-1 border border-warmpink-base rounded hover:bg-warmpink-light transition-colors">
+          <i class="fa fa-globe mr-1"></i>日本語
+        </button>
+        <div id="langMenu" class="absolute right-0 mt-1 bg-white shadow rounded w-36 hidden">
+          <button onclick="setLang('ja')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">日本語</button>
+          <button onclick="setLang('zh')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">中文</button>
+          <button onclick="setLang('en')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">English</button>
+          <button onclick="setLang('ko')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">한국어</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container mx-auto px-4 pb-24 space-y-20">
+    <!-- Hero -->
+    <section class="pt-16">
+      <div class="w-full img-zoom aspect-[16/6]">
+        <img src="img/kouuen_hero.jpg" class="w-full h-full object-cover" id="heroImg" alt="">
+      </div>
+      <div id="heroText" class="mt-6 text-center text-lg text-gray-600 max-w-3xl mx-auto leading-relaxed para-space"></div>
+    </section>
+
+    <div class="section-wrap space-y-20">
+      <!-- 0 -->
+      <section>
+        <h3 id="secTitle0" class="text-xl font-bold mb-4">公園の役割</h3>
+        <div class="center-img-box">
+          <img src="img/kouuen0.jpg" class="w-full h-full object-cover" id="secImg0" alt="">
+        </div>
+        <div id="secText0" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 1 -->
+      <section>
+        <h3 id="secTitle1" class="text-xl font-bold mb-4">災害発生時に公園が果たす役割</h3>
+        <div class="center-img-box">
+          <img src="img/kouuen1.jpg" class="w-full h-full object-cover" id="secImg1" alt="">
+        </div>
+        <div id="secText1" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 2 -->
+      <section>
+        <h3 id="secTitle2" class="text-xl font-bold mb-4">公園に避難する際の注意点</h3>
+        <div class="center-img-box">
+          <img src="img/kouuen2.jpg" class="w-full h-full object-cover" id="secImg2" alt="">
+        </div>
+        <div id="secText2" class="text-align-bound para-space"></div>
+      </section>
+
+      <!-- 3 -->
+      <section>
+        <h3 id="secTitle3" class="text-xl font-bold mb-4">近くの公園を探す方法</h3>
+        <div class="center-img-box">
+          <img src="img/kouuen3.jpg" class="w-full h-full object-cover" id="secImg3" alt="">
+        </div>
+        <div id="secText3" class="text-align-bound para-space"></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="back-btn btn-index">
+    <i class="fa fa-home"></i>
+    <span class="tooltip -top-8 left-1/2 -translate-x-1/2" id="tipIndex">トップページへ</span>
+    <a href="index.html" class="absolute inset-0"></a>
+  </div>
+  <div class="back-btn btn-top">
+    <i class="fa fa-arrow-up"></i>
+    <span class="tooltip -top-8 left-1/2 -translate-x-1/2" id="tipTop">ページ上部へ</span>
+  </div>
+
+  <footer class="py-6 text-center text-sm bg-white">
+    <p id="footerText">© 2026 KCGI group 53 無断複写・転載を禁じます。</p>
+  </footer>
+
+  <script>
+    function renderTable(tableData) {
+      // 不再渲染雨量表格，保留函数防止报错
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      const t = langData[lang];
+      document.getElementById("logo-text").innerText = t.logo;
+      document.querySelector(".nav0").innerText = t.nav[0];
+      document.querySelector(".nav1").innerHTML = t.nav[1] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav2").innerHTML = t.nav[2] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav3").innerHTML = t.nav[3] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav4").innerHTML = t.nav[4] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav5").innerText = t.nav[5];
+      document.querySelector(".sub1-0").innerText = t.sub[1][0];
+      document.querySelector(".sub1-1").innerText = t.sub[1][1];
+      document.querySelector(".sub1-2").innerText = t.sub[1][2];
+      document.querySelector(".sub2-0").innerText = t.sub[2][0];
+      document.querySelector(".sub2-1").innerText = t.sub[2][1];
+      document.querySelector(".sub2-2").innerText = t.sub[2][2];
+      document.querySelector(".sub3-0").innerText = t.sub[3][0];
+      document.querySelector(".sub3-1").innerText = t.sub[3][1];
+      document.querySelector(".sub3-2").innerText = t.sub[3][2];
+      document.querySelector(".sub4-0").innerText = t.sub[4][0];
+      document.querySelector(".sub4-1").innerText = t.sub[4][1];
+      document.querySelector(".sub4-2").innerText = t.sub[4][2];
+      document.getElementById("heroImg").alt = t.heroImgAlt;
+      document.getElementById("heroText").innerHTML = t.heroText;
+      document.getElementById("secTitle0").innerText = t.secTitle0;
+      document.getElementById("secImg0").alt = t.secImg0Alt;
+      document.getElementById("secText0").innerHTML = t.secText0;
+      document.getElementById("secTitle1").innerText = t.secTitle1;
+      document.getElementById("secImg1").alt = t.secImg1Alt;
+      document.getElementById("secText1").innerHTML = t.secText1;
+      document.getElementById("secTitle2").innerText = t.secTitle2;
+      document.getElementById("secImg2").alt = t.secImg2Alt;
+      document.getElementById("secText2").innerHTML = t.secText2;
+      document.getElementById("secTitle3").innerText = t.secTitle3;
+      document.getElementById("secImg3").alt = t.secImg3Alt;
+      document.getElementById("secText3").innerHTML = t.secText3;
+      document.getElementById("footerText").innerText = t.footer;
+      const langName = { ja: "日本語", zh: "中文", en: "English", ko: "한국어" };
+      document.getElementById("langBtn").innerHTML = `<i class="fa fa-globe mr-1"></i>${langName[lang]}`;
+      document.getElementById("langMenu").classList.add("hidden");
+      document.getElementById("tipIndex").innerText = t.tipIndex;
+      document.getElementById("tipTop").innerText = t.tipTop;
+    }
+
+    function searchParkJa(){
+      const addr = document.getElementById("addrInput").value.trim();
+      if(!addr){
+          document.getElementById("searchMsgJa").innerText = "住所を入力してください。";
+          return;
+      }
+      window.open("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(addr + " 公園"), "_blank");
+    }
+
+    function searchParkZh(){
+      const addr = document.getElementById("addrInput").value.trim();
+      if(!addr){
+          document.getElementById("searchMsgZh").innerText = "请输入地址。";
+          return;
+      }
+      window.open("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(addr + " 公园"), "_blank");
+    }
+
+    function searchParkEn(){
+      const addr = document.getElementById("addrInput").value.trim();
+      if(!addr){
+          document.getElementById("searchMsgEn").innerText = "Please enter an address.";
+          return;
+      }
+      window.open("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(addr + " park"), "_blank");
+    }
+
+    function searchParkKo(){
+      const addr = document.getElementById("addrInput").value.trim();
+      if(!addr){
+          document.getElementById("searchMsgKo").innerText = "주소를 입력하세요.";
+          return;
+      }
+      window.open("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(addr + " 공원"), "_blank");
+    }
+
+    const langBtn = document.getElementById("langBtn");
+    const langMenu = document.getElementById("langMenu");
+    langBtn.onclick = () => langMenu.classList.toggle("hidden");
+    document.addEventListener("click", (e) => {
+      if (!langBtn.contains(e.target) && !langMenu.contains(e.target)) {
+        langMenu.classList.add("hidden");
+      }
+    });
+
+    setLang("ja");
+
+    const btnTop = document.querySelector(".btn-top");
+    const btnIndex = document.querySelector(".btn-index");
+    function toggleBackButtons() {
+      if (window.scrollY > 120) {
+        btnTop.classList.remove("opacity-0", "invisible");
+        btnIndex.classList.remove("opacity-0", "invisible");
+      } else {
+        btnTop.classList.add("opacity-0", "invisible");
+        btnIndex.classList.add("opacity-0", "invisible");
+      }
+    }
+    window.addEventListener("scroll", toggleBackButtons);
+    toggleBackButtons();
+    btnTop.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  </script>
+  
+</body>
+</html>

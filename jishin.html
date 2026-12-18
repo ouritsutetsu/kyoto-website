@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>地震</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            warmpink: {
+              light: '#fff3f6',
+              base: '#f8c8d2',
+              dark: '#ec9fb4'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .nav-dropdown {
+        @apply absolute top-full left-0 bg-white shadow-lg rounded-md w-44 invisible opacity-0 transition-all duration-200 z-50;
+      }
+      .nav-item:hover > .nav-dropdown {
+        @apply visible opacity-100;
+      }
+      .carousel-item {
+        @apply absolute inset-0 w-full h-full object-cover transition-opacity duration-700;
+      }
+      .img-zoom {
+        @apply overflow-hidden rounded-xl;
+      }
+      .img-zoom img {
+        @apply transition-transform duration-500 ease-in-out;
+      }
+      .img-zoom:hover img {
+        @apply scale-110;
+      }
+      .back-btn {
+        @apply fixed z-40 w-11 h-11 rounded-full bg-white shadow-lg flex items-center justify-center text-warmpink-dark hover:bg-warmpink-light transition-all border border-warmpink-base;
+      }
+      .tooltip {
+        @apply absolute whitespace-nowrap bg-gray-700 text-white text-xs px-2 py-1 rounded opacity-0 pointer-events-none transition-opacity;
+      }
+      .back-btn:hover .tooltip {
+        @apply opacity-100;
+      }
+      .btn-index {
+        @apply left-4 bottom-4;
+      }
+      .btn-top {
+        @apply right-4 bottom-4;
+      }
+      .section-wrap {
+        @apply max-w-3xl mx-auto;
+      }
+      .center-img-box {
+        @apply mx-auto img-zoom w-full max-w-xl aspect-[4/3];
+      }
+      .text-align-bound {
+        @apply max-w-xl mx-auto mt-4 text-left text-gray-600 leading-relaxed;
+      }
+      .check-item {
+        @apply flex gap-3 mb-4;
+      }
+      .check-dot {
+        @apply flex-shrink-0 w-5 h-5 rounded-full bg-warmpink-base text-white text-xs flex items-center justify-center mt-0.5;
+      }
+    }
+    body {
+      background-color: #fff3f6;
+    }
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+    .timeline-year {
+      font-weight: 700;
+      color: #ec9fb4;
+      grid-column: 2;
+      text-align: left;
+      white-space: nowrap;
+      margin-bottom: 4px;
+    }
+    .timeline-text {
+      background-color: #fff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 14px rgba(236, 159, 180, 0.12);
+      line-height: 1.7;
+      grid-column: 2;
+    }
+    .timeline-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background-color: #ec9fb4;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 2px #ec9fb4;
+      margin: 8px 0 0;
+      grid-column: 1;
+    }
+    .timeline-left .timeline-year,
+    .timeline-left .timeline-text,
+    .timeline-right .timeline-year,
+    .timeline-right .timeline-text {
+      grid-column: unset;
+      text-align: left;
+    }
+    @media (max-width: 768px) {
+      .timeline-row {
+        grid-template-columns: 32px 1fr;
+      }
+      .timeline-dot {
+        display: block;
+      }
+    }
+    table.quake-shindo {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    table.quake-shindo th,
+    table.quake-shindo td {
+      border: 1px solid #f8c8d2;
+      padding: 0.6rem 0.8rem;
+    }
+    table.quake-shindo th {
+      background-color: #fff3f6;
+    }
+    .para-space p {
+      margin-bottom: 1rem;
+    }
+    /* 粉圈列表样式 */
+    .list-dot {
+      list-style: none;
+      padding-left: 0;
+      margin-bottom: 1rem;
+    }
+    .list-dot li {
+      position: relative;
+      padding-left: 22px;
+      margin-bottom: 0.5rem;
+      line-height: 1.7;
+    }
+    .list-dot li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.55em;
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: #ec9fb4;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 2px #ec9fb4;
+    }
+  </style>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+  </style>
+</head>
+<body class="font-sans text-gray-700">
+  <script>
+    const langData = {
+      ja: {
+        logo: "京都地域まちづくり",
+        nav: ["トップ", "地域防災情報", "公共施設", "留学生生活ガイド", "イベント・ボランティア募集", "支援"],
+        sub: {
+          1: ["地震", "台風・豪雨", "避難所情報"],
+          2: ["公園", "図書館", "市役所"],
+          3: ["在留資格", "住まい", "医療保険"],
+          4: ["イベント", "ボランティア", "祭り・行事"]
+        },
+        tipIndex: "トップページへ",
+        tipTop: "ページ上部へ",
+        heroImgAlt: "地震イメージ",
+        heroText: `<p>地震は日本で最も警戒すべき自然災害の一つです。日本列島は複数のプレートが重なる場所に位置しており、いつどこで揺れが発生してもおかしくありません。</p>
+        <p>事前の正しい知識と継続的な備えは、自分自身や家族の命を守る最も確かな手段になります。日頃から避難経路や非常用品を確認し、緊急時に慌てないよう準備を進めましょう。</p>
+        <p><a href="https://www.jma.go.jp/jma/index.html" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">気象庁：地震・津波情報</a></p>`,
+        secTitle0: "地震とは何か",
+        secImg0Alt: "地震の模式図",
+        secText0: `<p>地震とは、地下深くにある岩盤が長年蓄積した力に耐えきれず、急にずれ動く現象です。このとき生まれた衝撃は地震波として四方に広がり、地表に揺れをもたらします。</p>
+        <p>地震の起点となる地下の地点を震源、その真上の地表を震央と呼びます。震源が浅いほど地表の揺れは強くなり、被害も大きくなりやすい傾向があります。</p>
+        <p><a href="https://www.jma.go.jp/jma/kishou/know/svd/text/chapter_2.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">気象庁の解説を見る</a></p>`,
+        secTitle1: "地震の原因",
+        secImg1Alt: "プレートテクトニクス",
+        secText1: `<p>地球の表面はいくつかの巨大な岩盤、つまりプレートに分かれています。日本周辺には、太平洋プレート、フィリピン海プレート、ユーラシアプレートなどが集まっています。</p>
+        <p>プレート同士はゆっくりと動き続け、境界部分では強い圧力が蓄積されます。この力が限界を超えた瞬間、岩盤が割れてずれ、地震が発生します。活断層も同じ仕組みで揺れを引き起こします。</p>`,
+        secTitle2: "地震の被害",
+        secImg2Alt: "地震被害",
+        secText2: `<p>地震による直接的な被害には、建物の倒壊、壁や天井の崩落、家具の転倒、ガラスの飛散などがあります。強い揺れによって道路や鉄道も損壊し、救助や物資の運搬が遅れることがあります。</p>
+        <p>さらに怖いのは二次災害です。ガス漏れや電気配線の損傷から火災が広がったり、沿岸部では津波、埋め立て地では液状化現象が発生したりします。これらは本震よりも大きな被害を引き起こす場合があります。</p>`,
+        secTitle3: "日本の震度",
+        secImg3Alt: "震度イメージ",
+        secText3: `<p>日本では「マグニチュード」とは別に、その場所で実際に感じる揺れの強さを表す「震度」という尺度を使っています。マグニチュードが地震そのもののエネルギーを示すのに対し、震度は地点ごとの揺れです。</p>
+        <p>同じ地震でも、地盤の柔らかい場所や建物の高層階では震度が大きく感じられることがあります。気象庁は全国の観測点からリアルタイムで震度情報を発表しています。</p>
+        <p><a href="https://www.jma.go.jp/jma/kishou/know/shindo/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">気象庁震度の説明</a></p>`,
+        shindoTable: [
+          ["震度", "揺れの様子"],
+          ["0", "人は揺れを感じない"],
+          ["1", "一部の人がわずかに感じる"],
+          ["2", "多くの人が感じ、吊り物が揺れる"],
+          ["3", "室内のものが少し揺れる"],
+          ["4", "かなり揺れ、眠っている人も目を覚ます"],
+          ["5弱", "家具が動き、歩きにくくなる"],
+          ["5強", "固定していない家具が倒れる"],
+          ["6弱", "立っていられない、壁が崩れる"],
+          ["6強", "ほとんどの建物に大きな被害"],
+          ["7", "激しく揺れ、倒壊が多発"]
+        ],
+        secTitle4: "地震発生時の正しい対処法",
+        secImg4Alt: "地震時行動",
+        secText4: `<p>地震が発生したときは、まず冷静になり、状況に応じて適切に行動することが命を守る最も重要なポイントです。場面別に具体的な対応方法を示します。</p>
+        <p><strong>【揺れを感じた瞬間：まず身の安全を確保】</strong></p>
+        <ul class="list-dot">
+          <li>大きな揺れを感じたら、反射的にしゃがみ込み、近くにある丈夫な机やテーブルの下に身を隠す。</li>
+          <li>片手で机の脚を押さえ、もう片方の手で頭と首をしっかり守る。</li>
+          <li>頭上からの落下物が最も多くの怪我の原因となるため、棚の上、照明器具、窓ガラス、鏡のそばからはすぐに離れる。</li>
+        </ul>
+        <p><strong>【揺れている最中：絶対に外に飛び出さない】</strong></p>
+        <ul class="list-dot">
+          <li>揺れている間は無闇に移動せず、その場でじっと身を低くして耐えるのが基本である。</li>
+          <li>状況が許せばドアを開けて出口を確保し、ガスコンロの火を消し、電気�ブレーカーを落とす。ただし揺れが激しいときは無理をせず、まず頭を守ることを優先する。</li>
+          <li>エレベーターにいる場合は、すべての階のボタンを押し、ドアが開いた階で直ちに降りて避難する。絶対にエレベーターの中に閉じ込められたまま待機してはいけない。</li>
+        </ul>
+        <p><strong>【揺れが収まった直後：周囲の安全を確認】</strong></p>
+        <ul class="list-dot">
+          <li>揺れが完全におさまってから、ゆっくりと周囲の状況を確認する。</li>
+          <li>ガス漏れがないか臭いで確認し、漏れている場合は窓を開けて換気し、ガスの元栓を閉める。</li>
+          <li>電気系統の損傷がないか確認し、火花や焦げ臭さを感じたらすぐにブレーカーを落とす。</li>
+          <li>割れたガラスや落下した物で足を切らないよう、スリッパや靴を履いて行動する。</li>
+        </ul>
+        <p><strong>【避難する場合：落ち着いて速やかに】</strong></p>
+        <ul class="list-dot">
+          <li>自治体から避難勧告や避難指示が出た場合、あるいは建物の損壊が激しい場合、火災が発生した場合は、直ちに指定された避難所へ移動する。</li>
+          <li>靴を履き、非常持ち出し袋を持ち、徒歩で避難する。車での避難は原則禁止で、道路の損壊や渋滞、火災の拡大を招く恐れがある。</li>
+          <li>道中は倒れた電線、崩れた塀、落下物に十分注意し、崖や川辺、海岸からは離れる。沿岸部にいる場合は、津波警報が発表されていなくても直ちに高台へ移動する。</li>
+        </ul>
+        <p><strong>【屋外にいる場合の対処】</strong></p>
+        <ul class="list-dot">
+          <li>街中や建物の外にいるときは、ビルの壁際や看板、自動販売機、塀のそばからすぐに離れ、頭を守りながら広い場所へ移動する。</li>
+          <li>高架下や歩道橋の下は崩落の危険があるため絶対に避ける。</li>
+          <li>山間部や崖の近くでは、土砂崩れや落石の危険が高まるため、速やかに安全な場所へ退避する。</li>
+        </ul>
+        <p><strong>【車を運転中の場合】</strong></p>
+        <ul class="list-dot">
+          <li>運転中に揺れを感じたら、ハザードランプを点灯させ、ゆっくりと減速して道路の左側に停車する。</li>
+          <li>揺れが収まるまで車内で待機し、エンジンを切る。</li>
+          <li>その後、道路情報や交通規制を確認し、緊急車両の通行の妨げにならないよう配慮する。トンネル内では、落石や崩落に注意し、落ち着いて出口に向かう。</li>
+        </ul>
+        <p><strong>【帰宅とその後の注意】</strong></p>
+        <ul class="list-dot">
+          <li>勤務先や外出先から帰宅する際は、道路の損壊状況や火災の発生状況を確認し、危険な場所は迂回する。</li>
+          <li>家に帰ったら、壁のひび割れ、柱の傾き、基礎の損傷などがないか入念に確認し、損傷が大きい場合は無理に中に入らず、自治体の点検を待つ。</li>
+          <li>余震は本震の後、数日から数週間にわたって発生するため、常に警戒を怠らないようにする。</li>
+        </ul>
+        <p><a href="https://www.bousai.go.jp/jishin/index.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">内閣府防災サイト</a></p>`,
+        secTitle5: "地震の非常持ち出し品",
+        secImg5Alt: "非常持ち出し袋",
+        secText5: `
+          <p>非常用持ち出し袋には、飲料水、長期保存食、懐中電灯、携帯ラジオ、予備電池、救急セット、常備薬、貴重品、マスク、簡易トイレなどをまとめて入れ、玄関付近などすぐに持ち出せる場所に保管しておきましょう。家族の人数や持病の有無に合わせて必要な物を追加し、定期的に賞味期限や消耗品を確認して入れ替えることが大切です。</p>
+          <p>また、ハザードマップで自宅周辺の浸水リスクや土砂災害リスクを再確認し、最寄りの避難所と安全な避難経路を家族で共有しておきましょう。集合場所や連絡方法を事前に話し合っておくことで、災害時にはぐれた場合も冷静に対応できるようになります。</p>
+        `,
+        secTitle6: "京都の地震リスク",
+        secImg6Alt: "京都盆地と断層",
+        secText6: `<p>京都盆地の地下にはいくつかの活断層が通っています。歴史的にも大きな地震が発生した記録が残っており、現在もリスクはゼロではありません。</p>
+        <p>京都には古い町家や木造の寺社が多く、耐震性能が十分でない建物も存在します。住まいの耐震化を進めること、家族で避難経路と集合場所を話し合っておくことは、京都で暮らすうえでとても重要です。</p>
+        <p><a href="https://www.pref.kyoto.jp/kikikanri/quake.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都府防災情報</a></p>`,
+        footer: "© 2026 KCGI group 53 無断複写・転載を禁じます。"
+      },
+      zh: {
+        logo: "京都地域营造",
+        nav: ["首页", "地域防灾信息", "公共设施", "留学生生活指南", "活动·志愿者招募", "支援"],
+        sub: {
+          1: ["地震", "台风·暴雨", "避难所信息"],
+          2: ["公园", "图书馆", "市政厅"],
+          3: ["在留资格", "住房", "医疗保险"],
+          4: ["活动", "志愿者", "祭典·活动"]
+        },
+        tipIndex: "返回首页",
+        tipTop: "回到顶部",
+        heroImgAlt: "地震示意图",
+        heroText: `<p>地震是日本最需要警惕的自然灾害之一。日本列岛处在多个板块交汇地带，地震随时都有可能发生。</p>
+        <p>提前掌握防灾知识、坚持做好日常准备，是保护自己和家人生命最重要的方式。平时可以熟悉避难路线，备好应急物资，这样在灾害来临的时候才不会慌乱。</p>
+        <p><a href="https://www.jma.go.jp/jma/index.html" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">气象厅：地震海啸信息</a></p>`,
+        secTitle0: "什么是地震",
+        secImg0Alt: "地震示意图",
+        secText0: `<p>地震指地下岩层长期积蓄应力之后突然错动，释放能量，以地震波的形式传到地表，带来摇晃的自然现象。地下的震动源头叫做震源，它正上方的地面位置称为震央。</p>
+        <p>一般来说，震源越浅，地面感受到的震动就越强烈，造成的破坏也更容易扩大。不同深度、不同规模的地震，对城市带来的影响差别巨大。</p>
+        <p><a href="https://www.jma.go.jp/jma/kishou/know/svd/text/chapter_2.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">查看气象厅官方解说</a></p>`,
+        secTitle1: "地震的原因",
+        secImg1Alt: "板块构造",
+        secText1: `<p>地球表层被分割成数块巨大板块，板块一直在缓慢移动。日本周边汇聚了太平洋板块、菲律宾海板块等多个板块。</p>
+        <p>板块相互挤压，应力在活断层与板块边界持续累积，一旦超过岩层承受极限就会发生断裂，能量瞬间释放，形成地震。这也是日本地震频发的根本原因。</p>`,
+        secTitle2: "地震的危害",
+        secImg2Alt: "地震灾害",
+        secText2: `<p>地震直接会造成房屋倒塌、墙体剥落、家具倾倒、玻璃飞溅，道路与公共设施损毁，阻碍救援通行。</p>
+        <p>更加危险的是次生灾害：燃气泄漏、电线短路容易引发大火；沿海地区可能遭遇海啸；在填海等地容易发生土壤液化。很多重大伤亡都来自这些后续灾害。</p>`,
+        secTitle3: "日本的地震等级",
+        secImg3Alt: "震度示意",
+        secText3: `<p>日本同时使用两个概念描述地震：代表地震总能量的震级（Magnitude），以及代表当地摇晃强弱的震度。同一个地震，不同地点的震度并不相同。</p>
+        <p>松软地基、高层建筑的高层位置，摇晃通常会被放大。日本气象厅遍布全国的观测站，可以实时播报各地震度。</p>
+        <p><a href="https://www.jma.go.jp/jma/kishou/know/shindo/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">气象厅震度说明</a></p>`,
+        secTitle4: "地震发生时的正确应对方法",
+        secImg4Alt: "地震避险行动",
+        secText4: `<p>地震发生时，首先要保持冷静，根据所处环境采取正确行动，这是保护生命安全的核心原则。下面分场景说明具体的应对方法。</p>
+        <p><strong>【感受到摇晃的瞬间：优先保护人身安全】</strong></p>
+        <ul class="list-dot">
+          <li>一旦感受到强烈摇晃，请立刻蹲下，躲到身旁坚固的桌子下方。</li>
+          <li>一只手扶住桌腿，另一只手紧紧护住头部和颈部。</li>
+          <li>高空坠物是地震中造成受伤的最主要原因，请立即远离置物架、吊灯、玻璃窗和镜子等危险区域。</li>
+        </ul>
+        <p><strong>【摇晃持续期间：绝对不要盲目冲出室外】</strong></p>
+        <ul class="list-dot">
+          <li>地震晃动过程中，请勿随意移动，应就地压低身体重心躲避。</li>
+          <li>条件允许时可打开房门确保逃生通道畅通，关闭燃气灶火源，切断电源总闸。但如果摇晃非常剧烈，切勿勉强行动，保护头部始终是第一要务。</li>
+          <li>如果身处电梯内，请立即按下所有楼层按钮，门一旦打开就立刻离开电梯，绝不能困在电梯内等待救援。</li>
+        </ul>
+        <p><strong>【摇晃完全停止后：逐一确认周边安全】</strong></p>
+        <ul class="list-dot">
+          <li>待震动完全平息后，再缓慢起身检查周围情况。</li>
+          <li>留意是否有燃气泄漏，闻到异味时立即开窗通风，并关闭燃气总阀门。</li>
+          <li>检查电气线路是否受损，发现电火花、焦糊味时立刻拉下电闸。</li>
+          <li>行走时注意脚下的碎玻璃和掉落物品，务必穿上拖鞋或鞋子，避免割伤。</li>
+        </ul>
+        <p><strong>【需要避难时：冷静有序迅速撤离】</strong></p>
+        <ul class="list-dot">
+          <li>当当地政府发布避难劝告或避难指示，或是房屋出现严重损坏、发生火灾时，请立即前往指定避难场所。</li>
+          <li>穿上结实的鞋子，携带应急包，优先选择步行撤离。原则上不要驾车避难，避免因道路损毁、交通拥堵加剧灾害风险，同时保障应急车辆通行。</li>
+          <li>途中注意避开倒伏的电线、坍塌的围墙与高空坠物，远离山崖、河岸与海岸。在沿海地区的话，即使没有发布海啸警报，也要立刻前往高地避险。</li>
+        </ul>
+        <p><strong>【身处室外时的应对方法】</strong></p>
+        <ul class="list-dot">
+          <li>如果地震发生时正在室外，请立即远离建筑物外墙、广告牌、自动售货机和围墙，护住头部向开阔地带移动。</li>
+          <li>切勿在高架桥下、人行天桥下停留，存在坍塌风险。</li>
+          <li>在山区或陡坡附近时，发生滑坡、落石的概率会大幅上升，应尽快撤离到安全区域。</li>
+        </ul>
+        <p><strong>【正在驾驶车辆时的应对】</strong></p>
+        <ul class="list-dot">
+          <li>行车途中感受到地震，请开启危险报警闪光灯，缓慢减速并靠道路左侧停车。</li>
+          <li>在车内等待摇晃结束，关闭发动机。</li>
+          <li>震动停止后，留意道路信息与交通管制，注意避让应急车辆。如果身处隧道内，注意防范落石与结构坍塌，保持冷静有序驶向出口。</li>
+        </ul>
+        <p><strong>【返回家中及后续注意事项】</strong></p>
+        <ul class="list-dot">
+          <li>从公司或外出地点返程时，提前确认道路损毁、火灾蔓延情况，主动避开危险路段。</li>
+          <li>到家后，仔细检查墙面裂缝、梁柱倾斜、地基损坏等情况，若房屋损伤严重，请勿强行进入，等待政府部门安全检测。</li>
+          <li>主震过后数天至数周内都可能发生余震，请始终保持防灾意识。</li>
+        </ul>
+        <p><a href="https://www.bousai.go.jp/jishin/index.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">内阁府防灾网站</a></p>`,
+        secTitle5: "地震应急物资",
+        secImg5Alt: "应急包",
+        secText5: `
+          <p>应急包内应配齐饮用水、长期保存食品、手电筒、便携收音机、备用电池、急救套装、常备药、贵重物品、口罩与简易厕所等物品，放在玄关等随手可取的位置。可根据家庭成员人数、慢性病用药需求补充相应物资，并定期检查食品保质期与消耗品状态，及时更换。</p>
+          <p>此外，建议对照灾害风险图确认自家的洪涝与地质灾害风险，和家人统一最近的避难所以及安全的避难路线。提前约定好失散后的集合地点与联络方式，能在灾害发生时大幅提升应对效率，减少慌乱。</p>
+        `,
+        secTitle6: "京都的地震风险",
+        secImg6Alt: "京都盆地断层",
+        secText6: `<p>京都盆地下分布多条活断层，历史上曾经发生过破坏性地震，至今仍然存在地震隐患。</p>
+        <p>市内保留大量老旧町屋与古寺，不少建筑抗震能力偏弱。居住在这里，做好房屋抗震补强、和家人约定避难集合点，是非常必要的防灾准备。</p>
+        <p><a href="https://www.pref.kyoto.jp/kikikanri/quake.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">京都府防灾信息</a></p>`,
+        footer: "© 2026 KCGI group 53 保留所有权利。"
+      },
+      en: {
+        logo: "Kyoto Regional Community Development",
+        nav: ["Home", "Disaster Info", "Public Facilities", "Guide for Int'l Students", "Events & Volunteers", "Support"],
+        sub: {
+          1: ["Earthquake", "Typhoon & Heavy Rain", "Shelters"],
+          2: ["Parks", "Libraries", "City Hall"],
+          3: ["Visa Status", "Housing", "Health Insurance"],
+          4: ["Events", "Volunteers", "Festivals"]
+        },
+        tipIndex: "Go to index",
+        tipTop: "Back to top",
+        heroImgAlt: "Earthquake illustration",
+        heroText: `<p>Earthquakes are among the most critical natural hazards in Japan. The Japanese archipelago sits where several tectonic plates meet, so earthquakes can strike at any time.</p>
+        <p>Learning basic disaster knowledge and preparing supplies routinely helps protect you and your family. Knowing evacuation routes in advance will reduce panic when danger arrives.</p>
+        <p><a href="https://www.jma.go.jp/jma/index.html" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">JMA: Earthquake & Tsunami Information</a></p>`,
+        secTitle0: "What is an Earthquake",
+        secImg0Alt: "Earthquake diagram",
+        secText0: `<p>An earthquake occurs when underground rock suddenly slips after building up stress, sending seismic waves outward and shaking the ground. The underground origin is called the hypocenter, and the point directly above it on the surface is the epicenter.</p>
+        <p>Shallow earthquakes usually produce stronger shaking on the surface and tend to cause greater damage. The impact varies widely depending on depth and scale.</p>
+        <p><a href="https://www.jma.go.jp/jma/kishou/know/svd/text/chapter_2.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Read JMA explanation</a></p>`,
+        secTitle1: "Causes of Earthquakes",
+        secImg1Alt: "Plate tectonics",
+        secText1: `<p>Earth’s outer shell is split into large tectonic plates that move slowly. Multiple plates converge around Japan.</p>
+        <p>Pressure builds up along faults and plate boundaries. When rock can no longer hold the stress, it ruptures and releases energy as an earthquake. This is why Japan experiences frequent quakes.</p>`,
+        secTitle2: "Earthquake Hazards",
+        secImg2Alt: "Earthquake damage",
+        secText2: `<p>Direct damage includes collapsed buildings, falling furniture, shattered glass and broken roads, which can block rescue work.</p>
+        <p>Secondary hazards are often just as deadly: fires from broken gas and electric lines, tsunamis near the coast, and soil liquefaction on reclaimed land.</p>`,
+        secTitle3: "Japan’s Seismic Intensity Scale",
+        secImg3Alt: "Shindo scale",
+        secText3: `<p>Japan distinguishes between magnitude, measuring the total energy of an earthquake, and shindo, describing local shaking intensity. One earthquake can produce different shindo values across locations.</p>
+        <p>Soft ground and high floors in tall buildings often amplify shaking. The Japan Meteorological Agency monitors and publishes real-time intensity data nationwide.</p>
+        <p><a href="https://www.jma.go.jp/jma/kishou/know/shindo/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">JMA shindo guide</a></p>`,
+        secTitle4: "What to Do During an Earthquake",
+        secImg4Alt: "Earthquake safety",
+        secText4: `<p>When an earthquake strikes, staying calm and acting appropriately for your situation is the most important step to stay safe. Below is guidance for different scenarios.</p>
+        <p><strong>The moment you feel shaking: protect your safety first</strong></p>
+        <ul class="list-dot">
+          <li>As soon as you feel strong shaking, crouch down immediately and take cover under a sturdy desk or table.</li>
+          <li>Hold onto the leg of the furniture with one hand and protect your head and neck firmly with the other.</li>
+          <li>Falling objects from above cause most injuries during earthquakes, so move away immediately from shelves, light fixtures, window glass and mirrors.</li>
+        </ul>
+        <p><strong>While shaking continues: never rush outside</strong></p>
+        <ul class="list-dot">
+          <li>Do not move around unnecessarily during an earthquake. Stay low and hold your position until the shaking stops.</li>
+          <li>If safe to do so, open doors to keep escape routes clear, turn off gas stoves, and shut off the main power breaker. Never put yourself at risk to complete these actions — protecting your head always comes first.</li>
+          <li>If you are in an elevator, press the buttons for all floors and get out immediately at the first available floor. Never stay trapped inside an elevator waiting for rescue.</li>
+        </ul>
+        <p><strong>Right after shaking stops: check your surroundings carefully</strong></p>
+        <ul class="list-dot">
+          <li>Wait until the shaking has completely stopped, then slowly stand up and assess your surroundings.</li>
+          <li>Check for gas leaks by smell; if you detect gas, open windows for ventilation and close the main gas valve.</li>
+          <li>Inspect electrical wiring for damage, and turn off the breaker if you see sparks or smell burning.</li>
+          <li>Always wear slippers or shoes when walking to avoid cuts from broken glass and fallen debris.</li>
+        </ul>
+        <p><strong>When evacuating: stay calm and move promptly</strong></p>
+        <ul class="list-dot">
+          <li>Evacuate immediately to a designated shelter when local authorities issue an evacuation advisory or order, or if your building is severely damaged or a fire breaks out.</li>
+          <li>Wear sturdy shoes, take your emergency kit, and evacuate on foot. Avoid driving, as damaged roads, traffic jams and spreading fires can trap you and block emergency vehicles.</li>
+          <li>Watch out for fallen power lines, collapsed walls and falling objects along the way, and stay away from cliffs, riverbanks and coastlines. In coastal areas, move to high ground immediately even if no tsunami warning has been issued yet.</li>
+        </ul>
+        <p><strong>If you are outdoors</strong></p>
+        <ul class="list-dot">
+          <li>If you are outside when an earthquake strikes, move away immediately from building walls, billboards, vending machines and fences. Protect your head and walk toward an open area.</li>
+          <li>Never take shelter under overpasses or pedestrian bridges — they carry a high risk of collapse.</li>
+          <li>In mountainous or steep areas, leave quickly due to increased danger of landslides and falling rocks.</li>
+        </ul>
+        <p><strong>If you are driving a car</strong></p>
+        <ul class="list-dot">
+          <li>If you feel shaking while driving, turn on your hazard lights, slow down gradually and pull over to the left side of the road.</li>
+          <li>Wait inside the car with the engine off until the shaking ends.</li>
+          <li>Afterward, follow road updates and traffic restrictions, and make way for emergency vehicles. If you are inside a tunnel, stay alert for falling rocks and structural damage, and proceed calmly toward the exit.</li>
+        </ul>
+        <p><strong>Returning home and aftershock precautions</strong></p>
+        <ul class="list-dot">
+          <li>When returning from work or another location, check in advance for road damage and fires, and take detours around dangerous areas.</li>
+          <li>Once home, carefully inspect walls for cracks, columns for tilting and foundations for damage. Do not enter a heavily damaged building; wait for official safety inspections.</li>
+          <li>Aftershocks can occur for days or even weeks after the main quake, so remain vigilant at all times.</li>
+        </ul>
+        <p><a href="https://www.bousai.go.jp/jishin/index.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Cabinet Office disaster site</a></p>`,
+        secTitle5: "Emergency Supplies",
+        secImg5Alt: "Emergency kit",
+        secText5: `
+          <p>Pack your emergency grab bag with drinking water, long-lasting food, a flashlight, a portable radio, spare batteries, a first-aid kit, regular medicines, valuables, masks and a portable toilet, and keep it near the front entrance for quick access. You can add extra items based on family size and chronic medication needs, and check expiration dates and consumables regularly for replacement.</p>
+          <p>Review your local hazard map for flood and landslide risks, and share the nearest shelter and safe evacuation routes with your family. Agreeing on a meeting point and contact method in advance will help you stay calm and act efficiently even if you are separated during a disaster.</p>
+        `,
+        secTitle6: "Earthquake Risk in Kyoto",
+        secImg6Alt: "Kyoto basin faults",
+        secText6: `<p>Active faults run beneath the Kyoto Basin. Destructive earthquakes have struck this region historically, and the risk remains today.</p>
+        <p>Kyoto has many old wooden townhouses and temples with limited earthquake resistance. Seismic renovation and a prearranged family meeting point are important preparations.</p>
+        <p><a href="https://www.pref.kyoto.jp/kikikanri/quake.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">Kyoto Prefecture disaster page</a></p>`,
+        footer: "© 2026 KCGI group 53 All rights reserved."
+      },
+      ko: {
+        logo: "교토 지역 커뮤니티 조성",
+        nav: ["홈", "지역 재해 정보", "공공 시설", "유학생 생활 가이드", "행사·자원봉사 모집", "지원"],
+        sub: {
+          1: ["지진", "태풍·폭우", "대피소 정보"],
+          2: ["공원", "도서관", "시청"],
+          3: ["체류 자격", "주거", "의료 보험"],
+          4: ["행사", "자원봉사", "축제·행사"]
+        },
+        tipIndex: "인덱스로 가기",
+        tipTop: "상단으로 가기",
+        heroImgAlt: "지진 이미지",
+        heroText: `<p>지진은 일본에서 가장 주의해야 하는 자연재해 중 하나입니다. 일본 열도는 여러 지각판이 만나는 곳에 있어 언제든 지진이 발생할 수 있습니다.</p>
+        <p>평소에 재해 지식을 익히고 비상용품을 준비해 두면 자신과 가족을 지킬 수 있습니다. 대피 경로를 미리 알아두면 위기 상황에서 당황하지 않을 수 있습니다.</p>
+        <p><a href="https://www.jma.go.jp/jma/index.html" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">기상청 지진·쓰나미 정보</a></p>`,
+        secTitle0: "지진이란 무엇인가",
+        secImg0Alt: "지진 모식도",
+        secText0: `<p>지진은 지하 암반이 축적된 힘을 견디지 못하고 갑자기 어긋나며 지진파를 보내 지표를 흔드는 현상입니다. 흔들림이 시작되는 지하 지점을 진원, 바로 위 지표를 진앙이라고 부릅니다.</p>
+        <p>진원이 얕을수록 지표의 흔들림이 강하고 피해가 커지기 쉽습니다. 지진의 깊이와 규모에 따라 도시에 미치는 영향이 크게 달라집니다.</p>
+        <p><a href="https://www.jma.go.jp/jma/kishou/know/svd/text/chapter_2.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">기상청 해설 보기</a></p>`,
+        secTitle1: "지진의 원인",
+        secImg1Alt: "판 구조론",
+        secText1: `<p>지구 표면은 거대한 지각판으로 나뉘어 있으며 판들은 천천히 계속 움직입니다. 일본 주변에는 여러 판이 모여 있습니다.</p>
+        <p>판이 서로 밀리면서 단층과 판 경계에 응력이 쌓이고, 한계에 도달하면 암반이 파열되며 지진이 발생합니다. 이것이 일본에 지진이 잦은 이유입니다.</p>`,
+        secTitle2: "지진의 피해",
+        secImg2Alt: "지진 피해",
+        secText2: `<p>지진은 건물 붕괴, 가구 전도, 유리 파편, 도로 파손 등 직접 피해를 일으켜 구조 활동을 방해합니다.</p>
+        <p>더 위험한 것은 이차 재해입니다. 가스 누출과 전기 합선으로 화재가 번지고, 해안에서는 쓰나미, 매립지에서는 액상화 현상이 발생할 수 있습니다.</p>`,
+        secTitle3: "일본의 진도",
+        secImg3Alt: "진도 이미지",
+        secText3: `<p>일본에서는 지진의 전체 에너지를 나타내는 규모와, 해당 장소에서 느껴지는 흔들림의 강도인 진도를 구분해서 사용합니다. 같은 지진이라도 장소마다 진도가 다릅니다.</p>
+        <p>지반이 약하거나 고층 건물의 높은 층에서는 흔들림이 더 커집니다. 일본 기상청은 전국 관측망으로 실시간 진도 정보를 공개합니다.</p>
+        <p><a href="https://www.jma.go.jp/jma/kishou/know/shindo/?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">기상청 진도 설명</a></p>`,
+        secTitle4: "지진 발생 시 올바른 대처법",
+        secImg4Alt: "지진 시 행동",
+        secText4: `<p>지진이 발생했을 때는 먼저 침착하게 상황에 맞춰 적절히 행동하는 것이 생명을 지키는 가장 중요한 포인트입니다. 장면별 구체적인 대응 방법을 설명합니다.</p>
+        <p><strong>【흔들림을 느낀 순간：먼저 몸을 보호하세요】</strong></p>
+        <ul class="list-dot">
+          <li>강한 흔들림을 느끼면 즉시 몸을 낮추고 가까운 튼튼한 탁자 아래로 숨으세요.</li>
+          <li>한 손으로 탁자 다리를 잡고 다른 손으로 머리와 목을 단단히 보호하십시오.</li>
+          <li>머리 위로 떨어지는 물건이 지진에서 가장 많은 부상을 입히는 원인이므로 선반, 조명기구, 창문 유리, 거울 근처에서 즉시 떨어져 주십시오.</li>
+        </ul>
+        <p><strong>【흔들리는 동안：절대 밖으로 뛰어나가지 마세요】</strong></p>
+        <ul class="list-dot">
+          <li>지진이 계속되는 동안 함부로 이동하지 말고 그 자리에서 몸을 낮추고 버티는 것이 기본입니다.</li>
+          <li>상황이 허용하면 문을 열어 탈출구를 확보하고 가스레인지 불을 끄고 전기 차단기를 내리십시오. 다만 흔들림이 심할 때는 무리하지 말고 머리를 보호하는 것을 최우선으로 하십시오.</li>
+          <li>엘리베이터 안에 있다면 모든 층 버튼을 누르고 문이 열리는 즉시 내려서 대피하십시오. 절대 엘리베이터 안에 갇힌 채 기다리지 마십시오.</li>
+        </ul>
+        <p><strong>【흔들림이 멈춘 직후：주변 안전을 확인하세요】</strong></p>
+        <ul class="list-dot">
+          <li>진동이 완전히 멈춘 뒤 천천히 일어나 주변 상황을 확인하십시오.</li>
+          <li>가스 냄새가 나는지 확인하고 누출된 경우 창문을 열어 환기하고 가스 메인 밸브를 잠그십시오.</li>
+          <li>전기 배선 손상이 없는지 확인하고 불꽃이나 타는 냄새가 나면 즉시 차단기를 내리십시오.</li>
+          <li>깨진 유리와 떨어진 물건에 발을 다치지 않도록 슬리퍼나 신발을 신고 행동하십시오.</li>
+        </ul>
+        <p><strong>【대피할 때：차분하고 신속하게 이동하세요】</strong></p>
+        <ul class="list-dot">
+          <li>지자체에서 대피 권고나 대피 명령이 내려졌거나 건물 피해가 심각하고 화재가 발생했을 때는 지정된 대피소로 즉시 이동하십시오.</li>
+          <li>튼튼한 신발을 신고 비상 가방을 들고 걸어서 대피하십시오. 자차 대피는 원칙적으로 금지되며 도로 파손, 정체, 화재 확산 위험이 높아집니다.</li>
+          <li>길가에서 넘어진 전선, 무너진 담장, 낙하물에 주의하고 절벽, 강가, 해안에서 멀리 떨어지십시오. 해안가에 있다면 쓰나미 경보가 없어도 즉시 높은 곳으로 이동하십시오.</li>
+        </ul>
+        <p><strong>【야외에 있을 때의 대처법】</strong></p>
+        <ul class="list-dot">
+          <li>밖에 있을 때는 건물 벽, 간판, 자판기, 담장 근처에서 즉시 떨어져 머리를 보호하며 넓은 장소로 이동하십시오.</li>
+          <li>고가도로나 육교 아래는 붕괴 위험이 있으므로 절대 피하십시오.</li>
+          <li>산간 지역이나 비탈 근처에서는 산사태와 낙석 위험이 높아지므로 빨리 안전한 곳으로 피하십시오.</li>
+        </ul>
+        <p><strong>【운전 중일 때의 대처법】</strong></p>
+        <ul class="list-dot">
+          <li>운전 중 흔들림을 느끼면 비상등을 켜고 천천히 감속해 도로 왼쪽에 정차하십시오.</li>
+          <li>흔들림이 멈출 때까지 차 안에서 기다리고 시동을 끄십시오.</li>
+          <li>그 후 도로 정보와 교통 통제를 확인하며 긴급 차량 통행에 방해가 되지 않도록 배려하십시오. 터널 안에서는 낙석과 구조 붕괴에 주의하며 침착하게 출구로 향하십시오.</li>
+        </ul>
+        <p><strong>【귀가와 그 후의 유의사항】</strong></p>
+        <ul class="list-dot">
+          <li>직장이나 외출지에서 돌아올 때 도로 파손과 화재 상황을 미리 확인하고 위험한 곳은 우회하십시오.</li>
+          <li>집에 돌아온 뒤 벽 균열, 기둥 기울기, 기초 손상 등을 꼼꼼히 확인하고 피해가 크면 억지로 들어가지 말고 관공서 점검을 기다리십시오.</li>
+          <li>본진 이후 며칠에서 몇 주 동안 여진이 발생할 수 있으므로 항상 경계를 늦추지 마십시오.</li>
+        </ul>
+        <p><a href="https://www.bousai.go.jp/jishin/index.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">내각부 방재 사이트</a></p>`,
+        secTitle5: "지진 비상용품",
+        secImg5Alt: "비상 가방",
+        secText5: `
+          <p>비상 가방 내용물을 확인하고 식수, 장기 보존 식품, 손전등, 라디오, 예비 배터리, 구급용품, 상비약, 귀중품, 마스크와 간이 화장실을 넣고 현관 근처에 둡니다. 가족 수와 만성 질환 약 복용 여부에 따라 필요한 물품을 추가하고 정기적으로 유통기한과 소모품 상태를 확인해 교체하는 것이 좋습니다.</p>
+          <p>재해지도로 집의 침수 리스크와 토사재해 리스크를 다시 확인하고 가장 가까운 대피소와 안전한 경로를 가족끼리 공유합니다. 헤어졌을 때의 집결 장소와 연락 방법을 미리 정해두면 재해 시 당황하지 않고 효율적으로 대응할 수 있습니다.</p>
+        `,
+        secTitle6: "교토의 지진 리스크",
+        secImg6Alt: "교토 분지와 단층",
+        secText6: `<p>교토 분지 아래에는 활단층이 지나가며 역사적으로 파괴적인 지진이 기록되어 있고 지금도 위험이 남아 있습니다.</p>
+        <p>교토에는 내진 성능이 낮은 오래된 목조 주택과 사찰이 많습니다. 주택 내진 보강과 가족끼리 약속한 집결 장소를 정하는 것은 중요한 준비입니다.</p>
+        <p><a href="https://www.pref.kyoto.jp/kikikanri/quake.html?utm_source=chatgpt.com" target="_blank" class="underline text-warmpink-dark hover:text-warmpink-base">교토부 방재 정보</a></p>`,
+        footer: "© 2026 KCGI group 53 무단 전재 및 재배포 금지."
+      }
+    };
+    let currentLang = "ja";
+  </script>
+  <header class="sticky top-0 z-50 bg-white shadow-sm">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="font-bold text-lg text-warmpink-dark" id="logo-text">京都地域まちづくり</div>
+      <nav class="hidden md:flex items-center gap-6">
+        <div class="nav-item relative py-2">
+          <a href="top.html" class="hover:text-warmpink-dark transition-colors nav0">トップ</a>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav1">地域防災情報<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="jishin.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-0">地震</a>
+            <a href="taifuu.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-1">台風・豪雨</a>
+            <a href="hinanjyo.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-2">避難所情報</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav2">公共施設<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="kouen.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-0">公園</a>
+            <a href="tosyokan.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-1">図書館</a>
+            <a href="shiyakusyo.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-2">市役所</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav3">留学生生活ガイド<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="zairyu.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-0">在留資格</a>
+            <a href="sumai.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-1">住まい</a>
+            <a href="healthy.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-2">医療保険</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav4">イベント・ボランティア募集<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="ibento.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-0">イベント</a>
+            <a href="volunteer.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-1">ボランティア</a>
+            <a href="matsuri.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-2">祭り・行事</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="help.html" class="hover:text-warmpink-dark transition-colors nav5">支援</a>
+        </div>
+      </nav>
+      <div class="relative">
+        <button id="langBtn" class="px-3 py-1 border border-warmpink-base rounded hover:bg-warmpink-light transition-colors">
+          <i class="fa fa-globe mr-1"></i>日本語
+        </button>
+        <div id="langMenu" class="absolute right-0 mt-1 bg-white shadow rounded w-36 hidden">
+          <button onclick="setLang('ja')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">日本語</button>
+          <button onclick="setLang('zh')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">中文</button>
+          <button onclick="setLang('en')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">English</button>
+          <button onclick="setLang('ko')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">한국어</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main class="container mx-auto px-4 pb-24 space-y-20">
+    <!-- Hero：宽版矩形图 -->
+    <section class="pt-16">
+      <div class="w-full img-zoom aspect-[16/6]">
+        <img src="img/quake_hero.jpg" class="w-full h-full object-cover" id="heroImg" alt="">
+      </div>
+      <!-- ========= 修改：text-left → text-center ========= -->
+      <div id="heroText" class="mt-6 text-center text-lg text-gray-600 max-w-3xl mx-auto leading-relaxed para-space"></div>
+    </section>
+    <div class="section-wrap space-y-20">
+      <!-- 0 -->
+      <section>
+        <h3 id="secTitle0" class="text-xl font-bold mb-4">地震とは何か</h3>
+        <div class="center-img-box">
+          <img src="img/quake0.jpg" class="w-full h-full object-cover" id="secImg0" alt="">
+        </div>
+        <div id="secText0" class="text-align-bound para-space"></div>
+      </section>
+      <!-- 1 -->
+      <section>
+        <h3 id="secTitle1" class="text-xl font-bold mb-4">地震の原因</h3>
+        <div class="center-img-box">
+          <img src="img/quake1.jpg" class="w-full h-full object-cover" id="secImg1" alt="">
+        </div>
+        <div id="secText1" class="text-align-bound para-space"></div>
+      </section>
+      <!-- 2 -->
+      <section>
+        <h3 id="secTitle2" class="text-xl font-bold mb-4">地震の危害</h3>
+        <div class="center-img-box">
+          <img src="img/quake2.jpg" class="w-full h-full object-cover" id="secImg2" alt="">
+        </div>
+        <div id="secText2" class="text-align-bound para-space"></div>
+      </section>
+      <!-- 3 带表格 -->
+      <section>
+        <h3 id="secTitle3" class="text-xl font-bold mb-4">日本の震度</h3>
+        <div class="center-img-box">
+          <img src="img/quake3.jpg" class="w-full h-full object-cover" id="secImg3" alt="">
+        </div>
+        <div id="secText3" class="text-align-bound para-space"></div>
+        <div class="text-align-bound">
+          <table class="quake-shindo" id="shindoTableWrap"></table>
+        </div>
+      </section>
+      <!-- 4 -->
+      <section>
+        <h3 id="secTitle4" class="text-xl font-bold mb-4">地震発生時の正しい対処法</h3>
+        <div class="center-img-box">
+          <img src="img/quake4.jpg" class="w-full h-full object-cover" id="secImg4" alt="">
+        </div>
+        <div id="secText4" class="text-align-bound para-space"></div>
+      </section>
+      <!-- 5 -->
+      <section>
+        <h3 id="secTitle5" class="text-xl font-bold mb-4">地震の非常持ち出し品</h3>
+        <div class="center-img-box">
+          <img src="img/quake5.jpg" class="w-full h-full object-cover" id="secImg5" alt="">
+        </div>
+        <div id="secText5" class="text-align-bound para-space"></div>
+      </section>
+      <!-- 6 -->
+      <section>
+        <h3 id="secTitle6" class="text-xl font-bold mb-4">京都の地震</h3>
+        <div class="center-img-box">
+          <img src="img/quake6.jpg" class="w-full h-full object-cover" id="secImg6" alt="">
+        </div>
+        <div id="secText6" class="text-align-bound para-space"></div>
+      </section>
+    </div>
+  </main>
+  <div class="back-btn btn-index">
+    <i class="fa fa-home"></i>
+    <span class="tooltip -top-8 left-1/2 -translate-x-1/2" id="tipIndex">トップページへ</span>
+    <a href="index.html" class="absolute inset-0"></a>
+  </div>
+  <div class="back-btn btn-top">
+    <i class="fa fa-arrow-up"></i>
+    <span class="tooltip -top-8 left-1/2 -translate-x-1/2" id="tipTop">ページ上部へ</span>
+  </div>
+  <footer class="py-6 text-center text-sm bg-white">
+    <p id="footerText">© 2026 KCGI group 53 無断複写・転載を禁じます。</p>
+  </footer>
+  <script>
+    function renderTable(tableData) {
+      const wrap = document.getElementById("shindoTableWrap");
+      wrap.innerHTML = "";
+      const table = document.createElement("table");
+      table.className = "quake-shindo";
+      tableData.forEach((row, ri) => {
+        const tr = document.createElement("tr");
+        row.forEach((cell) => {
+          const td = ri === 0 ? document.createElement("th") : document.createElement("td");
+          td.innerText = cell;
+          tr.appendChild(td);
+        });
+        table.appendChild(tr);
+      });
+      wrap.appendChild(table);
+    }
+    function setLang(lang) {
+      currentLang = lang;
+      const t = langData[lang];
+      document.getElementById("logo-text").innerText = t.logo;
+      document.querySelector(".nav0").innerText = t.nav[0];
+      document.querySelector(".nav1").innerHTML = t.nav[1] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav2").innerHTML = t.nav[2] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav3").innerHTML = t.nav[3] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav4").innerHTML = t.nav[4] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav5").innerText = t.nav[5];
+      document.querySelector(".sub1-0").innerText = t.sub[1][0];
+      document.querySelector(".sub1-1").innerText = t.sub[1][1];
+      document.querySelector(".sub1-2").innerText = t.sub[1][2];
+      document.querySelector(".sub2-0").innerText = t.sub[2][0];
+      document.querySelector(".sub2-1").innerText = t.sub[2][1];
+      document.querySelector(".sub2-2").innerText = t.sub[2][2];
+      document.querySelector(".sub3-0").innerText = t.sub[3][0];
+      document.querySelector(".sub3-1").innerText = t.sub[3][1];
+      document.querySelector(".sub3-2").innerText = t.sub[3][2];
+      document.querySelector(".sub4-0").innerText = t.sub[4][0];
+      document.querySelector(".sub4-1").innerText = t.sub[4][1];
+      document.querySelector(".sub4-2").innerText = t.sub[4][2];
+      document.getElementById("heroImg").alt = t.heroImgAlt;
+      document.getElementById("heroText").innerHTML = t.heroText;
+      document.getElementById("secTitle0").innerText = t.secTitle0;
+      document.getElementById("secImg0").alt = t.secImg0Alt;
+      document.getElementById("secText0").innerHTML = t.secText0;
+      document.getElementById("secTitle1").innerText = t.secTitle1;
+      document.getElementById("secImg1").alt = t.secImg1Alt;
+      document.getElementById("secText1").innerHTML = t.secText1;
+      document.getElementById("secTitle2").innerText = t.secTitle2;
+      document.getElementById("secImg2").alt = t.secImg2Alt;
+      document.getElementById("secText2").innerHTML = t.secText2;
+      document.getElementById("secTitle3").innerText = t.secTitle3;
+      document.getElementById("secImg3").alt = t.secImg3Alt;
+      document.getElementById("secText3").innerHTML = t.secText3;
+      renderTable(t.shindoTable);
+      document.getElementById("secTitle4").innerText = t.secTitle4;
+      document.getElementById("secImg4").alt = t.secImg4Alt;
+      document.getElementById("secText4").innerHTML = t.secText4;
+      document.getElementById("secTitle5").innerText = t.secTitle5;
+      document.getElementById("secImg5").alt = t.secImg5Alt;
+      document.getElementById("secText5").innerHTML = t.secText5;
+      document.getElementById("secTitle6").innerText = t.secTitle6;
+      document.getElementById("secImg6").alt = t.secImg6Alt;
+      document.getElementById("secText6").innerHTML = t.secText6;
+      document.getElementById("footerText").innerText = t.footer;
+      const langName = { ja: "日本語", zh: "中文", en: "English", ko: "한국어" };
+      document.getElementById("langBtn").innerHTML = `<i class="fa fa-globe mr-1"></i>${langName[lang]}`;
+      document.getElementById("langMenu").classList.add("hidden");
+      document.getElementById("tipIndex").innerText = t.tipIndex;
+      document.getElementById("tipTop").innerText = t.tipTop;
+    }
+    const langBtn = document.getElementById("langBtn");
+    const langMenu = document.getElementById("langMenu");
+    langBtn.onclick = () => langMenu.classList.toggle("hidden");
+    document.addEventListener("click", (e) => {
+      if (!langBtn.contains(e.target) && !langMenu.contains(e.target)) {
+        langMenu.classList.add("hidden");
+      }
+    });
+    setLang("ja");
+    document.querySelector(".btn-top").addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    const btnTop = document.querySelector(".btn-top");
+    const btnIndex = document.querySelector(".btn-index");
+    function toggleBackButtons() {
+      if (window.scrollY > 120) {
+        btnTop.classList.remove("opacity-0", "invisible");
+        btnIndex.classList.remove("opacity-0", "invisible");
+      } else {
+        btnTop.classList.add("opacity-0", "invisible");
+        btnIndex.classList.add("opacity-0", "invisible");
+      }
+    }
+    window.addEventListener("scroll", toggleBackButtons);
+    toggleBackButtons();
+    btnTop.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  </script>
+  
+</body>
+</html>

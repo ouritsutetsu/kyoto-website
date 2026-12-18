@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>支援</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            warmpink: {
+              light: '#fff3f6',
+              base: '#f8c8d2',
+              dark: '#ec9fb4'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .nav-dropdown {
+        @apply absolute top-full left-0 bg-white shadow-lg rounded-md w-44 invisible opacity-0 transition-all duration-200 z-50;
+      }
+      .nav-item:hover > .nav-dropdown {
+        @apply visible opacity-100;
+      }
+      .carousel-item {
+        @apply absolute inset-0 w-full h-full object-cover transition-opacity duration-700;
+      }
+      .img-zoom {
+        @apply overflow-hidden rounded-xl;
+      }
+      .img-zoom img {
+        @apply transition-transform duration-500 ease-in-out h-full w-full object-cover;
+      }
+      .img-zoom:hover img {
+        @apply scale-110;
+      }
+      .back-btn {
+        @apply fixed z-40 w-11 h-11 rounded-full bg-white shadow-lg flex items-center justify-center text-warmpink-dark hover:bg-warmpink-light transition-all border border-warmpink-base;
+      }
+      .tooltip {
+        @apply absolute whitespace-nowrap bg-gray-700 text-white text-xs px-2 py-1 rounded opacity-0 pointer-events-none transition-opacity;
+      }
+      .back-btn:hover .tooltip {
+        @apply opacity-100;
+      }
+      .btn-index {
+        @apply left-4 bottom-4;
+      }
+      .btn-top {
+        @apply right-4 bottom-4;
+      }
+      .link-item {
+        @apply block text-sm text-warmpink-dark hover:underline transition-colors;
+      }
+    }
+    body {
+      background-color: #fff3f6;
+    }
+  </style>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+  </style>
+</head>
+<body class="font-sans text-gray-700">
+  <script>
+    const langData = {
+      ja: {
+        logo: "京都地域まちづくり",
+        nav: ["トップ", "地域防災情報", "公共施設", "留学生生活ガイド", "イベント・ボランティア募集", "支援"],
+        sub: {
+          1: ["地震", "台風・豪雨", "避難所情報"],
+          2: ["公園", "図書館", "市役所"],
+          3: ["在留資格", "住まい", "医療保険"],
+          4: ["イベント", "ボランティア", "祭り・行事"]
+        },
+        tipIndex: "トップページへ",
+        tipTop: "ページ上部へ",
+        heroTitle: "京都で安心して暮らすために",
+        heroSub: "外国人留学生のために",
+        desc1: "地震・台風・避難所など、京都の地域防災に関する公式情報をまとめてご案内します。災害発生時の備えや避難手続きを確認できます。",
+        desc2: "公園・図書館・市役所窓口など、日常生活で利用できる公共施設の一覧と利用案内をご紹介します。",
+        desc3: "在留資格の手続き、住まい探し、医療保険の加入など、留学生生活に欠かせない情報を公式サイトから確認できます。",
+        desc4: "地域のイベント情報やボランティア募集、季節の祭り・行事など、地域交流に役立つ情報を掲載しています。",
+        links1: ["京都市防災ポータル", "地震に関する情報", "台風・豪雨に関する情報"],
+        links2: ["公共施設一覧", "京都市立図書館", "市役所窓口案内"],
+        links3: ["在留資格について", "住まいガイド", "国民健康保険"],
+        links4: ["京都市イベント情報", "京都ボランティアセンター", "京都観光イベント"],
+        footer: "© 2026 KCGI group 53 無断複写・転載を禁じます。"
+      },
+      zh: {
+        logo: "京都地域营造",
+        nav: ["首页", "地域防灾信息", "公共设施", "留学生生活指南", "活动·志愿者招募", "支援"],
+        sub: {
+          1: ["地震", "台风·暴雨", "避难所信息"],
+          2: ["公园", "图书馆", "市政厅"],
+          3: ["在留资格", "住房", "医疗保险"],
+          4: ["活动", "志愿者", "祭典·活动"]
+        },
+        tipIndex: "返回首页",
+        tipTop: "回到顶部",
+        heroTitle: "为了在京都安心生活",
+        heroSub: "面向外国留学生",
+        desc1: "汇总介绍地震、台风、避难所等京都地区防灾官方信息，可确认灾害应对措施与避难流程。",
+        desc2: "介绍公园、图书馆、市政窗口等日常生活可用的公共设施一览与使用指南。",
+        desc3: "可从官方网站确认在留资格办理、租房、医疗保险加入等留学生生活必备信息。",
+        desc4: "刊登地区活动信息、志愿者招募、季节节庆活动等有助于地区交流的资讯。",
+        links1: ["京都市防灾门户", "地震相关信息", "台风暴雨相关信息"],
+        links2: ["公共设施一览", "京都市立图书馆", "市政窗口指南"],
+        links3: ["在留资格说明", "住房指南", "国民健康保险"],
+        links4: ["京都市活动信息", "京都志愿者中心", "京都观光活动"],
+        footer: "© 2026 KCGI group 53 保留所有权利。"
+      },
+      en: {
+        logo: "Kyoto Regional Community Building",
+        nav: ["Home", "Disaster Info", "Public Facilities", "Student Guide", "Events & Volunteers", "Support"],
+        sub: {
+          1: ["Earthquake", "Typhoon & Heavy Rain", "Shelter Info"],
+          2: ["Park", "Library", "City Hall"],
+          3: ["Residence Status", "Housing", "Health Insurance"],
+          4: ["Events", "Volunteers", "Festivals"]
+        },
+        tipIndex: "Go to index",
+        tipTop: "Back to top",
+        heroTitle: "For a safe life in Kyoto",
+        heroSub: "For International Students",
+        desc1: "We provide official Kyoto regional disaster information on earthquakes, typhoons and shelters. Check emergency preparedness and evacuation procedures.",
+        desc2: "Information on public facilities for daily life such as parks, libraries and city hall counters, with usage guidance.",
+        desc3: "Essential information for international students, including residence procedures, housing and health insurance, from official sources.",
+        desc4: "Local event information, volunteer opportunities and seasonal festivals to help you connect with the community.",
+        links1: ["Kyoto Disaster Portal", "Earthquake Information", "Typhoon & Heavy Rain Info"],
+        links2: ["Public Facilities List", "Kyoto City Libraries", "City Hall Guide"],
+        links3: ["Residence Status", "Housing Guide", "National Health Insurance"],
+        links4: ["Kyoto City Events", "Kyoto Volunteer Center", "Kyoto Travel Events"],
+        footer: "© 2026 KCGI group 53 All rights reserved."
+      },
+      ko: {
+        logo: "교토 지역 커뮤니티 조성",
+        nav: ["홈", "지역 재해 정보", "공공 시설", "유학생 생활 가이드", "행사·자원봉사 모집", "지원"],
+        sub: {
+          1: ["지진", "태풍·폭우", "대피소 정보"],
+          2: ["공원", "도서관", "시청"],
+          3: ["체류 자격", "주거", "의료 보험"],
+          4: ["행사", "자원봉사", "축제·행사"]
+        },
+        tipIndex: "인덱스로 가기",
+        tipTop: "상단으로 가기",
+        heroTitle: "교토에서 안심하고 생활하기 위해",
+        heroSub: "외국인 유학생을 위하여",
+        desc1: "지진, 태풍, 대피소 등 교토 지역 재해 관련 공식 정보를 정리하여 안내합니다. 재해 발생 시 대비와 대피 절차를 확인하실 수 있습니다.",
+        desc2: "공원, 도서관, 시청 창구 등 일상생활에서 이용 가능한 공공시설 목록과 이용 안내를 소개합니다.",
+        desc3: "체류 자격 절차, 주거 찾기, 의료 보험 가입 등 유학생 생활에 필수적인 정보를 공식 사이트에서 확인하실 수 있습니다.",
+        desc4: "지역 행사 정보, 자원봉사 모집, 계절 축제·행사 등 지역 교류에 도움이 되는 정보를 게재하고 있습니다.",
+        links1: ["교토시 재해 포털", "지진 관련 정보", "태풍·폭우 관련 정보"],
+        links2: ["공공시설 목록", "교토시립 도서관", "시청 창구 안내"],
+        links3: ["체류 자격 안내", "주거 가이드", "국민건강보험"],
+        links4: ["교토시 행사 정보", "교토 자원봉사 센터", "교토 관광 행사"],
+        footer: "© 2026 KCGI group 53 무단 복제·전재 금지."
+      },
+    }
+    let currentLang = "ja";
+  </script>
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-white shadow-sm">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <!-- Logo -->
+      <div class="font-bold text-lg text-warmpink-dark" id="logo-text">京都地域まちづくり</div>
+      <!-- Navigation -->
+      <nav class="hidden md:flex items-center gap-6">
+        <div class="nav-item relative py-2">
+          <a href="top.html" class="hover:text-warmpink-dark transition-colors nav0">トップ</a>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav1">地域防災情報<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="jishin.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-0">地震</a>
+            <a href="taifuu.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-1">台風・豪雨</a>
+            <a href="hinanjyo.html" class="block px-4 py-2 hover:bg-warmpink-light sub1-2">避難所情報</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav2">公共施設<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="kouen.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-0">公園</a>
+            <a href="tosyokan.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-1">図書館</a>
+            <a href="shiyakusyo.html" class="block px-4 py-2 hover:bg-warmpink-light sub2-2">市役所</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav3">留学生生活ガイド<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="zairyu.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-0">在留資格</a>
+            <a href="sumai.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-1">住まい</a>
+            <a href="healthy.html" class="block px-4 py-2 hover:bg-warmpink-light sub3-2">医療保険</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="#" class="hover:text-warmpink-dark transition-colors nav4">イベント・ボランティア募集<i class="fa fa-caret-down text-xs ml-1"></i></a>
+          <div class="nav-dropdown py-2">
+            <a href="ibento.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-0">イベント</a>
+            <a href="volunteer.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-1">ボランティア</a>
+            <a href="matsuri.html" class="block px-4 py-2 hover:bg-warmpink-light sub4-2">祭り・行事</a>
+          </div>
+        </div>
+        <div class="nav-item relative py-2">
+          <a href="help.html" class="hover:text-warmpink-dark transition-colors nav5">支援</a>
+        </div>
+      </nav>
+      <!-- Language Switch -->
+      <div class="relative">
+        <button id="langBtn" class="px-3 py-1 border border-warmpink-base rounded hover:bg-warmpink-light transition-colors">
+          <i class="fa fa-globe mr-1"></i>日本語
+        </button>
+        <div id="langMenu" class="absolute right-0 mt-1 bg-white shadow rounded w-36 hidden">
+          <button onclick="setLang('ja')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">日本語</button>
+          <button onclick="setLang('zh')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">中文</button>
+          <button onclick="setLang('en')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">English</button>
+          <button onclick="setLang('ko')" class="block w-full text-left px-3 py-2 hover:bg-warmpink-light">한국어</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <!-- Carousel -->
+  <section class="h-72 md:h-96 relative overflow-hidden">
+    <div id="carouselWrap" class="w-full h-full">
+      <img class="carousel-item opacity-100" src="img/support-carousel1.jpg" alt="slide">
+      <img class="carousel-item opacity-0" src="img/support-carousel2.jpg" alt="slide">
+      <img class="carousel-item opacity-0" src="img/support-carousel3.jpg" alt="slide">
+      <img class="carousel-item opacity-0" src="img/support-carousel4.jpg" alt="slide">
+    </div>
+    <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
+      <span class="w-2 h-2 rounded-full bg-white cursor-pointer dot active"></span>
+      <span class="w-2 h-2 rounded-full bg-white/50 cursor-pointer dot"></span>
+      <span class="w-2 h-2 rounded-full bg-white/50 cursor-pointer dot"></span>
+      <span class="w-2 h-2 rounded-full bg-white/50 cursor-pointer dot"></span>
+    </div>
+  </section>
+  <!-- Hero Title -->
+  <section class="py-14 text-center">
+    <h1 id="heroTitle" class="text-[clamp(2rem,5vw,3rem)] font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">京都で安心して暮らすために</h1>
+    <p id="heroSub" class="mt-3 text-xl text-gray-600">外国人留学生のために</p>
+  </section>
+  <!-- Content: 4 alternating image + text + link blocks -->
+  <main class="container mx-auto px-4 pb-20 space-y-20">
+    <!-- Block 1: Image Left, Text Right -->
+    <div class="grid md:grid-cols-2 gap-8 items-stretch">
+      <div class="img-zoom shadow-md w-full h-full min-h-[320px]">
+        <img src="img/support-content1.jpg" alt="disaster support">
+      </div>
+      <div class="flex flex-col justify-center py-2 text-center">
+        <div>
+          <p id="txt1" class="text-gray-600 text-lg leading-relaxed">地震・台風・避難所など、京都の地域防災に関する公式情報をまとめてご案内します。災害発生時の備えや避難手続きを確認できます。</p>
+        </div>
+        <div class="mt-6 space-y-2">
+          <a id="link1-0" href="https://www.bousai.city.kyoto.lg.jp/0000000192.html?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer" class="link-item">
+            <i class="fa fa-external-link mr-1 text-xs"></i>京都市防災ポータル
+          </a>
+          <a id="link1-1" href="https://www.bousai.city.kyoto.lg.jp/0000000155.html?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer" class="link-item">
+            <i class="fa fa-external-link mr-1 text-xs"></i>地震に関する情報
+          </a>
+          <a id="link1-2" href="https://www.bousai.city.kyoto.lg.jp/0000000311.html?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer" class="link-item">
+            <i class="fa fa-external-link mr-1 text-xs"></i>台風・豪雨に関する情報
+          </a>
+        </div>
+      </div>
+    </div>
+    <!-- Block 2: Text Left, Image Right -->
+    <div class="grid md:grid-cols-2 gap-8 items-stretch">
+      <div class="flex flex-col justify-center py-2 order-2 md:order-1 text-center">
+        <div>
+          <p id="txt2" class="text-gray-600 text-lg leading-relaxed">公園・図書館・市役所窓口など、日常生活で利用できる公共施設の一覧と利用案内をご紹介します。</p>
+        </div>
+        <div class="mt-6 space-y-2">
+          <a id="link2-0" href="https://www.city.kyoto.lg.jp/menu4/category/57-2-0-0-0-0-0-0-0-0.html?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer" class="link-item">
+            <i class="fa fa-external-link mr-1 text-xs"></i>公共施設一覧
+          </a>
+          <a id="link2-1" href="https://www2.kyotocitylib.jp/%E5%88%A9%E7%94%A8%E6%A1%88%E5%86%85/?lang=ja&utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer" class="link-item">
+            <i class="fa fa-external-link mr-1 text-xs"></i>京都市立図書館
+          </a>
+          <a id="link2-2" href="https://www.city.kyoto.lg.jp/sogo/page/0000013364.html?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer" class="link-item">
+            <i class="fa fa-external-link mr-1 text-xs"></i>市役所窓口案内
+          </a>
+        </div>
+      </div>
+      <div class="img-zoom shadow-md w-full h-full min-h-[320px] order-1 md:order-2">
+        <img src="img/support-content2.jpg" alt="public facilities">
+      </div>
+    </div>
+    <!-- Block 3: Image Left, Text Right -->
+    <div class="grid md:grid-cols-2 gap-8 items-stretch">
+      <div class="img-zoom shadow-md w-full h-full min-h-[320px]">
+        <img src="img/support-content3.jpg" alt="student life support">
+      </div>
+      <div class="flex flex-col justify-center py-2 text-center">
+        <div>
+          <p id="txt3" class="text-gray-600 text-lg leading-relaxed">在留資格の手続き、住まい探し、医療保険の加入など、留学生生活に欠かせない情報を公式サイトから確認できます。</p>
+        </div>
+        <div class="mt-6 space-y-2">
+          <a id="link3-0" href="https://kpic.or.jp/soudan/seikatsujoho/zairyusikaku.html?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer" class="link-item">
+            <i class="fa fa-external-link mr-1 text-xs"></i>在留資格について
+          </a>
+          <a id="link3-1" href="https://www.kcif.or.jp/web/jp/livingguide/housing/?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer" class="link-item">
+            <i class="fa fa-external-link mr-1 text-xs"></i>住まいガイド
+          </a>
+          <a id="link3-2" href="https://www.city.kyoto.lg.jp/hokenfukushi/page/0000188674.html?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer" class="link-item">
+            <i class="fa fa-external-link mr-1 text-xs"></i>国民健康保険
+          </a>
+        </div>
+      </div>
+    </div>
+    <!-- Block 4: Text Left, Image Right -->
+    <div class="grid md:grid-cols-2 gap-8 items-stretch">
+      <div class="flex flex-col justify-center py-2 order-2 md:order-1 text-center">
+        <div>
+          <p id="txt4" class="text-gray-600 text-lg leading-relaxed">地域のイベント情報やボランティア募集、季節の祭り・行事など、地域交流に役立つ情報を掲載しています。</p>
+        </div>
+        <div class="mt-6 space-y-2">
+          <a id="link4-0" href="https://www.city.kyoto.lg.jp/main/event1/curr.html?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer" class="link-item">
+            <i class="fa fa-external-link mr-1 text-xs"></i>京都市イベント情報
+          </a>
+          <a id="link4-1" href="https://tsukuru-kyoto.city.kyoto.lg.jp/volunteer/?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer" class="link-item">
+            <i class="fa fa-external-link mr-1 text-xs"></i>京都ボランティアセンター
+          </a>
+          <a id="link4-2" href="https://ja.kyoto.travel/event/season/?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer" class="link-item">
+            <i class="fa fa-external-link mr-1 text-xs"></i>京都観光イベント
+          </a>
+        </div>
+      </div>
+      <div class="img-zoom shadow-md w-full h-full min-h-[320px] order-1 md:order-2">
+        <img src="img/support-content4.jpg" alt="events and volunteers">
+      </div>
+    </div>
+  </main>
+  <!-- 返回首页 & 返回顶部 -->
+   <div class="back-btn btn-index">
+    <i class="fa fa-home"></i>
+    <span class="tooltip -top-8 left-1/2 -translate-x-1/2" id="tipIndex">トップページへ</span>
+    <a href="index.html" class="absolute inset-0"></a>
+  </div>
+  <div class="back-btn btn-top">
+    <i class="fa fa-arrow-up"></i>
+    <span class="tooltip -top-8 left-1/2 -translate-x-1/2" id="tipTop">ページ上部へ</span>
+  </div>
+  <!-- Footer -->
+  <footer class="py-6 text-center text-sm text-gray-500 bg-white">
+    <p id="footerText">© 2026 KCGI group 53 無断複写・転載を禁じます。</p>
+  </footer>
+  <script>
+    // Language switch function
+    function setLang(lang) {
+      currentLang = lang;
+      const t = langData[lang];
+      document.getElementById("logo-text").innerText = t.logo;
+      document.querySelector(".nav0").innerText = t.nav[0];
+      document.querySelector(".nav1").innerHTML = t.nav[1] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav2").innerHTML = t.nav[2] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav3").innerHTML = t.nav[3] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav4").innerHTML = t.nav[4] + ' <i class="fa fa-caret-down text-xs ml-1"></i>';
+      document.querySelector(".nav5").innerText = t.nav[5];
+      document.querySelector(".sub1-0").innerText = t.sub[1][0];
+      document.querySelector(".sub1-1").innerText = t.sub[1][1];
+      document.querySelector(".sub1-2").innerText = t.sub[1][2];
+      document.querySelector(".sub2-0").innerText = t.sub[2][0];
+      document.querySelector(".sub2-1").innerText = t.sub[2][1];
+      document.querySelector(".sub2-2").innerText = t.sub[2][2];
+      document.querySelector(".sub3-0").innerText = t.sub[3][0];
+      document.querySelector(".sub3-1").innerText = t.sub[3][1];
+      document.querySelector(".sub3-2").innerText = t.sub[3][2];
+      document.querySelector(".sub4-0").innerText = t.sub[4][0];
+      document.querySelector(".sub4-1").innerText = t.sub[4][1];
+      document.querySelector(".sub4-2").innerText = t.sub[4][2];
+      document.getElementById("heroTitle").innerText = t.heroTitle;
+      document.getElementById("heroSub").innerText = t.heroSub;
+      document.getElementById("txt1").innerText = t.desc1;
+      document.getElementById("txt2").innerText = t.desc2;
+      document.getElementById("txt3").innerText = t.desc3;
+      document.getElementById("txt4").innerText = t.desc4;
+      
+      // Update link texts
+      for(let i = 0; i < 3; i++) {
+        document.getElementById(`link1-${i}`).innerHTML = `<i class="fa fa-external-link mr-1 text-xs"></i>${t.links1[i]}`;
+        document.getElementById(`link2-${i}`).innerHTML = `<i class="fa fa-external-link mr-1 text-xs"></i>${t.links2[i]}`;
+        document.getElementById(`link3-${i}`).innerHTML = `<i class="fa fa-external-link mr-1 text-xs"></i>${t.links3[i]}`;
+        document.getElementById(`link4-${i}`).innerHTML = `<i class="fa fa-external-link mr-1 text-xs"></i>${t.links4[i]}`;
+      }
+
+      const langName = { ja: "日本語", zh: "中文", en: "English", ko: "한국어" };
+      document.getElementById("langBtn").innerHTML = `<i class="fa fa-globe mr-1"></i>${langName[lang]}`;
+      document.getElementById("langMenu").classList.add("hidden");
+      document.getElementById("tipIndex").innerText = t.tipIndex;
+      document.getElementById("tipTop").innerText = t.tipTop;
+      document.getElementById("footerText").innerText = t.footer;
+    }
+    // Language dropdown toggle
+    const langBtn = document.getElementById("langBtn");
+    const langMenu = document.getElementById("langMenu");
+    langBtn.onclick = () => langMenu.classList.toggle("hidden");
+    document.addEventListener("click", (e) => {
+      if (!langBtn.contains(e.target) && !langMenu.contains(e.target)) {
+        langMenu.classList.add("hidden");
+      }
+    });
+    // Carousel auto play
+    const slides = document.querySelectorAll(".carousel-item");
+    const dots = document.querySelectorAll(".dot");
+    let slideIdx = 0;
+    function showSlide(idx) {
+      slides.forEach((s, i) => s.classList.toggle("opacity-100", i === idx));
+      slides.forEach((s, i) => s.classList.toggle("opacity-0", i !== idx));
+      dots.forEach((d, i) => {
+        d.classList.toggle("bg-white", i === idx);
+        d.classList.toggle("bg-white/50", i !== idx);
+      })
+    }
+    function nextSlide() {
+      slideIdx = (slideIdx + 1) % slides.length;
+      showSlide(slideIdx);
+    }
+    setInterval(nextSlide, 4000);
+    dots.forEach((dot, i) => dot.onclick = () => { slideIdx = i; showSlide(slideIdx); });
+    // scroll to top
+    document.querySelector(".btn-top").addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    const btnTop = document.querySelector(".btn-top");
+    const btnIndex = document.querySelector(".btn-index");
+    function toggleBackButtons() {
+      if (window.scrollY > 120) {
+        btnTop.classList.remove("opacity-0", "invisible");
+        btnIndex.classList.remove("opacity-0", "invisible");
+      } 
+      else 
+      {
+        btnTop.classList.add("opacity-0", "invisible");
+        btnIndex.classList.add("opacity-0", "invisible");
+      }
+    }
+    window.addEventListener("scroll", toggleBackButtons);
+    toggleBackButtons();
+    btnTop.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  </script>
+</body>
+</html>
